@@ -56,10 +56,16 @@ import CompanyAnalytics from "./features/admin/analytics/CompanyAnalytics";
 import CompanySettings from "./features/admin/settings/CompanySettings";
 import AuditLogs from "./features/admin/audit-logs/AuditLogs";
 
+// Finance Pages
+import FinanceDashboard from "./features/finance/dashboard/FinanceDashboard";
+import FinanceSalaries from "./features/finance/salaries/FinanceSalaries";
+import FinancePayroll from "./features/finance/payroll/FinancePayroll";
+import FinanceOvertime from "./features/finance/overtime/FinanceOvertime";
+import FinanceFinesRewards from "./features/finance/fines-rewards/FinanceFinesRewards";
+
 // Shared Context
 import { AppDataProvider } from "./contexts/AppDataContext.jsx";
 import { useAppData } from "./hooks/useAppData";
-
 
 // Navigation
 import {
@@ -79,43 +85,22 @@ function getPageByRole(
 ) {
   if (role === USER_ROLES.MEMBER) {
     switch (path) {
-      case "/dashboard":
-        return <MemberDashboard />;
-
-      case "/attendance":
-        return <MemberAttendance />;
-
-      case "/overtime":
-        return <MemberOvertime />;
-
-      case "/payslip":
-        return <MemberPayslip />;
-
-      case "/fines-rewards":
-        return <MemberFinesRewards />;
-
-      case "/projects":
-        return <MemberProjectsTasks />;
-
-      case "/profile":
-        return <MemberProfile />;
-
-      case "/member-settings":
-        return <MemberSettings />;
-
-      case "/notifications":
-        return <Notifications role={role} />;
-
-      default:
-        return <PlaceholderPage title={label} />;
+      case "/dashboard": return <MemberDashboard />;
+      case "/attendance": return <MemberAttendance />;
+      case "/overtime": return <MemberOvertime />;
+      case "/payslip": return <MemberPayslip />;
+      case "/fines-rewards": return <MemberFinesRewards />;
+      case "/projects": return <MemberProjectsTasks />;
+      case "/profile": return <MemberProfile />;
+      case "/member-settings": return <MemberSettings />;
+      case "/notifications": return <Notifications role={role} />;
+      default: return <PlaceholderPage title={label} />;
     }
   }
 
   if (role === USER_ROLES.TEAM_LEADER) {
     switch (path) {
-      case "/dashboard":
-        return <TeamLeaderDashboard />;
-
+      case "/dashboard": return <TeamLeaderDashboard />;
       case "/projects":
         return (
           <TeamLeaderProjects
@@ -124,98 +109,56 @@ function getPageByRole(
             currentTeamLeader={currentTeamLeader}
           />
         );
-
-      case "/teams":
-        return <TeamLeaderTeams />;
-
-      case "/tasks":
-        return <TeamLeaderTasks />;
-
-      case "/performance":
-        return <TeamLeaderPerformance />;
-
-      case "/reports":
-        return <TeamLeaderReports />;
-
-      case "/overtime":
-        return <TeamLeaderOvertime />;
-
-      case "/attendance":
-        return <TeamLeaderAttendance />;
-
-      case "/sprints":
-        return <TeamLeaderSprints />;
-
-      case "/notifications":
-        return <Notifications role={role} />;
-
-      default:
-        return <PlaceholderPage title={label} />;
+      case "/teams": return <TeamLeaderTeams />;
+      case "/tasks": return <TeamLeaderTasks />;
+      case "/performance": return <TeamLeaderPerformance />;
+      case "/reports": return <TeamLeaderReports />;
+      case "/overtime": return <TeamLeaderOvertime />;
+      case "/attendance": return <TeamLeaderAttendance />;
+      case "/sprints": return <TeamLeaderSprints />;
+      case "/notifications": return <Notifications role={role} />;
+      default: return <PlaceholderPage title={label} />;
     }
   }
 
   if (role === USER_ROLES.HR) {
     switch (path) {
-      case "/dashboard":
-        return <HRDashboard />;
-
-      case "/employees":
-        return <HREmployees />;
-
-      case "/attendance":
-        return <HRAttendance />;
-
-      case "/overtime":
-        return <HROvertime />;
-
-      case "/payroll":
-        return <HRPayroll />;
-
-      case "/leaves":
-        return <HRLeaves />;
-
-      case "/fines-rewards":
-        return <HRFinesRewards />;
-
-      case "/reports":
-        return <HRReports />;
-
-      case "/notifications":
-        return <Notifications role={role} />;
-
-      default:
-        return <PlaceholderPage title={label} />;
+      case "/dashboard": return <HRDashboard />;
+      case "/employees": return <HREmployees />;
+      case "/attendance": return <HRAttendance />;
+      case "/overtime": return <HROvertime />;
+      case "/payroll": return <HRPayroll />;
+      case "/leaves": return <HRLeaves />;
+      case "/fines-rewards": return <HRFinesRewards />;
+      case "/reports": return <HRReports />;
+      case "/notifications": return <Notifications role={role} />;
+      default: return <PlaceholderPage title={label} />;
     }
   }
 
   if (role === USER_ROLES.ADMIN) {
     switch (path) {
-      case "/dashboard":
-        return <AdminDashboard projects={projects} />;
+      case "/dashboard": return <AdminDashboard projects={projects} />;
+      case "/users": return <AdminUsers />;
+      case "/roles": return <AdminRoles />;
+      case "/projects": return <AdminProjects projects={projects} />;
+      case "/analytics": return <CompanyAnalytics projects={projects} />;
+      case "/settings": return <CompanySettings />;
+      case "/notifications": return <Notifications role={role} />;
+      case "/audit-logs": return <AuditLogs />;
+      default: return <PlaceholderPage title={label} />;
+    }
+  }
 
-      case "/users":
-        return <AdminUsers />;
-
-      case "/roles":
-        return <AdminRoles />;
-
-      case "/projects":
-        return <AdminProjects projects={projects} />;
-
-      case "/analytics":
-        return <CompanyAnalytics projects={projects} />;
-
-      case "/settings":
-        return <CompanySettings />;
-
-      case "/notifications":
-        return <Notifications role={role} />;
-
-      case "/audit-logs":
-        return <AuditLogs />;
-
-      default:
-        return <PlaceholderPage title={label} />;
+  if (role === USER_ROLES.FINANCE) {
+    switch (path) {
+      case "/dashboard": return <FinanceDashboard />;
+      case "/salaries": return <FinanceSalaries />;
+      case "/payroll": return <FinancePayroll />;
+      case "/overtime": return <FinanceOvertime />;
+      case "/fines-rewards": return <FinanceFinesRewards />;
+      case "/notifications": return <Notifications role={role} />;
+      default: return <PlaceholderPage title={label} />;
     }
   }
 
@@ -233,7 +176,6 @@ function AppContent() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Public Routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
@@ -255,7 +197,6 @@ function AppContent() {
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout role={currentRole} />}>
-
             <Route
               path="/"
               element={<Navigate to="/dashboard" replace />}
@@ -291,7 +232,6 @@ function AppContent() {
               path="*"
               element={<Navigate to="/dashboard" replace />}
             />
-
           </Route>
         </Route>
 
@@ -305,7 +245,6 @@ function AppContent() {
             />
           }
         />
-
       </Routes>
     </BrowserRouter>
   );
