@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -7,8 +7,8 @@ import {
   Button,
   Card,
   Chip,
+  CircularProgress,
   Divider,
-  LinearProgress,
   Snackbar,
   Stack,
   Typography,
@@ -20,69 +20,21 @@ import {
   CardGiftcardRounded,
   ReceiptLongRounded,
   CheckCircleRounded,
+  RefreshRounded,
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
-
-const finesData = [
-  {
-    id: 1,
-    type: "Blue card fine",
-    amount: 200,
-    date: "14 Oct 2026",
-    due: "31 Oct 2026",
-    status: "Unpaid",
-    reference: "",
-  },
-  {
-    id: 2,
-    type: "Absence fine",
-    amount: 100,
-    date: "12 Sep 2026",
-    due: "30 Sep 2026",
-    status: "Paid",
-    reference: "REF-2026-0412",
-  },
-  {
-    id: 3,
-    type: "Blue card fine",
-    amount: 200,
-    date: "14 Aug 2026",
-    due: "31 Aug 2026",
-    status: "Paid",
-    reference: "REF-2026-0288",
-  },
-];
-
-const rewardsData = [
-  {
-    id: "RW-0071",
-    amount: 500,
-    date: "02 Oct 2026",
-    status: "Partly used",
-  },
-  {
-    id: "RW-0058",
-    amount: 500,
-    date: "04 Jul 2026",
-    status: "Claimed",
-  },
-  {
-    id: "RW-0044",
-    amount: 500,
-    date: "03 Apr 2026",
-    status: "Claimed",
-  },
-];
+import { getAllFines } from "../../../services/fineService";
 
 const statusStyles = {
   Unpaid: { color: "#B45309", background: "#FEF3C7" },
   Paid: { color: "#15803D", background: "#DCFCE7" },
-  "Partly used": { color: "#1D4ED8", background: "#DBEAFE" },
-  Claimed: { color: "#15803D", background: "#DCFCE7" },
+  "Not available": { color: "#64748B", background: "#F1F5F9" },
 };
 
 function StatusChip({ status }) {
+  const style = statusStyles[status] || statusStyles["Not available"];
+
   return (
     <Chip
       label={status}
@@ -92,57 +44,192 @@ function StatusChip({ status }) {
         fontSize: 10,
         fontWeight: 600,
         borderRadius: 1.5,
-        color: statusStyles[status].color,
-        bgcolor: statusStyles[status].background,
+        color: style.color,
+        bgcolor: style.background,
       }}
     />
   );
 }
 
+const formatDate = (date) => {
+  if (!date) return "Not specified";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "Not specified";
+
+  return parsedDate.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getFineType = (type) => {
+  const value = Number(type);
+
+  if (value === 1) return "Black card fine";
+  if (value === 2) return "Blue card fine";
+
+  return "Fine";
+};
+
+const getFineStatus = (status) => {
+  const value = Number(status);
+
+  if (value === 1) return "Unpaid";
+  if (value === 2) return "Paid";
+
+  return "Not available";
+};
+
 function MemberFinesRewards() {
+  const [fines, setFines] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
   });
 
-  const showMessage = (message) => {
-    setSnackbar({ open: true, message });
-  };
+ const fetchFines = async () => {
+      setLoading(true);
+
+      try {
+        setError("");
+        const response = await getAllFines();
+        setFines(Array.isArray(response) ? response : []);
+      } catch (err) {
+        console.error("Failed to fetch fines:", err);
+        setError("Unable to load your fines. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    useEffect(() => {
+      let ignore = false;
+
+      const fetchInitialFines = async () => {
+        try {
+          const response = await getAllFines();
+
+          if (!ignore) {
+            setFines(Array.isArray(response) ? response : []);
+            setError("");
+          }
+        } catch (err) {
+          if (!ignore) {
+            console.error("Failed to fetch fines:", err);
+            setError("Unable to load your fines. Please try again.");
+          }
+        } finally {
+          if (!ignore) {
+            setLoading(false);
+          }
+        }
+      };
+
+      fetchInitialFines();
+
+      return () => {
+        ignore = true;
+      };
+    }, []);
+
+  const unpaidFines = useMemo(
+    () => fines.filter((fine) => Number(fine.status) === 1),
+    [fines]
+  );
+
+  const paidFines = useMemo(
+    () => fines.filter((fine) => Number(fine.status) === 2),
+    [fines]
+  );
+
+  const unpaidTotal = useMemo(
+    () =>
+      unpaidFines.reduce(
+        (total, fine) => total + Number(fine.amount || 0),
+        0
+      ),
+    [unpaidFines]
+  );
+
+  const hasBlockingFine = unpaidFines.some(
+    (fine) => fine.blocksCheckIn === true || fine.BlocksCheckIn === true
+  );
+
+  const getValue = (item, camelCase, pascalCase) =>
+    item?.[camelCase] ?? item?.[pascalCase];
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Header */}
-      <Box mb={2}>
-        <Typography variant="h3" fontWeight={700} mb={0.4}>
-          Fines & Rewards
-        </Typography>
+      <Box
+        mb={2}
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        gap={2}
+      >
+        <Box>
+          <Typography variant="h3" fontWeight={700} mb={0.4}>
+            Fines & Rewards
+          </Typography>
 
-        <Typography fontSize={13} color="text.secondary">
-          Everything earned or owed because of your attendance cards.
-        </Typography>
+          <Typography fontSize={13} color="text.secondary">
+            Everything earned or owed because of your attendance cards.
+          </Typography>
+        </Box>
+
+        <Button
+          variant="outlined"
+          size="small"
+          startIcon={<RefreshRounded />}
+          onClick={fetchFines}
+          disabled={loading}
+          sx={{
+            textTransform: "none",
+            borderRadius: 1.5,
+            flexShrink: 0,
+          }}
+        >
+          Refresh
+        </Button>
       </Box>
 
       {/* Information Alert */}
-      <Alert
-        severity="success"
-        icon={<CheckCircleRounded sx={{ fontSize: 17 }} />}
-        sx={{
-          py: 0,
-          mb: 2,
-          borderRadius: 1.5,
-          alignItems: "center",
-          "& .MuiAlert-message": {
-            py: 0.8,
-            fontSize: 12,
-          },
-          "& .MuiAlert-icon": {
-            py: 0.8,
-            mr: 1,
-          },
-        }}
-      >
-        No fine is blocking your check-in. You can record attendance normally.
-      </Alert>
+      {!loading && !error && (
+        <Alert
+          severity={hasBlockingFine ? "warning" : "success"}
+          icon={
+            hasBlockingFine ? (
+              <WarningAmberRounded sx={{ fontSize: 17 }} />
+            ) : (
+              <CheckCircleRounded sx={{ fontSize: 17 }} />
+            )
+          }
+          sx={{
+            py: 0,
+            mb: 2,
+            borderRadius: 1.5,
+            alignItems: "center",
+            "& .MuiAlert-message": {
+              py: 0.8,
+              fontSize: 12,
+            },
+            "& .MuiAlert-icon": {
+              py: 0.8,
+              mr: 1,
+            },
+          }}
+        >
+          {hasBlockingFine
+            ? "You have an unpaid fine that blocks your check-in."
+            : "No fine is currently blocking your check-in."}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -158,8 +245,10 @@ function MemberFinesRewards() {
       >
         <StatCard
           title="Unpaid fines"
-          value="EGP 200"
-          subtitle="1 fine · due 31 Oct"
+          value={`EGP ${unpaidTotal.toLocaleString("en-US")}`}
+          subtitle={`${unpaidFines.length} unpaid ${
+            unpaidFines.length === 1 ? "fine" : "fines"
+          }`}
           icon={<WarningAmberRounded />}
           color="#D97706"
           bg="#FEF3C7"
@@ -168,9 +257,13 @@ function MemberFinesRewards() {
         />
 
         <StatCard
-          title="Reward balance"
-          value="EGP 350"
-          subtitle="Available to claim in payroll"
+          title="Paid fines"
+          value={`EGP ${paidFines
+            .reduce((total, fine) => total + Number(fine.amount || 0), 0)
+            .toLocaleString("en-US")}`}
+          subtitle={`${paidFines.length} paid ${
+            paidFines.length === 1 ? "fine" : "fines"
+          }`}
           icon={<AccountBalanceWalletRounded />}
           color="#2563EB"
           bg="#DBEAFE"
@@ -204,31 +297,39 @@ function MemberFinesRewards() {
 
             <Box flex={1} minWidth={0}>
               <Typography fontSize={12} color="text.secondary">
-                Next reward
+                Rewards
               </Typography>
 
-              <Typography fontSize={21} fontWeight={700} lineHeight={1.35}>
-                12 / 20
+              <Typography fontSize={16} fontWeight={700} mt={0.5}>
+                Not available
               </Typography>
 
-              <LinearProgress
-                variant="determinate"
-                value={60}
-                sx={{
-                  mt: 1,
-                  height: 6,
-                  borderRadius: 5,
-                  bgcolor: "#E2E8F0",
-                  "& .MuiLinearProgress-bar": {
-                    bgcolor: "#16A34A",
-                    borderRadius: 5,
-                  },
-                }}
-              />
+              <Typography fontSize={10} color="text.secondary" mt={0.5}>
+                Reward records are not connected yet.
+              </Typography>
             </Box>
           </Stack>
         </Card>
       </Box>
+
+      {/* Error */}
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 2, borderRadius: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={fetchFines}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       {/* Main Content */}
       <Box
@@ -255,110 +356,155 @@ function MemberFinesRewards() {
         >
           <Stack direction="row" alignItems="center" spacing={1} mb={2}>
             <WarningAmberRounded color="warning" fontSize="small" />
+
             <Typography fontSize={16} fontWeight={700}>
               Fines
             </Typography>
           </Stack>
 
-          {/* Table Header */}
-          <Box
-            sx={{
-              display: { xs: "none", md: "grid" },
-              gridTemplateColumns: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
-              gap: 1,
-              pb: 1.25,
-            }}
-          >
-            {["TYPE", "AMOUNT", "DUE", "STATUS", "ACTION"].map((item) => (
-              <Typography
-                key={item}
-                fontSize={10}
-                fontWeight={700}
-                color="text.secondary"
-              >
-                {item}
-              </Typography>
-            ))}
-          </Box>
-
-          <Divider />
-
-          {finesData.map((fine) => (
-            <Box
-              key={fine.id}
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr 1fr",
-                  md: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
-                },
-                gap: 1,
-                alignItems: "center",
-                py: 1.5,
-              }}
-            >
-              <Box>
-                <Typography fontSize={12} fontWeight={600}>
-                  {fine.type}
-                </Typography>
-
-                <Typography fontSize={10} color="text.secondary" mt={0.4}>
-                  {fine.reference || `Issued ${fine.date}`}
-                </Typography>
-              </Box>
-
-              <Typography fontSize={12} fontWeight={600}>
-                EGP {fine.amount}
-              </Typography>
-
-              <Typography fontSize={11}>
-                {fine.due}
-              </Typography>
-
-              <Box>
-                <StatusChip status={fine.status} />
-              </Box>
-
-              <Box>
-                {fine.status === "Unpaid" ? (
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() =>
-                      showMessage("Payment integration will be available soon.")
-                    }
-                    sx={{
-                      minWidth: 0,
-                      px: 1.2,
-                      py: 0.45,
-                      fontSize: 10,
-                      borderRadius: 1.5,
-                      textTransform: "none",
-                      boxShadow: "none",
-                    }}
-                  >
-                    Pay now
-                  </Button>
-                ) : (
-                  <Button
-                    size="small"
-                    startIcon={<ReceiptLongRounded sx={{ fontSize: 14 }} />}
-                    onClick={() =>
-                      showMessage(`Receipt: ${fine.reference}`)
-                    }
-                    sx={{
-                      minWidth: 0,
-                      px: 0.5,
-                      fontSize: 10,
-                      textTransform: "none",
-                    }}
-                  >
-                    Receipt
-                  </Button>
-                )}
-              </Box>
+          {loading ? (
+            <Box py={5} display="flex" justifyContent="center">
+              <CircularProgress size={28} />
             </Box>
-          ))}
+          ) : !error && fines.length === 0 ? (
+            <Box textAlign="center" py={5}>
+              <CheckCircleRounded
+                sx={{ fontSize: 38, color: "success.main", mb: 1 }}
+              />
+
+              <Typography fontSize={14} fontWeight={600}>
+                No fines found
+              </Typography>
+
+              <Typography fontSize={12} color="text.secondary" mt={0.5}>
+                You currently have no recorded fines.
+              </Typography>
+            </Box>
+          ) : (
+            !error && (
+              <>
+                {/* Table Header */}
+                <Box
+                  sx={{
+                    display: { xs: "none", md: "grid" },
+                    gridTemplateColumns: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
+                    gap: 1,
+                    pb: 1.25,
+                  }}
+                >
+                  {["TYPE", "AMOUNT", "DUE", "STATUS", "ACTION"].map(
+                    (item) => (
+                      <Typography
+                        key={item}
+                        fontSize={10}
+                        fontWeight={700}
+                        color="text.secondary"
+                      >
+                        {item}
+                      </Typography>
+                    )
+                  )}
+                </Box>
+
+                <Divider />
+
+                {fines.map((fine) => {
+                  const id = getValue(fine, "id", "Id");
+                  const type = getValue(fine, "type", "Type");
+                  const amount = getValue(fine, "amount", "Amount");
+                  const status = getValue(fine, "status", "Status");
+                  const issuedAt = getValue(fine, "issuedAt", "IssuedAt");
+                  const dueDate = getValue(fine, "dueDate", "DueDate");
+                  const method = getValue(fine, "method", "Method");
+
+                  const fineStatus = getFineStatus(status);
+
+                  return (
+                    <Box
+                      key={id}
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: {
+                          xs: "1fr 1fr",
+                          md: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
+                        },
+                        gap: 1,
+                        alignItems: "center",
+                        py: 1.5,
+                      }}
+                    >
+                      <Box>
+                        <Typography fontSize={12} fontWeight={600}>
+                          {getFineType(type)}
+                        </Typography>
+
+                        <Typography
+                          fontSize={10}
+                          color="text.secondary"
+                          mt={0.4}
+                        >
+                          {method || `Issued ${formatDate(issuedAt)}`}
+                        </Typography>
+                      </Box>
+
+                      <Typography fontSize={12} fontWeight={600}>
+                        EGP {Number(amount || 0).toLocaleString("en-US")}
+                      </Typography>
+
+                      <Typography fontSize={11}>
+                        {formatDate(dueDate)}
+                      </Typography>
+
+                      <Box>
+                        <StatusChip status={fineStatus} />
+                      </Box>
+
+                      <Box>
+                        {fineStatus === "Unpaid" ? (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            disabled
+                            sx={{
+                              minWidth: 0,
+                              px: 1,
+                              py: 0.45,
+                              fontSize: 10,
+                              borderRadius: 1.5,
+                              textTransform: "none",
+                            }}
+                          >
+                            Pay unavailable
+                          </Button>
+                        ) : (
+                          <Button
+                            size="small"
+                            startIcon={
+                              <ReceiptLongRounded sx={{ fontSize: 14 }} />
+                            }
+                            onClick={() =>
+                              setSnackbar({
+                                open: true,
+                                message: `Fine #${id} · ${method || "Payment method not specified"}`,
+                              })
+                            }
+                            sx={{
+                              minWidth: 0,
+                              px: 0.5,
+                              fontSize: 10,
+                              textTransform: "none",
+                            }}
+                          >
+                            Details
+                          </Button>
+                        )}
+                      </Box>
+                    </Box>
+                  );
+                })}
+              </>
+            )
+          )}
         </Card>
 
         {/* Rewards */}
@@ -374,46 +520,32 @@ function MemberFinesRewards() {
         >
           <Stack direction="row" alignItems="center" spacing={1} mb={2}>
             <CardGiftcardRounded color="primary" fontSize="small" />
+
             <Typography fontSize={16} fontWeight={700}>
               Rewards
             </Typography>
           </Stack>
 
-          {rewardsData.map((reward, index) => (
-            <Box key={reward.id}>
-              <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                spacing={1}
-                py={1.5}
-              >
-                <Box minWidth={0}>
-                  <Typography fontSize={12} fontWeight={600}>
-                    Payout {reward.id}
-                  </Typography>
+          <Box textAlign="center" py={4}>
+            <AccountBalanceWalletRounded
+              sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
+            />
 
-                  <Typography fontSize={10} color="text.secondary" mt={0.4}>
-                    Earned {reward.date}
-                  </Typography>
+            <Typography fontSize={13} fontWeight={600}>
+              No reward data available
+            </Typography>
 
-                  <Box mt={0.8}>
-                    <StatusChip status={reward.status} />
-                  </Box>
-                </Box>
-
-                <Typography
-                  fontSize={12}
-                  fontWeight={700}
-                  whiteSpace="nowrap"
-                >
-                  EGP {reward.amount}
-                </Typography>
-              </Stack>
-
-              {index !== rewardsData.length - 1 && <Divider />}
-            </Box>
-          ))}
+            <Typography
+              fontSize={11}
+              color="text.secondary"
+              mt={0.7}
+              maxWidth={250}
+              mx="auto"
+            >
+              Reward history and balance will appear here once the rewards
+              service is available.
+            </Typography>
+          </Box>
         </Card>
       </Box>
 

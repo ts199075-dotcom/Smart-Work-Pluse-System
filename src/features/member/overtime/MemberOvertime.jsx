@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -8,10 +8,9 @@ import {
   Chip,
   TextField,
   MenuItem,
-  Checkbox,
-  FormControlLabel,
   Divider,
   Alert,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -22,77 +21,12 @@ import {
   AddRounded,
 } from "@mui/icons-material";
 
-// Sample overtime history
-const initialRequests = [
-  {
-    id: 1,
-    date: "24 Oct",
-    project: "HR Portal Revamp",
-    duration: "2h 30m",
-    amount: "EGP 312",
-    status: "Pending",
-  },
-  {
-    id: 2,
-    date: "20 Oct",
-    project: "Mobile Check-in",
-    duration: "3h 00m",
-    amount: "EGP 620",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    date: "16 Oct",
-    project: "HR Portal Revamp",
-    duration: "1h 30m",
-    amount: "EGP 310",
-    status: "Approved",
-  },
-  {
-    id: 4,
-    date: "09 Oct",
-    project: "Finance Automation",
-    duration: "2h 00m",
-    amount: "EGP 320",
-    status: "Approved",
-  },
-  {
-    id: 5,
-    date: "05 Oct",
-    project: "HR Portal Revamp",
-    duration: "1h 00m",
-    amount: "—",
-    status: "Rejected",
-  },
-];
-
-// Summary cards
-const summaryCards = [
-  {
-    title: "Approved This Month",
-    value: "6h 30m",
-    description: "EGP 1,250 added to payroll",
-    icon: CheckCircleRounded,
-    color: "#16A34A",
-    background: "#DCFCE7",
-  },
-  {
-    title: "Pending Review",
-    value: "2h 30m",
-    description: "1 request awaiting approval",
-    icon: PendingActionsRounded,
-    color: "#D97706",
-    background: "#FEF3C7",
-  },
-  {
-    title: "Rejected",
-    value: "1h 00m",
-    description: "Not paid",
-    icon: CancelRounded,
-    color: "#DC2626",
-    background: "#FEE2E2",
-  },
-];
+import {
+  getProjects,
+  getMyOvertimeSessions,
+  getMyOvertimeSummary,
+  createOvertimeSession,
+} from "../../../services/overtimeService";
 
 const statusStyles = {
   Approved: {
@@ -109,12 +43,12 @@ const statusStyles = {
   },
 };
 
-const projects = [
-  "HR Portal Revamp",
-  "Mobile Check-in",
-  "Finance Automation",
-  "People Ops",
-];
+function formatDuration(minutes = 0) {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+
+  return `${hours}h ${String(remainingMinutes).padStart(2, "0")}m`;
+}
 
 function getDuration(start, end) {
   if (!start || !end) return 0;
@@ -130,22 +64,63 @@ function getDuration(start, end) {
   return endTotal - startTotal;
 }
 
-function formatDuration(minutes) {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
+function formatDate(date) {
+  if (!date) return "—";
 
-  return `${hours}h ${String(remainingMinutes).padStart(2, "0")}m`;
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
+  return parsedDate.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatAmount(amount) {
+  return `EGP ${Number(amount || 0).toLocaleString("en-EG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function getStatus(status) {
+  if (typeof status === "string") {
+    const normalized = status.toLowerCase();
+
+    if (normalized === "approved") return "Approved";
+    if (normalized === "rejected") return "Rejected";
+
+    return "Pending";
+  }
+
+  switch (status) {
+    case 1:
+      return "Approved";
+    case 2:
+      return "Rejected";
+    default:
+      return "Pending";
+  }
 }
 
 function SectionTitle({ title, subtitle }) {
   return (
-    <Box mb={2.5}>
-      <Typography variant="h5" mb={0.5}>
+    <Box mb={3}>
+      <Typography
+        variant="h5"
+        sx={{ mb: 1, lineHeight: 1.4 }}
+      >
         {title}
       </Typography>
 
       {subtitle && (
-        <Typography fontSize={12} color="text.secondary">
+        <Typography
+          fontSize={12}
+          color="text.secondary"
+          sx={{ lineHeight: 1.7 }}
+        >
           {subtitle}
         </Typography>
       )}
@@ -154,18 +129,62 @@ function SectionTitle({ title, subtitle }) {
 }
 
 function MemberOvertime() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [projects, setProjects] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [summary, setSummary] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   const [formData, setFormData] = useState({
-    project: "",
+    projectId: "",
     date: "",
     startTime: "18:00",
     endTime: "20:30",
-    isHoliday: false,
     reason: "",
   });
 
-  const [message, setMessage] = useState("");
+  const loadOvertimeData = async () => {
+    try {
+      const [projectsData, sessionsData, summaryData] =
+        await Promise.all([
+          getProjects(),
+          getMyOvertimeSessions(),
+          getMyOvertimeSummary(),
+        ]);
+
+      setProjects(Array.isArray(projectsData) ? projectsData : []);
+      setRequests(Array.isArray(sessionsData) ? sessionsData : []);
+      setSummary(summaryData || null);
+
+      setError("");
+    } catch (err) {
+      console.error("Failed to load overtime data:", err);
+
+      setError(
+        err.message || "Failed to load overtime information."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadOvertimeData();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError("");
+    loadOvertimeData();
+  };
 
   const durationMinutes = getDuration(
     formData.startTime,
@@ -174,27 +193,105 @@ function MemberOvertime() {
 
   const duration = formatDuration(durationMinutes);
 
-  // Illustrative estimate: EGP 125 per hour
-  const estimatedAmount = Math.round(
-    (durationMinutes / 60) * 125
-  );
+  const normalizedRequests = useMemo(() => {
+    return requests.map((request) => ({
+      ...request,
+      displayStatus: getStatus(request.status),
+    }));
+  }, [requests]);
+
+  const calculatedSummary = useMemo(() => {
+    const pendingSessions = normalizedRequests.filter(
+      (request) => request.displayStatus === "Pending"
+    );
+
+    const rejectedSessions = normalizedRequests.filter(
+      (request) => request.displayStatus === "Rejected"
+    );
+
+    const pendingDuration = pendingSessions.reduce(
+      (total, request) => total + (request.durationMinutes || 0),
+      0
+    );
+
+    const rejectedDuration = rejectedSessions.reduce(
+      (total, request) => total + (request.durationMinutes || 0),
+      0
+    );
+
+    return {
+      pendingCount: pendingSessions.length,
+      pendingDuration,
+      rejectedCount: rejectedSessions.length,
+      rejectedDuration,
+    };
+  }, [normalizedRequests]);
+
+  const summaryCards = [
+    {
+      title: "Approved Amount",
+      value: formatAmount(summary?.approvedAmount),
+      description: `${formatDuration(
+        summary?.totalDurationMinutes || 0
+      )} total recorded overtime`,
+      icon: CheckCircleRounded,
+      color: "#16A34A",
+      background: "#DCFCE7",
+    },
+    {
+      title: "Pending Review",
+      value: calculatedSummary.pendingCount,
+      description: `${formatDuration(
+        calculatedSummary.pendingDuration
+      )} awaiting approval`,
+      icon: PendingActionsRounded,
+      color: "#D97706",
+      background: "#FEF3C7",
+    },
+    {
+      title: "Rejected",
+      value: calculatedSummary.rejectedCount,
+      description: `${formatDuration(
+        calculatedSummary.rejectedDuration
+      )} not approved`,
+      icon: CancelRounded,
+      color: "#DC2626",
+      background: "#FEE2E2",
+    },
+  ];
 
   const handleChange = (event) => {
-    const { name, value, checked, type } = event.target;
+    const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
 
     setMessage("");
   };
 
-  const handleSubmit = (event) => {
+  const resetForm = () => {
+    setFormData({
+      projectId: "",
+      date: "",
+      startTime: "18:00",
+      endTime: "20:30",
+      reason: "",
+    });
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
+    setMessage("");
+
+    if (!formData.projectId) {
+      setMessage("Please select a project.");
+      return;
+    }
+
     if (
-      !formData.project ||
       !formData.date ||
       !formData.startTime ||
       !formData.endTime ||
@@ -204,39 +301,63 @@ function MemberOvertime() {
       return;
     }
 
+    if (formData.reason.trim().length < 5) {
+      setMessage("Reason must contain at least 5 characters.");
+      return;
+    }
+
+    if (formData.reason.trim().length > 500) {
+      setMessage("Reason cannot exceed 500 characters.");
+      return;
+    }
+
     if (durationMinutes <= 0) {
       setMessage("End time must be later than start time.");
       return;
     }
 
-    const newRequest = {
-      id: Date.now(),
-      date: new Date(`${formData.date}T00:00:00`).toLocaleDateString(
-        "en-GB",
-        {
-          day: "2-digit",
-          month: "short",
-        }
-      ),
-      project: formData.project,
-      duration,
-      amount: "Pending",
-      status: "Pending",
+    const payload = {
+      projectId: Number(formData.projectId),
+      startedAt: `${formData.date}T${formData.startTime}:00`,
+      endedAt: `${formData.date}T${formData.endTime}:00`,
+      reason: formData.reason.trim(),
     };
 
-    setRequests((previous) => [newRequest, ...previous]);
+    try {
+      setSubmitting(true);
 
-    setFormData({
-      project: "",
-      date: "",
-      startTime: "18:00",
-      endTime: "20:30",
-      isHoliday: false,
-      reason: "",
-    });
+      await createOvertimeSession(payload);
 
-    setMessage("Your overtime request has been submitted successfully.");
+      setMessage(
+        "Your overtime request has been submitted successfully."
+      );
+
+      resetForm();
+
+      await loadOvertimeData();
+    } catch (err) {
+      console.error("Failed to submit overtime request:", err);
+
+      setMessage(
+        err.message || "Failed to submit overtime request."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="300px"
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -247,14 +368,21 @@ function MemberOvertime() {
         alignItems="center"
         flexWrap="wrap"
         gap={2}
-        mb={3}
+        mb={4}
       >
         <Box>
-          <Typography variant="h3" mb={0.5}>
+          <Typography
+            variant="h3"
+            sx={{ mb: 1, lineHeight: 1.3 }}
+          >
             My Overtime
           </Typography>
 
-          <Typography color="text.secondary" fontSize={13}>
+          <Typography
+            color="text.secondary"
+            fontSize={13}
+            sx={{ lineHeight: 1.7 }}
+          >
             Submit extra hours for approval. Only approved hours are paid.
           </Typography>
         </Box>
@@ -271,6 +399,25 @@ function MemberOvertime() {
           New Request
         </Button>
       </Box>
+
+      {/* Error */}
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={handleRetry}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -293,6 +440,7 @@ function MemberOvertime() {
               elevation={0}
               sx={{
                 p: 2.5,
+                minHeight: 145,
                 border: "1px solid",
                 borderColor: "divider",
                 borderRadius: "14px",
@@ -303,6 +451,7 @@ function MemberOvertime() {
                   sx={{
                     width: 44,
                     height: 44,
+                    flexShrink: 0,
                     borderRadius: "12px",
                     backgroundColor: card.background,
                     color: card.color,
@@ -319,7 +468,11 @@ function MemberOvertime() {
                     {card.title}
                   </Typography>
 
-                  <Typography variant="h4" mt={0.3}>
+                  <Typography
+                    variant="h4"
+                    mt={0.3}
+                    sx={{ lineHeight: 1.4, overflowWrap: "anywhere" }}
+                  >
                     {card.value}
                   </Typography>
                 </Box>
@@ -329,6 +482,7 @@ function MemberOvertime() {
                 fontSize={11}
                 color="text.secondary"
                 mt={2}
+                sx={{ lineHeight: 1.6 }}
               >
                 {card.description}
               </Typography>
@@ -337,7 +491,31 @@ function MemberOvertime() {
         })}
       </Box>
 
-      {/* Request Form and History */}
+      {/* Daily Limit */}
+      {summary && (
+        <Alert
+          severity="info"
+          sx={{
+            mb: 3,
+            "& .MuiAlert-message": {
+              lineHeight: 1.8,
+              fontSize: 13,
+            },
+          }}
+        >
+          Daily overtime limit:{" "}
+          <strong>
+            {formatDuration(summary.dailyLimitMinutes)}
+          </strong>
+          {" | "}
+          Remaining today:{" "}
+          <strong>
+            {formatDuration(summary.remainingTodayMinutes)}
+          </strong>
+        </Alert>
+      )}
+
+      {/* Main Content */}
       <Box
         sx={{
           display: "grid",
@@ -345,11 +523,11 @@ function MemberOvertime() {
             xs: "minmax(0, 1fr)",
             lg: "minmax(300px, 0.9fr) minmax(0, 1.5fr)",
           },
-          gap: 2,
+          gap: 2.5,
           alignItems: "start",
         }}
       >
-        {/* New Request Form */}
+        {/* New Overtime Request */}
         <Paper
           id="overtime-request-form"
           elevation={0}
@@ -366,42 +544,49 @@ function MemberOvertime() {
             subtitle="Provide the details of your extra working hours."
           />
 
+          {projects.length === 0 && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              No projects are currently available. You need an existing
+              project before submitting an overtime request.
+            </Alert>
+          )}
+
           <Box
             component="form"
             onSubmit={handleSubmit}
             display="flex"
             flexDirection="column"
-            gap={2}
+            gap={2.5}
           >
             <TextField
               select
               fullWidth
               size="small"
               label="Charged to project"
-              name="project"
-              value={formData.project}
+              name="projectId"
+              value={formData.projectId}
               onChange={handleChange}
               required
+              disabled={projects.length === 0}
             >
               {projects.map((project) => (
-                <MenuItem key={project} value={project}>
-                  {project}
+                <MenuItem key={project.id} value={project.id}>
+                  {project.name}
                 </MenuItem>
               ))}
             </TextField>
 
-           <Box>
-            
-            <Typography
+            <Box>
+              <Typography
                 fontSize={12}
                 fontWeight={600}
                 color="text.secondary"
                 mb={0.75}
-            >
+              >
                 Date
-            </Typography>
+              </Typography>
 
-            <TextField
+              <TextField
                 fullWidth
                 size="small"
                 type="date"
@@ -410,16 +595,16 @@ function MemberOvertime() {
                 onChange={handleChange}
                 required
                 sx={{
-                "& .MuiOutlinedInput-root": {
+                  "& .MuiOutlinedInput-root": {
                     borderRadius: "10px",
                     backgroundColor: "#FFFFFF",
-                },
-                "& input": {
+                  },
+                  "& input": {
                     fontSize: "13px",
                     padding: "10px 12px",
-                },
+                  },
                 }}
-            />
+              />
             </Box>
 
             <Box
@@ -427,6 +612,7 @@ function MemberOvertime() {
                 display: "grid",
                 gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                 gap: 1.5,
+                mt: 2,
               }}
             >
               <TextField
@@ -439,6 +625,11 @@ function MemberOvertime() {
                 onChange={handleChange}
                 InputLabelProps={{ shrink: true }}
                 required
+                sx={{
+                  "& .MuiInputBase-root": {
+                    minHeight: 44,
+                  },
+                }}
               />
 
               <TextField
@@ -451,79 +642,80 @@ function MemberOvertime() {
                 onChange={handleChange}
                 InputLabelProps={{ shrink: true }}
                 required
+                sx={{
+                  "& .MuiInputBase-root": {
+                    minHeight: 44,
+                  },
+                }}
               />
             </Box>
-
-            <FormControlLabel
-              control={
-                <Checkbox
-                  name="isHoliday"
-                  checked={formData.isHoliday}
-                  onChange={handleChange}
-                  size="small"
-                />
-              }
-              label={
-                <Typography fontSize={13}>
-                  This was on an official holiday
-                </Typography>
-              }
-            />
 
             <TextField
               fullWidth
               multiline
               minRows={3}
+              maxRows={5}
               size="small"
               label="Reason"
               name="reason"
               value={formData.reason}
               onChange={handleChange}
               placeholder="Describe the extra work completed..."
+              inputProps={{ maxLength: 500 }}
               required
+              sx={{
+                mt: 1,
+                "& .MuiOutlinedInput-root": {
+                  alignItems: "flex-start",
+                  borderRadius: "10px",
+                  padding: "10px 12px",
+                },
+                "& .MuiInputBase-inputMultiline": {
+                  lineHeight: 1.6,
+                  padding: 0,
+                },
+                "& .MuiInputLabel-root": {
+                  lineHeight: 1.4,
+                },
+              }}
             />
 
             <Divider />
 
-            {/* Duration and Estimate */}
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                gap: 1.5,
-              }}
-            >
-              <Box>
-                <Typography fontSize={11} color="text.secondary" mb={0.5}>
-                  Duration
-                </Typography>
+            <Box>
+              <Typography
+                fontSize={11}
+                color="text.secondary"
+                mb={0.75}
+              >
+                Duration
+              </Typography>
 
-                <Typography fontSize={20} fontWeight={700}>
-                  {duration}
-                </Typography>
-              </Box>
+              <Typography
+                fontSize={20}
+                fontWeight={700}
+                sx={{ lineHeight: 1.4 }}
+              >
+                {duration}
+              </Typography>
 
-              <Box>
-                <Typography fontSize={11} color="text.secondary" mb={0.5}>
-                  Estimated if approved
-                </Typography>
-
-                <Typography fontSize={20} fontWeight={700} color="success.main">
-                  EGP {estimatedAmount}
-                </Typography>
-              </Box>
+              <Typography
+                fontSize={11}
+                color="text.secondary"
+                mt={1}
+                sx={{ lineHeight: 1.7 }}
+              >
+                The final duration and payment amount will be calculated
+                by the server according to company settings.
+              </Typography>
             </Box>
-
-            <Typography fontSize={11} color="text.secondary">
-              The estimate is illustrative and uses a sample overtime rate.
-              Actual payment depends on company rules and approval.
-            </Typography>
 
             {message && (
               <Alert
                 severity={
                   message.startsWith("Your") ? "success" : "warning"
                 }
+                sx={{ lineHeight: 1.6 }}
               >
                 {message}
               </Alert>
@@ -534,8 +726,14 @@ function MemberOvertime() {
               variant="contained"
               fullWidth
               size="large"
+              disabled={submitting || projects.length === 0}
+              sx={{ py: 1.2 }}
             >
-              Submit for Approval
+              {submitting ? (
+                <CircularProgress size={23} color="inherit" />
+              ) : (
+                "Submit for Approval"
+              )}
             </Button>
           </Box>
         </Paper>
@@ -558,11 +756,10 @@ function MemberOvertime() {
 
           <Box sx={{ overflowX: "auto" }}>
             <Box sx={{ minWidth: 590 }}>
-              {/* Table Header */}
               <Box
                 sx={{
                   display: "grid",
-                  gridTemplateColumns: "0.8fr 1.5fr 0.9fr 1fr 0.9fr",
+                  gridTemplateColumns: "1fr 1.5fr 0.9fr 1fr 0.9fr",
                   gap: 1,
                   py: 1.5,
                   borderBottom: "1px solid",
@@ -576,6 +773,7 @@ function MemberOvertime() {
                       fontSize={10}
                       fontWeight={700}
                       color="text.secondary"
+                      sx={{ lineHeight: 1.5 }}
                     >
                       {heading}
                     </Typography>
@@ -583,67 +781,112 @@ function MemberOvertime() {
                 )}
               </Box>
 
-              {/* Table Rows */}
-              {requests.map((request) => (
-                <Box
-                  key={request.id}
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: "0.8fr 1.5fr 0.9fr 1fr 0.9fr",
-                    gap: 1,
-                    alignItems: "center",
-                    py: 2,
-                    borderBottom: "1px solid",
-                    borderColor: "divider",
-                  }}
-                >
-                  <Typography fontSize={12}>
-                    {request.date}
-                  </Typography>
+              {normalizedRequests.length > 0 ? (
+                normalizedRequests.map((request) => {
+                  const status = request.displayStatus;
+                  const style = statusStyles[status];
 
-                  <Typography fontSize={12} fontWeight={600}>
-                    {request.project}
-                  </Typography>
+                  return (
+                    <Box
+                      key={request.id}
+                      sx={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1.5fr 0.9fr 1fr 0.9fr",
+                        gap: 1,
+                        alignItems: "center",
+                        py: 2.5,
+                        borderBottom: "1px solid",
+                        borderColor: "divider",
+                      }}
+                    >
+                      <Typography fontSize={12}>
+                        {formatDate(request.startedAt)}
+                      </Typography>
 
-                  <Typography fontSize={12} color="text.secondary">
-                    {request.duration}
-                  </Typography>
+                      <Typography
+                        fontSize={12}
+                        fontWeight={600}
+                        sx={{ overflowWrap: "anywhere" }}
+                      >
+                        {request.projectName || "—"}
+                      </Typography>
 
-                  <Typography fontSize={12} fontWeight={600}>
-                    {request.amount}
-                  </Typography>
+                      <Typography fontSize={12} color="text.secondary">
+                        {formatDuration(request.durationMinutes)}
+                      </Typography>
 
-                  <Chip
-                    label={request.status}
-                    size="small"
+                      <Typography
+                        fontSize={12}
+                        fontWeight={600}
+                        sx={{ overflowWrap: "anywhere" }}
+                      >
+                        {formatAmount(request.amount)}
+                      </Typography>
+
+                      <Chip
+                        label={status}
+                        size="small"
+                        sx={{
+                          width: "fit-content",
+                          fontSize: 10,
+                          fontWeight: 600,
+                          backgroundColor: style.background,
+                          color: style.color,
+                        }}
+                      />
+                    </Box>
+                  );
+                })
+              ) : (
+                <Box py={5} textAlign="center">
+                  <AccessTimeRounded
                     sx={{
-                      width: "fit-content",
-                      fontSize: 10,
-                      fontWeight: 600,
-                      backgroundColor:
-                        statusStyles[request.status].background,
-                      color: statusStyles[request.status].color,
+                      fontSize: 35,
+                      color: "text.disabled",
+                      mb: 1,
                     }}
                   />
+
+                  <Typography fontSize={13} fontWeight={600}>
+                    No overtime requests yet
+                  </Typography>
+
+                  <Typography
+                    fontSize={11}
+                    color="text.secondary"
+                    mt={0.75}
+                    sx={{ lineHeight: 1.6 }}
+                  >
+                    Your submitted requests will appear here.
+                  </Typography>
                 </Box>
-              ))}
+              )}
             </Box>
           </Box>
 
           <Box
             display="flex"
-            alignItems="center"
-            gap={1}
+            alignItems="flex-start"
+            gap={1.5}
             mt={2.5}
             p={2}
             borderRadius="10px"
             bgcolor="#F5F7FB"
           >
             <AccessTimeRounded
-              sx={{ fontSize: 18, color: "#64748B" }}
+              sx={{
+                fontSize: 18,
+                color: "#64748B",
+                flexShrink: 0,
+                mt: 0.2,
+              }}
             />
 
-            <Typography fontSize={11} color="text.secondary">
+            <Typography
+              fontSize={11}
+              color="text.secondary"
+              sx={{ lineHeight: 1.7 }}
+            >
               Only approved overtime requests are added to your payroll.
             </Typography>
           </Box>

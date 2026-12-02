@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import {
   Box,
   Typography,
@@ -8,6 +9,9 @@ import {
   Stack,
   Avatar,
   Divider,
+  Alert,
+  Button,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -19,13 +23,34 @@ import {
   EventAvailableRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
-import { calculateProjectProgress } from "../../team-leader/projects/projectsData";
+import {
+  getMyProfile,
+} from "../../../services/profileService";
+
+import {
+  getMyAttendance,
+} from "../../../services/attendanceService";
+
+import {
+  getProjects,
+} from "../../../services/projectService";
+
+import {
+  getMyTasks,
+  getProjectTasks,
+} from "../../../services/projectTaskService";
+
 import StatCard from "../../../components/common/StatCard";
 import { formatDate } from "../../../utils/formatters";
 
-// Temporary employee until Backend Authentication is ready
-const CURRENT_MEMBER_ID = 1;
+const attendanceStatus = {
+  1: "Present",
+  2: "Absent",
+  3: "Late",
+  4: "Very Late",
+  5: "On Leave",
+  6: "Unpaid Absence",
+};
 
 const statusColors = {
   "In Progress": {
@@ -42,12 +67,144 @@ const statusColors = {
   },
 };
 
+const getValue = (object, ...keys) => {
+  for (const key of keys) {
+    if (object?.[key] !== undefined && object?.[key] !== null) {
+      return object[key];
+    }
+  }
+
+  return null;
+};
+
+const getArray = (response) => {
+  if (Array.isArray(response)) return response;
+
+  const data = getValue(response, "data", "Data");
+
+  return Array.isArray(data) ? data : [];
+};
+
+const normalizeTaskStatus = (status) => {
+  const normalized = String(status || "")
+    .replace(/[\s_-]/g, "")
+    .toLowerCase();
+
+  if (["done", "completed", "complete"].includes(normalized)) {
+    return "Completed";
+  }
+
+  if (["inprogress", "progress"].includes(normalized)) {
+    return "In Progress";
+  }
+
+  return "To Do";
+};
+
+const getTaskProgress = (task) => {
+  const value = Number(
+    getValue(task, "percentComplete", "PercentComplete")
+  );
+
+  if (Number.isNaN(value)) return 0;
+
+  return Math.min(100, Math.max(0, value));
+};
+
+const isTaskCompleted = (task) => {
+  return (
+    getTaskProgress(task) >= 100 ||
+    normalizeTaskStatus(getValue(task, "status", "Status")) === "Completed"
+  );
+};
+
+const getTaskDueDate = (task) => {
+  return getValue(task, "dueDate", "DueDate", "deadline", "Deadline");
+};
+
+const parseDate = (value) => {
+  if (!value) return null;
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const isOverdue = (task) => {
+  if (isTaskCompleted(task)) return false;
+
+  const deadline = parseDate(getTaskDueDate(task));
+
+  if (!deadline) return false;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  deadline.setHours(0, 0, 0, 0);
+
+  return deadline < today;
+};
+
+const formatHours = (totalMinutes) => {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  return `${hours}h ${minutes}m`;
+};
+
+const getWorkingMinutes = (checkIn, checkOut) => {
+  if (!checkIn || !checkOut) return 0;
+
+  const start = new Date(checkIn);
+  const end = new Date(checkOut);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end < start
+  ) {
+    return 0;
+  }
+
+  return Math.floor((end - start) / 60000);
+};
+
+const normalizeAttendanceRecord = (record) => {
+  const rawStatus = getValue(record, "statusRecord", "StatusRecord");
+
+  return {
+    id: getValue(record, "id", "Id"),
+    date: getValue(record, "date", "Date"),
+    checkInTime: getValue(record, "checkInTime", "CheckInTime"),
+    checkOutTime: getValue(record, "checkOutTime", "CheckOutTime"),
+    status:
+      attendanceStatus[rawStatus] ||
+      (typeof rawStatus === "string" ? rawStatus : "Recorded"),
+  };
+};
+
+const getProjectId = (project) => {
+  return getValue(project, "id", "Id");
+};
+
+const getProjectStatus = (project) => {
+  return String(getValue(project, "status", "Status") || "")
+    .replace(/[\s_-]/g, "")
+    .toLowerCase();
+};
+
+const isActiveProject = (project) => {
+  const status = getProjectStatus(project);
+
+  return !["completed", "cancelled", "canceled"].includes(status);
+};
+
 function StatusChip({ status }) {
-  const style = statusColors[status] || statusColors["To Do"];
+  const normalizedStatus = normalizeTaskStatus(status);
+  const style = statusColors[normalizedStatus] || statusColors["To Do"];
 
   return (
     <Chip
-      label={status}
+      label={normalizedStatus}
       size="small"
       sx={{
         width: "fit-content",
@@ -68,79 +225,161 @@ function SectionHeader({ title }) {
   );
 }
 
-function isOverdue(task) {
-  if (!task.deadline || task.status === "Completed") return false;
+function MemberDashboard() {
+  const [profile, setProfile] = useState(null);
+  const [attendance, setAttendance] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [projectProgress, setProjectProgress] = useState({});
 
-  const deadline = new Date(task.deadline);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (Number.isNaN(deadline.getTime())) return false;
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchDashboardData = async () => {
+      try {
+        setError("");
+
+        const [
+          profileResponse,
+          attendanceResponse,
+          projectsResponse,
+          tasksResponse,
+        ] = await Promise.all([
+          getMyProfile(),
+          getMyAttendance(),
+          getProjects(),
+          getMyTasks(),
+        ]);
+
+        if (ignore) return;
+
+        const profileData =
+          getValue(profileResponse, "data", "Data") || profileResponse;
+
+        const attendanceRecords = getArray(
+          getValue(attendanceResponse, "data", "Data") ||
+            attendanceResponse
+        );
+
+        const projectRecords = getArray(projectsResponse);
+        const taskRecords = getArray(tasksResponse);
+
+        setProfile(profileData);
+        setAttendance(attendanceRecords.map(normalizeAttendanceRecord));
+        setProjects(projectRecords);
+        setTasks(taskRecords);
+
+        // الموظف مرتبط بالمشروع من خلال الـ Tasks المسندة إليه.
+        const memberProjectIds = [
+          ...new Set(
+            taskRecords
+              .map((task) => getValue(task, "projectId", "ProjectId"))
+              .filter((id) => id !== null)
+          ),
+        ];
+
+        const memberProjectRecords = projectRecords.filter((project) =>
+          memberProjectIds.includes(getProjectId(project))
+        );
+
+        // نحسب تقدم المشروع من كل الـ Tasks الخاصة بالمشروع.
+        const progressResults = await Promise.allSettled(
+          memberProjectRecords.map(async (project) => {
+            const projectId = getProjectId(project);
+            const response = await getProjectTasks(projectId);
+
+            return {
+              projectId,
+              projectTasks: getArray(response),
+            };
+          })
+        );
+
+        if (ignore) return;
+
+        const progressMap = {};
+
+        progressResults.forEach((result) => {
+          if (result.status !== "fulfilled") return;
+
+          const { projectId, projectTasks } = result.value;
+          const totalTasks = projectTasks.length;
+          const completedCount = projectTasks.filter(isTaskCompleted).length;
+
+          progressMap[projectId] =
+            totalTasks > 0
+              ? Math.round((completedCount / totalTasks) * 100)
+              : 0;
+        });
+
+        setProjectProgress(progressMap);
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || "Failed to load dashboard data.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchDashboardData();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  deadline.setHours(0, 0, 0, 0);
 
-  return deadline < today;
-}
+  const currentMonth = `${today.getFullYear()}-${String(
+    today.getMonth() + 1
+  ).padStart(2, "0")}`;
 
-function formatHours(totalMinutes) {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
+  const memberName =
+    getValue(profile, "fullName", "FullName", "name", "Name") || "Member";
 
-  return `${hours}h ${minutes}m`;
-}
+  const memberPosition =
+    getValue(
+      profile,
+      "department",
+      "Department",
+      "position",
+      "Position"
+    ) || "Team Member";
 
-function MemberDashboard() {
-  const { employees, projects, attendance = [] } = useAppData();
+  const monthlyAttendance = useMemo(() => {
+    return attendance.filter((record) => {
+      if (!record.date) return false;
 
-  const currentMember = employees.find(
-    (employee) => employee.id === CURRENT_MEMBER_ID
-  );
-
-  const currentMonth = new Date().toISOString().slice(0, 7);
-
-  const memberProjects = useMemo(() => {
-    return projects.filter((project) => {
-      const memberIds = project.memberIds || project.membersIds || [];
-      return memberIds.includes(CURRENT_MEMBER_ID);
+      const datePart = String(record.date).split("T")[0];
+      return datePart.startsWith(currentMonth);
     });
-  }, [projects]);
-
-  const memberTasks = useMemo(() => {
-    return memberProjects.flatMap((project) =>
-      (project.tasks || [])
-        .filter((task) => task.assignedToId === CURRENT_MEMBER_ID)
-        .map((task) => ({
-          ...task,
-          projectId: project.id,
-          projectName: project.name,
-        }))
-    );
-  }, [memberProjects]);
-
-  // Attendance records for the current member
-  const memberAttendance = useMemo(() => {
-   return attendance.filter(
-    (record) =>
-      record.employeeId === CURRENT_MEMBER_ID &&
-      record.date.startsWith(currentMonth)
-  );
- }, [attendance, currentMonth]);
+  }, [attendance, currentMonth]);
 
   const attendanceSummary = useMemo(() => {
-    const present = memberAttendance.filter(
-      (record) => record.status === "present"
+    const present = monthlyAttendance.filter(
+      (record) => record.status === "Present"
     ).length;
 
-    const late = memberAttendance.filter(
-      (record) => record.status === "late"
+    const late = monthlyAttendance.filter(
+      (record) =>
+        record.status === "Late" || record.status === "Very Late"
     ).length;
 
-    const absent = memberAttendance.filter(
-      (record) => record.status === "absent"
+    const absent = monthlyAttendance.filter(
+      (record) =>
+        record.status === "Absent" || record.status === "Unpaid Absence"
     ).length;
 
-    const totalMinutes = memberAttendance.reduce(
-      (total, record) => total + (Number(record.hours) || 0),
+    const totalMinutes = monthlyAttendance.reduce(
+      (total, record) =>
+        total +
+        getWorkingMinutes(record.checkInTime, record.checkOutTime),
       0
     );
 
@@ -150,23 +389,25 @@ function MemberDashboard() {
       absent,
       totalMinutes,
     };
-  }, [memberAttendance]);
+  }, [monthlyAttendance]);
 
-  const openTasks = memberTasks.filter(
-    (task) => task.status !== "Completed"
+  const memberProjectIds = [
+    ...new Set(
+      tasks
+        .map((task) => getValue(task, "projectId", "ProjectId"))
+        .filter((id) => id !== null)
+    ),
+  ];
+
+  const memberProjects = projects.filter((project) =>
+    memberProjectIds.includes(getProjectId(project))
   );
 
-  const completedTasks = memberTasks.filter(
-    (task) => task.status === "Completed"
-  );
+  const openTasks = tasks.filter((task) => !isTaskCompleted(task));
+  const completedTasks = tasks.filter(isTaskCompleted);
+  const overdueTasks = tasks.filter(isOverdue);
 
-  const overdueTasks = memberTasks.filter(isOverdue);
-
-  const activeProjects = memberProjects.filter(
-    (project) => calculateProjectProgress(project.tasks || []) < 100
-  );
-
-  const today = new Date();
+  const activeProjects = memberProjects.filter(isActiveProject);
 
   const greeting =
     today.getHours() < 12
@@ -182,12 +423,36 @@ function MemberDashboard() {
     year: "numeric",
   });
 
-  if (!currentMember) {
+  if (loading) {
+    return (
+      <Box
+        display="flex"
+        justifyContent="center"
+        alignItems="center"
+        minHeight="50vh"
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (error) {
     return (
       <Box p={3}>
-        <Typography color="error">
-          Employee data could not be found.
-        </Typography>
+        <Alert
+          severity="error"
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={() => window.location.reload()}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       </Box>
     );
   }
@@ -207,7 +472,7 @@ function MemberDashboard() {
       >
         <Box>
           <Typography variant="h3" mb={0.5} fontWeight={700}>
-            {greeting}, {currentMember.name.split(" ")[0]}
+            {greeting}, {memberName.split(" ")[0]}
           </Typography>
 
           <Typography color="text.secondary" fontSize={13}>
@@ -216,7 +481,7 @@ function MemberDashboard() {
         </Box>
 
         <Chip
-          label={currentMember.position}
+          label={memberPosition}
           color="primary"
           variant="outlined"
           size="small"
@@ -234,12 +499,7 @@ function MemberDashboard() {
           mb: 3,
         }}
       >
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={2}
-          mb={1.5}
-        >
+        <Stack direction="row" alignItems="center" spacing={2} mb={1.5}>
           <Avatar
             variant="rounded"
             sx={{
@@ -311,9 +571,9 @@ function MemberDashboard() {
           </Box>
         </Box>
 
-        {memberAttendance.length === 0 && (
+        {monthlyAttendance.length === 0 && (
           <Typography fontSize={12} color="text.secondary" mt={2}>
-            No attendance records available yet.
+            No attendance records available for this month.
           </Typography>
         )}
       </Paper>
@@ -429,7 +689,7 @@ function MemberDashboard() {
                 </Box>
               ))}
 
-              {memberTasks.length === 0 ? (
+              {tasks.length === 0 ? (
                 <Box
                   sx={{
                     gridColumn: "1 / -1",
@@ -442,77 +702,91 @@ function MemberDashboard() {
                   </Typography>
                 </Box>
               ) : (
-                memberTasks.slice(0, 5).map((task) => (
-                  <Box key={task.id} sx={{ display: "contents" }}>
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        py: 1.7,
-                        pr: 1,
-                        borderBottom: "1px solid",
-                        borderColor: "divider",
-                      }}
-                    >
-                      <Typography fontSize={12} fontWeight={600}>
-                        {task.title}
-                      </Typography>
-                    </Box>
+                tasks.slice(0, 5).map((task) => {
+                  const taskId = getValue(task, "id", "Id");
+                  const title = getValue(task, "title", "Title");
+                  const projectName = getValue(
+                    task,
+                    "projectName",
+                    "ProjectName"
+                  );
+                  const dueDate = getTaskDueDate(task);
+                  const status = getValue(task, "status", "Status");
 
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        py: 1.7,
-                        pr: 1,
-                        borderBottom: "1px solid",
-                        borderColor: "divider",
-                      }}
-                    >
-                      <Typography fontSize={11} color="text.secondary">
-                        {task.projectName}
-                      </Typography>
-                    </Box>
+                  return (
+                    <Box key={taskId} sx={{ display: "contents" }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          py: 1.7,
+                          pr: 1,
+                          borderBottom: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <Typography fontSize={12} fontWeight={600}>
+                          {title}
+                        </Typography>
+                      </Box>
 
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        py: 1.7,
-                        borderBottom: "1px solid",
-                        borderColor: "divider",
-                      }}
-                    >
-                      <Typography fontSize={11} color="text.secondary">
-                        {formatDate(task.deadline, "No deadline")}
-                      </Typography>
-                    </Box>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          py: 1.7,
+                          pr: 1,
+                          borderBottom: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <Typography fontSize={11} color="text.secondary">
+                          {projectName || "—"}
+                        </Typography>
+                      </Box>
 
-                    <Box
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        py: 1.7,
-                        borderBottom: "1px solid",
-                        borderColor: "divider",
-                      }}
-                    >
-                      <StatusChip status={task.status} />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          py: 1.7,
+                          borderBottom: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <Typography fontSize={11} color="text.secondary">
+                          {dueDate
+                            ? formatDate(dueDate, "No deadline")
+                            : "No deadline"}
+                        </Typography>
+                      </Box>
+
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          py: 1.7,
+                          borderBottom: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <StatusChip status={status} />
+                      </Box>
                     </Box>
-                  </Box>
-                ))
+                  );
+                })
               )}
             </Box>
           </Box>
 
-          {memberTasks.length > 5 && (
+          {tasks.length > 5 && (
             <Typography
               fontSize={11}
               color="text.secondary"
               textAlign="center"
               mt={2}
             >
-              Showing 5 of {memberTasks.length} assigned tasks.
+              Showing 5 of {tasks.length} assigned tasks.
             </Typography>
           )}
         </Paper>
@@ -537,12 +811,12 @@ function MemberDashboard() {
           ) : (
             <Stack spacing={3}>
               {memberProjects.map((project) => {
-                const progress = calculateProjectProgress(
-                  project.tasks || []
-                );
+                const projectId = getProjectId(project);
+                const projectName = getValue(project, "name", "Name");
+                const progress = projectProgress[projectId] ?? 0;
 
                 return (
-                  <Box key={project.id}>
+                  <Box key={projectId}>
                     <Stack
                       direction="row"
                       justifyContent="space-between"
@@ -559,7 +833,7 @@ function MemberDashboard() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {project.name}
+                        {projectName}
                       </Typography>
 
                       <Typography fontSize={12} fontWeight={700}>

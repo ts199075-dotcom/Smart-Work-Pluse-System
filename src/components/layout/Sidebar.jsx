@@ -1,4 +1,3 @@
-
 import {
   Box,
   Drawer,
@@ -30,6 +29,7 @@ import {
 
 import { NavLink } from "react-router-dom";
 import { getNavigationByRole, USER_ROLES } from "../../config/navigation";
+import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 
 const SIDEBAR_WIDTH = 248;
 
@@ -72,6 +72,7 @@ function Sidebar({
   onClose = () => {},
 }) {
   const navigationItems = getNavigationByRole(role);
+  const unreadCount = useUnreadNotifications(role);
 
   const isTemporary = variant === "temporary";
 
@@ -162,7 +163,11 @@ function Sidebar({
                 }}
               >
                 {item.label === "Notifications" ? (
-                  <Badge badgeContent={3} color="error">
+                  <Badge
+                    badgeContent={unreadCount}
+                    color="error"
+                    invisible={unreadCount === 0}
+                  >
                     <Icon fontSize="small" />
                   </Badge>
                 ) : (

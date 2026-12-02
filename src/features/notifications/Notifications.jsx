@@ -1,5 +1,5 @@
+import { useEffect, useState } from "react";
 
-import { useState } from "react";
 import {
   Box,
   Typography,
@@ -10,6 +10,8 @@ import {
   Divider,
   Tabs,
   Tab,
+  CircularProgress,
+  Alert,
 } from "@mui/material";
 
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
@@ -24,162 +26,140 @@ import DoneAllOutlinedIcon from "@mui/icons-material/DoneAllOutlined";
 
 import { USER_ROLES } from "../../config/navigation";
 
-const notificationData = {
-  [USER_ROLES.MEMBER]: [
-    {
-      id: 1,
-      title: "Task Assigned",
-      message: "You have been assigned a new task: Update Dashboard UI.",
-      category: "Tasks",
-      time: "10 minutes ago",
-      read: false,
-      icon: <TaskAltOutlinedIcon />,
-    },
-    {
-      id: 2,
-      title: "Attendance Reminder",
-      message: "Don't forget to check in when you arrive at the office.",
-      category: "Attendance",
-      time: "1 hour ago",
-      read: false,
-      icon: <AccessTimeOutlinedIcon />,
-    },
-    {
-      id: 3,
-      title: "Payroll Processed",
-      message: "Your October salary has been processed successfully.",
-      category: "Payroll",
-      time: "Yesterday",
-      read: true,
-      icon: <AccountBalanceWalletOutlinedIcon />,
-    },
-    {
-      id: 4,
-      title: "Project Update",
-      message: "The Customer Portal project deadline has been updated.",
-      category: "Projects",
-      time: "Yesterday",
-      read: true,
-      icon: <WorkOutlineOutlinedIcon />,
-    },
-    {
-      id: 5,
-      title: "New Task Comment",
-      message: "Your team leader commented on your latest task.",
-      category: "Tasks",
-      time: "2 days ago",
-      read: false,
-      icon: <TaskAltOutlinedIcon />,
-    },
-  ],
+import {
+  getAllNotifications,
+  markNotificationAsRead,
+  notifyNotificationsUpdated,
+} from "../../services/notificationService";
 
-  [USER_ROLES.TEAM_LEADER]: [
-    {
-      id: 1,
-      title: "New Task Submission",
-      message: "Ahmed Mohamed has submitted a task for your review.",
-      category: "Tasks",
-      time: "10 minutes ago",
-      read: false,
-      icon: <TaskAltOutlinedIcon />,
-    },
-    {
-      id: 2,
-      title: "Project Deadline Approaching",
-      message: "Website Redesign is approaching its delivery deadline.",
-      category: "Projects",
-      time: "1 hour ago",
-      read: false,
-      icon: <WorkOutlineOutlinedIcon />,
-    },
-    {
-      id: 3,
-      title: "Team Member Update",
-      message: "Sara Ali has updated her task progress.",
-      category: "Teams",
-      time: "Yesterday",
-      read: true,
-      icon: <GroupsOutlinedIcon />,
-    },
-    {
-      id: 4,
-      title: "Attendance Alert",
-      message: "One of your team members has a late check-in.",
-      category: "Attendance",
-      time: "Yesterday",
-      read: true,
-      icon: <AccessTimeOutlinedIcon />,
-    },
-    {
-      id: 5,
-      title: "Overtime Request",
-      message: "A new overtime request is waiting for your approval.",
-      category: "Overtime",
-      time: "2 days ago",
-      read: false,
-      icon: <EventNoteOutlinedIcon />,
-    },
-  ],
+// Map notification types to icons
+const getNotificationIcon = (type) => {
+  const normalizedType = type?.toLowerCase() || "";
 
-  [USER_ROLES.HR]: [
-    {
-      id: 1,
-      title: "New Employee",
-      message: "A new employee has been added to the company.",
-      category: "Employees",
-      time: "10 minutes ago",
-      read: false,
-      icon: <PeopleAltOutlinedIcon />,
-    },
-    {
-      id: 2,
-      title: "Attendance Alert",
-      message: "Some employee attendance records need your attention.",
-      category: "Attendance",
-      time: "1 hour ago",
-      read: false,
-      icon: <AccessTimeOutlinedIcon />,
-    },
-    {
-      id: 3,
-      title: "Leave Request",
-      message: "A new employee leave request is waiting for review.",
-      category: "Leaves",
-      time: "Yesterday",
-      read: true,
-      icon: <EventNoteOutlinedIcon />,
-    },
-    {
-      id: 4,
-      title: "Payroll Reminder",
-      message: "The monthly payroll process is ready for review.",
-      category: "Payroll",
-      time: "Yesterday",
-      read: true,
-      icon: <AccountBalanceWalletOutlinedIcon />,
-    },
-    {
-      id: 5,
-      title: "Overtime Records",
-      message: "New overtime records have been submitted for approval.",
-      category: "Overtime",
-      time: "2 days ago",
-      read: false,
-      icon: <AccessTimeOutlinedIcon />,
-    },
-  ],
+  if (normalizedType.includes("task")) {
+    return <TaskAltOutlinedIcon />;
+  }
+
+  if (
+    normalizedType.includes("attendance") ||
+    normalizedType.includes("overtime")
+  ) {
+    return <AccessTimeOutlinedIcon />;
+  }
+
+  if (
+    normalizedType.includes("payroll") ||
+    normalizedType.includes("salary") ||
+    normalizedType.includes("finance")
+  ) {
+    return <AccountBalanceWalletOutlinedIcon />;
+  }
+
+  if (normalizedType.includes("project")) {
+    return <WorkOutlineOutlinedIcon />;
+  }
+
+  if (
+    normalizedType.includes("team") ||
+    normalizedType.includes("member")
+  ) {
+    return <GroupsOutlinedIcon />;
+  }
+
+  if (normalizedType.includes("employee")) {
+    return <PeopleAltOutlinedIcon />;
+  }
+
+  if (
+    normalizedType.includes("leave") ||
+    normalizedType.includes("request")
+  ) {
+    return <EventNoteOutlinedIcon />;
+  }
+
+  return <NotificationsNoneOutlinedIcon />;
+};
+
+// Convert API notification to UI notification
+const formatNotification = (notification) => {
+  const type = notification.type || notification.Type || "General";
+
+  const createdAt =
+    notification.createdAt || notification.CreatedAt;
+
+  const date = createdAt ? new Date(createdAt) : null;
+
+  return {
+    id: notification.id ?? notification.Id,
+    title: type,
+    message: notification.message || notification.Message || "",
+    category: type,
+    time:
+      date && !Number.isNaN(date.getTime())
+        ? date.toLocaleString()
+        : "Unknown date",
+    read: notification.isRead ?? notification.IsRead ?? false,
+    icon: getNotificationIcon(type),
+  };
 };
 
 function Notifications({ role = USER_ROLES.MEMBER }) {
-  const roleNotifications =
-    notificationData[role] || notificationData[USER_ROLES.MEMBER];
-
-  const [notifications, setNotifications] = useState(roleNotifications);
+  const [notifications, setNotifications] = useState([]);
   const [activeFilter, setActiveFilter] = useState("All");
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [updatingId, setUpdatingId] = useState(null);
+  const [markingAll, setMarkingAll] = useState(false);
+
+  // Fetch notifications whenever the role changes
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchNotifications = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        setNotifications([]);
+        setActiveFilter("All");
+
+        const data = await getAllNotifications(role);
+
+        if (ignore) return;
+
+        const formattedNotifications = Array.isArray(data)
+          ? data.map(formatNotification)
+          : [];
+
+        setNotifications(formattedNotifications);
+      } catch (err) {
+        if (ignore) return;
+
+        console.error("Failed to fetch notifications:", err);
+
+        setError(
+          err.message || "Failed to load notifications. Please try again."
+        );
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchNotifications();
+
+    return () => {
+      ignore = true;
+    };
+  }, [role]);
 
   const filters = [
     "All",
-    ...new Set(roleNotifications.map((notification) => notification.category)),
+    ...new Set(
+      notifications.map((notification) => notification.category)
+    ),
   ];
 
   const unreadCount = notifications.filter(
@@ -193,27 +173,89 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           (notification) => notification.category === activeFilter
         );
 
-  const markAsRead = (id) => {
-    setNotifications((prev) =>
-      prev.map((notification) =>
-        notification.id === id
-          ? { ...notification, read: true }
-          : notification
-      )
-    );
+  // Mark one notification as read
+  const markAsRead = async (id) => {
+    try {
+      setUpdatingId(id);
+      setError("");
+
+      await markNotificationAsRead(role, id);
+
+      setNotifications((prev) =>
+        prev.map((notification) =>
+          notification.id === id
+            ? { ...notification, read: true }
+            : notification
+        )
+      );
+
+      // Update unread badge in Sidebar and Topbar
+      notifyNotificationsUpdated();
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err);
+
+      setError(
+        err.message || "Failed to update notification. Please try again."
+      );
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications((prev) =>
-      prev.map((notification) => ({
-        ...notification,
-        read: true,
-      }))
+  // Mark all unread notifications as read
+  const markAllAsRead = async () => {
+    const unreadNotifications = notifications.filter(
+      (notification) => !notification.read
     );
+
+    if (unreadNotifications.length === 0) return;
+
+    try {
+      setMarkingAll(true);
+      setError("");
+
+      const results = await Promise.allSettled(
+        unreadNotifications.map((notification) =>
+          markNotificationAsRead(role, notification.id)
+        )
+      );
+
+      const successfulIds = unreadNotifications
+        .filter((_, index) => results[index].status === "fulfilled")
+        .map((notification) => notification.id);
+
+      setNotifications((prev) =>
+        prev.map((notification) =>
+          successfulIds.includes(notification.id)
+            ? { ...notification, read: true }
+            : notification
+        )
+      );
+
+      // Update unread badge if at least one notification was marked
+      if (successfulIds.length > 0) {
+        notifyNotificationsUpdated();
+      }
+
+      if (successfulIds.length !== unreadNotifications.length) {
+        setError(
+          "Some notifications could not be marked as read. Please try again."
+        );
+      }
+    } catch (err) {
+      console.error("Failed to mark all notifications as read:", err);
+
+      setError(
+        err.message || "Failed to update notifications. Please try again."
+      );
+    } finally {
+      setMarkingAll(false);
+    }
   };
 
   return (
     <Box>
+      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
@@ -235,12 +277,20 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           variant="outlined"
           startIcon={<DoneAllOutlinedIcon />}
           onClick={markAllAsRead}
-          disabled={unreadCount === 0}
+          disabled={unreadCount === 0 || markingAll || loading}
         >
-          Mark all as read
+          {markingAll ? "Updating..." : "Mark all as read"}
         </Button>
       </Stack>
 
+      {/* Error Message */}
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
+
+      {/* Notifications Summary */}
       <Paper
         elevation={0}
         sx={{
@@ -279,6 +329,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         </Stack>
       </Paper>
 
+      {/* Notifications List */}
       <Paper
         elevation={0}
         sx={{
@@ -303,7 +354,17 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
 
         <Divider />
 
-        {filteredNotifications.length > 0 ? (
+        {loading ? (
+          <Box
+            sx={{
+              py: 7,
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : filteredNotifications.length > 0 ? (
           filteredNotifications.map((notification, index) => (
             <Box key={notification.id}>
               <Stack
@@ -387,9 +448,12 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
                   <Button
                     size="small"
                     onClick={() => markAsRead(notification.id)}
+                    disabled={updatingId === notification.id || markingAll}
                     sx={{ whiteSpace: "nowrap" }}
                   >
-                    Mark as read
+                    {updatingId === notification.id
+                      ? "Updating..."
+                      : "Mark as read"}
                   </Button>
                 )}
               </Stack>
@@ -408,7 +472,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
             </Typography>
 
             <Typography variant="body2" color="text.secondary">
-              There are no notifications in this category.
+              There are no notifications available at the moment.
             </Typography>
           </Box>
         )}

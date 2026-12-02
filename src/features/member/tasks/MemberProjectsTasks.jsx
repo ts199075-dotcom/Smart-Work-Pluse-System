@@ -1,5 +1,5 @@
-/* eslint-disable no-unused-vars */
-import { useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
+
 import {
   Box,
   Card,
@@ -11,32 +11,75 @@ import {
   FormControl,
   Select,
   MenuItem,
+  CircularProgress,
+  Alert,
+  Snackbar,
 } from "@mui/material";
 
 import {
   FolderRounded,
   AssignmentRounded,
   WarningAmberRounded,
-  CheckCircleRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
-import { calculateProjectProgress } from "../../team-leader/projects/projectsData";
 import StatCard from "../../../components/common/StatCard";
 import { formatDate } from "../../../utils/formatters";
 
-// Temporary employee until Backend Authentication is ready
-const CURRENT_MEMBER_ID = 1;
+import { getProjects } from "../../../services/projectService";
 
+import {
+  getMyTasks,
+  getProjectTasks,
+  updateTaskProgress,
+} from "../../../services/projectTaskService";
+
+// Status styles
 const statusColors = {
   Active: { color: "#2563EB", bg: "#DBEAFE" },
-  Done: { color: "#15803D", bg: "#DCFCE7" },
   Completed: { color: "#15803D", bg: "#DCFCE7" },
-  "In Progress": { color: "#2563EB", bg: "#DBEAFE" },
-  "To Do": { color: "#64748B", bg: "#F1F5F9" },
-  High: { color: "#DC2626", bg: "#FEE2E2" },
-  Medium: { color: "#D97706", bg: "#FEF3C7" },
-  Low: { color: "#15803D", bg: "#DCFCE7" },
+  Done: { color: "#15803D", bg: "#DCFCE7" },
+  InProgress: { color: "#2563EB", bg: "#DBEAFE" },
+  ToDo: { color: "#64748B", bg: "#F1F5F9" },
+  NotStarted: { color: "#64748B", bg: "#F1F5F9" },
+  OnHold: { color: "#D97706", bg: "#FEF3C7" },
+  Cancelled: { color: "#DC2626", bg: "#FEE2E2" },
+};
+
+const getArray = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+const getStatusLabel = (status) => {
+  const labels = {
+    ToDo: "To Do",
+    InProgress: "In Progress",
+    Done: "Completed",
+    NotStarted: "Not Started",
+    OnHold: "On Hold",
+    Cancelled: "Cancelled",
+  };
+
+  return labels[status] || status || "Unknown";
+};
+
+const getProgressFromStatus = (status, currentProgress = 0) => {
+  switch (status) {
+    case "ToDo":
+      return 0;
+
+    case "InProgress":
+      return currentProgress > 0 && currentProgress < 100
+        ? currentProgress
+        : 50;
+
+    case "Done":
+      return 100;
+
+    default:
+      return currentProgress;
+  }
 };
 
 function StatusChip({ status }) {
@@ -44,7 +87,7 @@ function StatusChip({ status }) {
 
   return (
     <Chip
-      label={status}
+      label={getStatusLabel(status)}
       size="small"
       sx={{
         height: 24,
@@ -59,80 +102,281 @@ function StatusChip({ status }) {
 }
 
 function isOverdue(task) {
-  if (!task.deadline || task.status === "Completed") return false;
+  if (!task.dueDate || task.status === "Done") return false;
 
-  const deadline = new Date(task.deadline);
+  const deadline = new Date(task.dueDate);
 
   if (Number.isNaN(deadline.getTime())) return false;
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+
   deadline.setHours(0, 0, 0, 0);
 
   return deadline < today;
 }
 
-function MemberProjectsTasks() {
-  const { projects, setProjects, employees } = useAppData();
+function calculateProjectProgress(tasks = []) {
+  if (!tasks.length) return 0;
 
-  const currentMember = employees.find(
-    (employee) => employee.id === CURRENT_MEMBER_ID
+  const totalProgress = tasks.reduce(
+    (total, task) => total + (Number(task.percentComplete) || 0),
+    0
   );
 
-  // Projects where the current employee is a member
-  const memberProjects = useMemo(() => {
-    return projects.filter((project) => {
-      const memberIds = project.memberIds || project.membersIds || [];
-      return memberIds.includes(CURRENT_MEMBER_ID);
-    });
-  }, [projects]);
+  return Math.round(totalProgress / tasks.length);
+}
 
-  // Tasks assigned specifically to the current employee
-  const memberTasks = useMemo(() => {
-    return memberProjects.flatMap((project) =>
-      (project.tasks || [])
-        .filter((task) => task.assignedToId === CURRENT_MEMBER_ID)
-        .map((task) => ({
-          ...task,
-          projectId: project.id,
-          projectName: project.name,
-        }))
-    );
-  }, [memberProjects]);
+function MemberProjectsTasks() {
+  const [projects, setProjects] = useState([]);
+  const [memberTasks, setMemberTasks] = useState([]);
+  const [projectTasks, setProjectTasks] = useState({});
 
-  const activeProjectsCount = memberProjects.filter(
-   (project) => calculateProjectProgress(project.tasks || []) < 100
+  const [loading, setLoading] = useState(true);
+  const [updatingTaskId, setUpdatingTaskId] = useState(null);
+
+  const [error, setError] = useState("");
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  // Load projects and employee tasks
+  const fetchData = useCallback(async () => {
+    try {
+      setError("");
+
+      const [projectsResponse, tasksResponse] = await Promise.all([
+        getProjects(),
+        getMyTasks(),
+      ]);
+
+      const allProjects = getArray(projectsResponse);
+      const myTasks = getArray(tasksResponse);
+
+      // Only projects that have tasks assigned to this employee
+      const assignedProjectIds = [
+        ...new Set(myTasks.map((task) => task.projectId)),
+      ];
+
+      const assignedProjects = allProjects.filter((project) =>
+        assignedProjectIds.includes(project.id)
+      );
+
+      // Get all tasks for each assigned project
+      const projectTasksResponses = await Promise.all(
+        assignedProjects.map(async (project) => {
+          const response = await getProjectTasks(project.id);
+
+          return {
+            projectId: project.id,
+            tasks: getArray(response),
+          };
+        })
+      );
+
+      const tasksMap = {};
+
+      projectTasksResponses.forEach((item) => {
+        tasksMap[item.projectId] = item.tasks;
+      });
+
+      setProjects(assignedProjects);
+      setMemberTasks(myTasks);
+      setProjectTasks(tasksMap);
+    } catch (err) {
+      console.error("Failed to load projects and tasks:", err);
+
+      setError(
+        "Unable to load your projects and tasks. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+ useEffect(() => {
+  let ignore = false;
+
+  const loadInitialData = async () => {
+    try {
+      const [projectsResponse, tasksResponse] = await Promise.all([
+        getProjects(),
+        getMyTasks(),
+      ]);
+
+      if (ignore) return;
+
+      const allProjects = getArray(projectsResponse);
+      const myTasks = getArray(tasksResponse);
+
+      const assignedProjectIds = [
+        ...new Set(myTasks.map((task) => task.projectId)),
+      ];
+
+      const assignedProjects = allProjects.filter((project) =>
+        assignedProjectIds.includes(project.id)
+      );
+
+      const projectTasksResponses = await Promise.all(
+        assignedProjects.map(async (project) => {
+          const response = await getProjectTasks(project.id);
+
+          return {
+            projectId: project.id,
+            tasks: getArray(response),
+          };
+        })
+      );
+
+      if (ignore) return;
+
+      const tasksMap = {};
+
+      projectTasksResponses.forEach((item) => {
+        tasksMap[item.projectId] = item.tasks;
+      });
+
+      setProjects(assignedProjects);
+      setMemberTasks(myTasks);
+      setProjectTasks(tasksMap);
+    } catch (err) {
+      if (!ignore) {
+        console.error("Failed to load projects and tasks:", err);
+        setError("Unable to load your projects and tasks. Please try again.");
+      }
+    } finally {
+      if (!ignore) {
+        setLoading(false);
+      }
+    }
+  };
+
+  loadInitialData();
+
+  return () => {
+    ignore = true;
+  };
+}, []);
+
+  // Calculate summary
+  const activeProjectsCount = projects.filter(
+    (project) => project.status !== "Completed"
   ).length;
 
   const openTasksCount = memberTasks.filter(
-    (task) => task.status !== "Completed"
+    (task) => task.status !== "Done"
   ).length;
 
   const overdueTasksCount = memberTasks.filter(isOverdue).length;
 
-  const handleStatusChange = (projectId, taskId, newStatus) => {
-    setProjects((previousProjects) =>
-      previousProjects.map((project) => {
-        if (project.id !== projectId) return project;
+  // Update task status
+  const handleStatusChange = async (task, newStatus) => {
+    try {
+      setUpdatingTaskId(task.id);
 
-        return {
-          ...project,
-          tasks: (project.tasks || []).map((task) =>
-            task.id === taskId && task.assignedToId === CURRENT_MEMBER_ID
-              ? { ...task, status: newStatus }
-              : task
-          ),
-        };
-      })
-    );
+      const newProgress = getProgressFromStatus(
+        newStatus,
+        Number(task.percentComplete) || 0
+      );
+
+      const response = await updateTaskProgress(task.id, {
+        percentComplete: newProgress,
+        notes: task.notes ?? "",
+      });
+
+      const updatedTask = response?.data || response || {
+        ...task,
+        percentComplete: newProgress,
+        status: newStatus,
+      };
+
+      // Update employee tasks
+      setMemberTasks((previousTasks) =>
+        previousTasks.map((item) =>
+          item.id === task.id
+            ? {
+                ...item,
+                ...updatedTask,
+                percentComplete: newProgress,
+                status: updatedTask.status || newStatus,
+              }
+            : item
+        )
+      );
+
+      // Update project tasks
+      setProjectTasks((previousProjects) => ({
+        ...previousProjects,
+        [task.projectId]: (previousProjects[task.projectId] || []).map(
+          (item) =>
+            item.id === task.id
+              ? {
+                  ...item,
+                  ...updatedTask,
+                  percentComplete: newProgress,
+                  status: updatedTask.status || newStatus,
+                }
+              : item
+        ),
+      }));
+
+      setSnackbar({
+        open: true,
+        message: "Task status updated successfully.",
+        severity: "success",
+      });
+    } catch (err) {
+      console.error("Failed to update task:", err);
+
+      setSnackbar({
+        open: true,
+        message:
+          err?.message || "Unable to update task status. Please try again.",
+        severity: "error",
+      });
+    } finally {
+      setUpdatingTaskId(null);
+    }
   };
 
-  if (!currentMember) {
+  // Loading state
+  if (loading) {
     return (
-      <Box p={3}>
-        <Typography color="error">
-          Employee data could not be found.
-        </Typography>
+      <Box
+        sx={{
+          minHeight: 300,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  // Error state
+  if (error && projects.length === 0 && memberTasks.length === 0) {
+    return (
+      <Box sx={{ width: "100%", p: 2 }}>
+        <Alert
+          severity="error"
+          action={
+            <Chip
+              label="Retry"
+              clickable
+              onClick={() => {
+                setLoading(true);
+                fetchData();
+              }}
+            />
+          }
+        >
+          {error}
+        </Alert>
       </Box>
     );
   }
@@ -149,6 +393,12 @@ function MemberProjectsTasks() {
           Track your projects, assigned tasks, and work progress.
         </Typography>
       </Box>
+
+      {error && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -247,7 +497,7 @@ function MemberProjectsTasks() {
 
               <Divider />
 
-              {memberProjects.length === 0 ? (
+              {projects.length === 0 ? (
                 <Typography
                   textAlign="center"
                   color="text.secondary"
@@ -257,16 +507,17 @@ function MemberProjectsTasks() {
                   You are not assigned to any projects yet.
                 </Typography>
               ) : (
-                memberProjects.map((project) => {
-                  const progress = calculateProjectProgress(
-                    project.tasks || []
-                  );
+                projects.map((project) => {
+                  const tasks = projectTasks[project.id] || [];
 
-                  const leader = employees.find(
-                    (employee) => employee.id === project.leaderId
-                  );
+                  const progress = calculateProjectProgress(tasks);
 
-                 const projectStatus = progress === 100 ? "Completed" : "Active";
+                  const projectStatus =
+                    progress === 100
+                      ? "Completed"
+                      : project.status === "InProgress"
+                        ? "Active"
+                        : project.status;
 
                   return (
                     <Box key={project.id}>
@@ -284,7 +535,7 @@ function MemberProjectsTasks() {
                         </Typography>
 
                         <Typography fontSize={12}>
-                          {leader?.name || "Not assigned"}
+                          {project.leaderName || "Not assigned"}
                         </Typography>
 
                         <Typography fontSize={12} fontWeight={600}>
@@ -319,16 +570,16 @@ function MemberProjectsTasks() {
             Project Progress
           </Typography>
 
-          {memberProjects.length === 0 ? (
+          {projects.length === 0 ? (
             <Typography fontSize={13} color="text.secondary">
               No project progress to display.
             </Typography>
           ) : (
             <Stack spacing={3}>
-              {memberProjects.map((project) => {
-                const progress = calculateProjectProgress(
-                  project.tasks || []
-                );
+              {projects.map((project) => {
+                const tasks = projectTasks[project.id] || [];
+
+                const progress = calculateProjectProgress(tasks);
 
                 return (
                   <Box key={project.id}>
@@ -408,7 +659,7 @@ function MemberProjectsTasks() {
                 pb: 1.5,
               }}
             >
-              {["TASK", "PROJECT", "DUE DATE", "PRIORITY", "STATUS"].map(
+              {["TASK", "PROJECT", "DUE DATE", "PROGRESS", "STATUS"].map(
                 (label) => (
                   <Typography
                     key={label}
@@ -454,22 +705,19 @@ function MemberProjectsTasks() {
                     </Typography>
 
                     <Typography fontSize={11}>
-                      {formatDate(task.deadline, "No deadline")}
+                      {formatDate(task.dueDate, "No deadline")}
                     </Typography>
 
-                    <Box>
-                      <StatusChip status={task.priority} />
-                    </Box>
+                    <Typography fontSize={12} fontWeight={600}>
+                      {task.percentComplete || 0}%
+                    </Typography>
 
                     <FormControl size="small" fullWidth>
                       <Select
-                        value={task.status}
+                        value={task.status || "ToDo"}
+                        disabled={updatingTaskId === task.id}
                         onChange={(event) =>
-                          handleStatusChange(
-                            task.projectId,
-                            task.id,
-                            event.target.value
-                          )
+                          handleStatusChange(task, event.target.value)
                         }
                         sx={{
                           fontSize: 11,
@@ -479,9 +727,15 @@ function MemberProjectsTasks() {
                           },
                         }}
                       >
-                        <MenuItem value="To Do">To Do</MenuItem>
-                        <MenuItem value="In Progress">In Progress</MenuItem>
-                        <MenuItem value="Completed">Completed</MenuItem>
+                        <MenuItem value="ToDo">To Do</MenuItem>
+
+                        <MenuItem value="InProgress">
+                          In Progress
+                        </MenuItem>
+
+                        <MenuItem value="Done">
+                          Completed
+                        </MenuItem>
                       </Select>
                     </FormControl>
                   </Box>
@@ -493,6 +747,35 @@ function MemberProjectsTasks() {
           </Box>
         </Box>
       </Card>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3500}
+        onClose={() =>
+          setSnackbar((previous) => ({
+            ...previous,
+            open: false,
+          }))
+        }
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant="filled"
+          onClose={() =>
+            setSnackbar((previous) => ({
+              ...previous,
+              open: false,
+            }))
+          }
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
