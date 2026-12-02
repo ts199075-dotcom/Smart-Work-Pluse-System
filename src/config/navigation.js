@@ -1,8 +1,10 @@
+
 export const USER_ROLES = {
   MEMBER: "member",
   TEAM_LEADER: "team-leader",
   HR: "hr",
   ADMIN: "admin",
+  FINANCE: "finance",
 };
 
 export const navigationConfig = {
@@ -51,6 +53,15 @@ export const navigationConfig = {
     { label: "Company Analytics", path: "/analytics" },
     { label: "Company Settings", path: "/settings" },
     { label: "Audit Logs", path: "/audit-logs" },
+    { label: "Notifications", path: "/notifications" },
+  ],
+
+  [USER_ROLES.FINANCE]: [
+    { label: "Dashboard", path: "/dashboard" },
+    { label: "Salaries", path: "/salaries" },
+    { label: "Payroll", path: "/payroll" },
+    { label: "Overtime", path: "/overtime" },
+    { label: "Fines & Rewards", path: "/fines-rewards" },
     { label: "Notifications", path: "/notifications" },
   ],
 };
