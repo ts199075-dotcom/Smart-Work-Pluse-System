@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-assignment */
 const API_BASE_URL = "/api";
 const STORAGE_KEY = "smart_workspace_auth";
 

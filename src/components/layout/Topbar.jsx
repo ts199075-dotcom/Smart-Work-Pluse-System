@@ -1,4 +1,3 @@
-
 import {
   AppBar,
   Toolbar,
@@ -29,6 +28,7 @@ import {
 
 import { getNavigationByRole } from "../../config/navigation";
 import { useAuth } from "../../contexts/AuthContext";
+import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 
 const ROLE_LABELS = {
   member: "Member",
@@ -52,6 +52,7 @@ function Topbar({
 
   const userRole = ROLE_LABELS[role] || role;
   const navigationItems = getNavigationByRole(role);
+  const unreadCount = useUnreadNotifications(role);
 
   const currentPage = navigationItems.find(
     (item) => item.path === location.pathname
@@ -200,7 +201,11 @@ function Topbar({
                 flexShrink: 0,
               }}
             >
-              <Badge badgeContent={3} color="error">
+              <Badge
+                badgeContent={unreadCount}
+                color="error"
+                invisible={unreadCount === 0}
+              >
                 <NotificationsNoneRounded />
               </Badge>
             </IconButton>

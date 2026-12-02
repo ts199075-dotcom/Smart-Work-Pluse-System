@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -9,6 +9,11 @@ import {
   MenuItem,
   FormControl,
   Divider,
+  Button,
+  Stack,
+  Alert,
+  CircularProgress,
+  Snackbar,
 } from "@mui/material";
 
 import {
@@ -18,31 +23,87 @@ import {
   WarningRounded,
   CancelRounded,
   ScheduleRounded,
+  LoginRounded,
+  LogoutRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
-
-const CURRENT_MEMBER_ID = 1;
-
-const statusStyles = {
-  present: {
-    background: "#DCFCE7",
-    color: "#15803D",
-    label: "Present",
-  },
-  late: {
-    background: "#FEF3C7",
-    color: "#B45309",
-    label: "Late",
-  },
-  absent: {
-    background: "#FEE2E2",
-    color: "#B91C1C",
-    label: "Absent",
-  },
-};
+import {
+  getMyAttendance,
+  checkIn,
+  checkOut,
+} from "../../../services/attendanceService";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const attendanceStatus = {
+  1: "Present",
+  2: "Absent",
+  3: "Late",
+  4: "Very Late",
+  5: "On Leave",
+  6: "Unpaid Absence",
+};
+
+const statusStyles = {
+  Present: { background: "#DCFCE7", color: "#15803D" },
+  Late: { background: "#FEF3C7", color: "#B45309" },
+  "Very Late": { background: "#FFEDD5", color: "#C2410C" },
+  Absent: { background: "#FEE2E2", color: "#B91C1C" },
+  "On Leave": { background: "#DBEAFE", color: "#1D4ED8" },
+  "Unpaid Absence": { background: "#F3E8FF", color: "#7E22CE" },
+  Recorded: { background: "#F1F5F9", color: "#475569" },
+};
+
+const getValue = (object, ...keys) => {
+  for (const key of keys) {
+    if (object?.[key] !== undefined && object?.[key] !== null) {
+      return object[key];
+    }
+  }
+
+  return null;
+};
+
+const parseRecordDate = (dateValue) => {
+  if (!dateValue) return null;
+
+  const datePart = String(dateValue).split("T")[0];
+  const [year, month, day] = datePart.split("-").map(Number);
+
+  if (!year || !month || !day) return null;
+
+  return new Date(year, month - 1, day);
+};
+
+const formatTime = (dateValue) => {
+  if (!dateValue) return "--";
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) return "--";
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const getWorkingMinutes = (checkIn, checkOut) => {
+  if (!checkIn || !checkOut) return 0;
+
+  const start = new Date(checkIn);
+  const end = new Date(checkOut);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end < start
+  ) {
+    return 0;
+  }
+
+  return Math.floor((end - start) / 60000);
+};
 
 function formatHours(minutes) {
   const hours = Math.floor(minutes / 60);
@@ -51,18 +112,145 @@ function formatHours(minutes) {
   return `${hours}h ${remainingMinutes}m`;
 }
 
+const normalizeAttendanceRecord = (record) => {
+  const date = getValue(record, "date", "Date");
+  const checkInTime = getValue(record, "checkInTime", "CheckInTime");
+  const checkOutTime = getValue(record, "checkOutTime", "CheckOutTime");
+
+  const rawStatus = getValue(record, "statusRecord", "StatusRecord");
+
+  const status =
+    attendanceStatus[rawStatus] ||
+    (typeof rawStatus === "string" ? rawStatus : "Recorded");
+
+  return {
+    id: getValue(record, "id", "Id"),
+    date,
+    checkInTime,
+    checkOutTime,
+    status,
+    isLeaveDay: getValue(record, "isLeaveDay", "IsLeaveDay") ?? false,
+    cards: getValue(record, "cards", "Cards") || [],
+    workingMinutes: getWorkingMinutes(checkInTime, checkOutTime),
+  };
+};
+
 function MemberAttendance() {
-  const { employees, attendance } = useAppData();
+  const today = new Date();
 
-  const [selectedMonth, setSelectedMonth] = useState("2026-10");
-  const [selectedDay, setSelectedDay] = useState(26);
+  const [attendance, setAttendance] = useState([]);
 
-  const currentMember = employees.find(
-    (employee) => employee.id === CURRENT_MEMBER_ID
+  const [selectedMonth, setSelectedMonth] = useState(
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`
   );
 
-  const [year, month] = selectedMonth.split("-").map(Number);
+  const [selectedDay, setSelectedDay] = useState(today.getDate());
 
+  const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const [notification, setNotification] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
+  const showNotification = (message, severity = "success") => {
+    setNotification({ open: true, message, severity });
+  };
+
+  // Used after Check In / Check Out
+  const loadAttendance = useCallback(async () => {
+    try {
+      setError("");
+
+      const response = await getMyAttendance();
+      const records = getValue(response, "data", "Data");
+
+      if (!Array.isArray(records)) {
+        throw new Error("Invalid attendance response from server.");
+      }
+
+      setAttendance(records.map(normalizeAttendanceRecord));
+
+      return true;
+    } catch (err) {
+      setError(err.message || "Failed to load attendance records.");
+      return false;
+    }
+  }, []);
+
+  // Initial API request
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchAttendance = async () => {
+      try {
+        const response = await getMyAttendance();
+        const records = getValue(response, "data", "Data");
+
+        if (!Array.isArray(records)) {
+          throw new Error("Invalid attendance response from server.");
+        }
+
+        if (!ignore) {
+          setAttendance(records.map(normalizeAttendanceRecord));
+          setError("");
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err.message || "Failed to load attendance records.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchAttendance();
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const handleAttendanceAction = async (action) => {
+    try {
+      setActionLoading(true);
+
+      const response =
+        action === "checkIn" ? await checkIn() : await checkOut();
+
+      const success = getValue(response, "success", "Success");
+
+      if (success === false) {
+        throw new Error(
+          getValue(response, "message", "Message") ||
+            "Attendance operation failed."
+        );
+      }
+
+      const message =
+        getValue(response, "message", "Message") ||
+        (action === "checkIn"
+          ? "Check In completed successfully."
+          : "Check Out completed successfully.");
+
+      const warning = getValue(response, "warningMessage", "WarningMessage");
+
+      await loadAttendance();
+
+      showNotification(warning || message, warning ? "warning" : "success");
+    } catch (err) {
+      showNotification(err.message || "Something went wrong.", "error");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const [year, month] = selectedMonth.split("-").map(Number);
   const monthDate = new Date(year, month - 1, 1);
 
   const monthLabel = monthDate.toLocaleDateString("en-US", {
@@ -71,57 +259,78 @@ function MemberAttendance() {
   });
 
   const daysInMonth = new Date(year, month, 0).getDate();
-
   const startingOffset = (monthDate.getDay() + 6) % 7;
 
-  // Filter attendance by employee and selected month
   const monthlyAttendance = useMemo(() => {
-    return attendance.filter(
-      (record) =>
-        record.employeeId === CURRENT_MEMBER_ID &&
-        record.date.startsWith(selectedMonth)
-    );
+    return attendance.filter((record) => {
+      const recordDate = parseRecordDate(record.date);
+
+      if (!recordDate) return false;
+
+      const recordMonth = `${recordDate.getFullYear()}-${String(
+        recordDate.getMonth() + 1
+      ).padStart(2, "0")}`;
+
+      return recordMonth === selectedMonth;
+    });
   }, [attendance, selectedMonth]);
 
-  // Convert attendance records into a date lookup object
   const attendanceByDay = useMemo(() => {
     return monthlyAttendance.reduce((result, record) => {
-      const day = Number(record.date.split("-")[2]);
-      result[day] = record;
+      const recordDate = parseRecordDate(record.date);
+
+      if (recordDate) {
+        result[recordDate.getDate()] = record;
+      }
+
       return result;
     }, {});
   }, [monthlyAttendance]);
 
-  // Calculate monthly statistics
   const summary = useMemo(() => {
     const presentDays = monthlyAttendance.filter(
-      (record) => record.status === "present"
+      (record) => record.status === "Present"
     ).length;
 
     const lateDays = monthlyAttendance.filter(
-      (record) => record.status === "late"
+      (record) =>
+        record.status === "Late" || record.status === "Very Late"
     ).length;
 
     const absentDays = monthlyAttendance.filter(
-      (record) => record.status === "absent"
+      (record) =>
+        record.status === "Absent" || record.status === "Unpaid Absence"
     ).length;
 
     const totalMinutes = monthlyAttendance.reduce(
-      (total, record) => total + (record.hours || 0),
+      (total, record) => total + record.workingMinutes,
       0
     );
 
-    return {
-      presentDays,
-      lateDays,
-      absentDays,
-      totalMinutes,
-    };
+    return { presentDays, lateDays, absentDays, totalMinutes };
   }, [monthlyAttendance]);
 
   const selectedRecord = attendanceByDay[selectedDay];
 
-  // Build calendar days
+  const todayKey = `${today.getFullYear()}-${String(
+    today.getMonth() + 1
+  ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+  const todayRecord = attendance.find((record) => {
+    const recordDate = parseRecordDate(record.date);
+
+    if (!recordDate) return false;
+
+    const recordKey = `${recordDate.getFullYear()}-${String(
+      recordDate.getMonth() + 1
+    ).padStart(2, "0")}-${String(recordDate.getDate()).padStart(2, "0")}`;
+
+    return recordKey === todayKey;
+  });
+
+  const hasCheckedIn = Boolean(todayRecord?.checkInTime);
+  const hasCheckedOut = Boolean(todayRecord?.checkOutTime);
+
   const calendarDays = [
     ...Array(startingOffset).fill(null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
@@ -162,15 +371,8 @@ function MemberAttendance() {
     },
   ];
 
-  if (!currentMember) {
-    return (
-      <Box p={3}>
-        <Typography color="error">
-          Employee data could not be found.
-        </Typography>
-      </Box>
-    );
-  }
+  const selectedStatusStyle =
+    statusStyles[selectedRecord?.status] || statusStyles.Recorded;
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -211,12 +413,178 @@ function MemberAttendance() {
               fontSize: 13,
             }}
           >
-            <MenuItem value="2026-10">October 2026</MenuItem>
-            <MenuItem value="2026-11">November 2026</MenuItem>
-            <MenuItem value="2026-12">December 2026</MenuItem>
+            {Array.from({ length: 12 }, (_, index) => {
+              const date = new Date(today.getFullYear(), index, 1);
+
+              const value = `${date.getFullYear()}-${String(
+                date.getMonth() + 1
+              ).padStart(2, "0")}`;
+
+              return (
+                <MenuItem key={value} value={value}>
+                  {date.toLocaleDateString("en-US", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </MenuItem>
+              );
+            })}
           </Select>
         </FormControl>
       </Box>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          action={
+            <Button color="inherit" size="small" onClick={loadAttendance}>
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {/* Today's Attendance and Actions */}
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 2, md: 3 },
+          mb: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: "14px",
+        }}
+      >
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={2}
+          mb={3}
+        >
+          <Box>
+            <Typography variant="h5" fontWeight={700}>
+              Today's Attendance
+            </Typography>
+
+            <Typography color="text.secondary" fontSize={13} mt={0.5}>
+              Manage your daily check-in and check-out.
+            </Typography>
+          </Box>
+
+          <Chip
+            label={
+              hasCheckedOut
+                ? "Day Completed"
+                : hasCheckedIn
+                  ? "Checked In"
+                  : "Not Checked In"
+            }
+            color={
+              hasCheckedOut ? "success" : hasCheckedIn ? "info" : "default"
+            }
+            variant="outlined"
+          />
+        </Stack>
+
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+            },
+            gap: 2,
+          }}
+        >
+          <Box p={2.5} borderRadius={2} bgcolor="#F0FDF4">
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+              <LoginRounded sx={{ color: "#16A34A", fontSize: 28 }} />
+
+              <Box>
+                <Typography color="text.secondary" fontSize={12}>
+                  Check In Time
+                </Typography>
+
+                <Typography variant="h5" fontWeight={700}>
+                  {formatTime(todayRecord?.checkInTime)}
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
+
+          <Box p={2.5} borderRadius={2} bgcolor="#EFF6FF">
+            <Stack direction="row" alignItems="center" spacing={1.5}>
+              <LogoutRounded sx={{ color: "#2563EB", fontSize: 28 }} />
+
+              <Box>
+                <Typography color="text.secondary" fontSize={12}>
+                  Check Out Time
+                </Typography>
+
+                <Typography variant="h5" fontWeight={700}>
+                  {formatTime(todayRecord?.checkOutTime)}
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
+        </Box>
+
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} mt={3}>
+          <Button
+            fullWidth
+            variant="contained"
+            color="success"
+            size="large"
+            startIcon={<LoginRounded />}
+            disabled={loading || actionLoading || hasCheckedIn}
+            onClick={() => handleAttendanceAction("checkIn")}
+            sx={{
+              py: 1.4,
+              borderRadius: 2,
+              fontWeight: 700,
+              textTransform: "none",
+            }}
+          >
+            {actionLoading ? (
+              <CircularProgress size={22} color="inherit" />
+            ) : hasCheckedIn ? (
+              "Already Checked In"
+            ) : (
+              "Check In"
+            )}
+          </Button>
+
+          <Button
+            fullWidth
+            variant="contained"
+            color="primary"
+            size="large"
+            startIcon={<LogoutRounded />}
+            disabled={
+              loading || actionLoading || !hasCheckedIn || hasCheckedOut
+            }
+            onClick={() => handleAttendanceAction("checkOut")}
+            sx={{
+              py: 1.4,
+              borderRadius: 2,
+              fontWeight: 700,
+              textTransform: "none",
+            }}
+          >
+            {actionLoading ? (
+              <CircularProgress size={22} color="inherit" />
+            ) : hasCheckedOut ? (
+              "Already Checked Out"
+            ) : (
+              "Check Out"
+            )}
+          </Button>
+        </Stack>
+      </Paper>
 
       {/* Summary Cards */}
       <Box
@@ -255,18 +623,19 @@ function MemberAttendance() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexShrink: 0,
                   }}
                 >
                   <Icon />
                 </Box>
 
-                <Box>
+                <Box minWidth={0}>
                   <Typography fontSize={12} color="text.secondary">
                     {card.title}
                   </Typography>
 
                   <Typography variant="h4" mt={0.3}>
-                    {card.value}
+                    {loading ? "--" : card.value}
                   </Typography>
                 </Box>
               </Box>
@@ -287,7 +656,6 @@ function MemberAttendance() {
           alignItems: "start",
         }}
       >
-        {/* Attendance Calendar */}
         <Paper
           elevation={0}
           sx={{
@@ -302,7 +670,6 @@ function MemberAttendance() {
             Monthly Overview
           </Typography>
 
-          {/* Calendar Weekdays */}
           <Box
             sx={{
               display: "grid",
@@ -324,7 +691,6 @@ function MemberAttendance() {
             ))}
           </Box>
 
-          {/* Calendar Days */}
           <Box
             sx={{
               display: "grid",
@@ -335,8 +701,9 @@ function MemberAttendance() {
             {calendarDays.map((day, index) => {
               const record = day ? attendanceByDay[day] : null;
               const isSelected = day === selectedDay;
+
               const style = record
-                ? statusStyles[record.status]
+                ? statusStyles[record.status] || statusStyles.Recorded
                 : null;
 
               return (
@@ -366,9 +733,7 @@ function MemberAttendance() {
                     fontWeight: isSelected || record ? 700 : 400,
                     fontSize: 13,
                     transition: "0.2s",
-                    "&:hover": day
-                      ? { borderColor: "#2563EB" }
-                      : {},
+                    "&:hover": day ? { borderColor: "#2563EB" } : {},
                   }}
                 >
                   {day}
@@ -379,29 +744,30 @@ function MemberAttendance() {
 
           <Divider sx={{ my: 3 }} />
 
-          {/* Calendar Legend */}
           <Box display="flex" flexWrap="wrap" gap={2}>
-            {Object.entries(statusStyles).map(([key, item]) => (
-              <Box
-                key={key}
-                display="flex"
-                alignItems="center"
-                gap={0.8}
-              >
+            {Object.entries(statusStyles)
+              .filter(([key]) => key !== "Recorded")
+              .map(([key, item]) => (
                 <Box
-                  sx={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: "50%",
-                    backgroundColor: item.color,
-                  }}
-                />
+                  key={key}
+                  display="flex"
+                  alignItems="center"
+                  gap={0.8}
+                >
+                  <Box
+                    sx={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: "50%",
+                      backgroundColor: item.color,
+                    }}
+                  />
 
-                <Typography fontSize={11} color="text.secondary">
-                  {item.label}
-                </Typography>
-              </Box>
-            ))}
+                  <Typography fontSize={11} color="text.secondary">
+                    {key}
+                  </Typography>
+                </Box>
+              ))}
           </Box>
         </Paper>
 
@@ -413,6 +779,7 @@ function MemberAttendance() {
             border: "1px solid",
             borderColor: "divider",
             borderRadius: "14px",
+            minWidth: 0,
           }}
         >
           <Typography variant="h5" mb={1}>
@@ -423,16 +790,19 @@ function MemberAttendance() {
             {monthLabel} · {selectedDay}
           </Typography>
 
-          {selectedRecord ? (
+          {loading ? (
+            <Box display="flex" justifyContent="center" py={4}>
+              <CircularProgress size={28} />
+            </Box>
+          ) : selectedRecord ? (
             <>
               <Chip
-                label={statusStyles[selectedRecord.status].label}
+                label={selectedRecord.status}
                 size="small"
                 sx={{
                   mb: 3,
-                  backgroundColor:
-                    statusStyles[selectedRecord.status].background,
-                  color: statusStyles[selectedRecord.status].color,
+                  backgroundColor: selectedStatusStyle.background,
+                  color: selectedStatusStyle.color,
                   fontWeight: 600,
                 }}
               />
@@ -440,17 +810,17 @@ function MemberAttendance() {
               {[
                 {
                   label: "Check-in",
-                  value: selectedRecord.checkIn || "--",
+                  value: formatTime(selectedRecord.checkInTime),
                   icon: ScheduleRounded,
                 },
                 {
                   label: "Check-out",
-                  value: selectedRecord.checkOut || "--",
+                  value: formatTime(selectedRecord.checkOutTime),
                   icon: AccessTimeRounded,
                 },
                 {
                   label: "Working Hours",
-                  value: formatHours(selectedRecord.hours || 0),
+                  value: formatHours(selectedRecord.workingMinutes),
                   icon: CalendarMonthRounded,
                 },
               ].map((item) => {
@@ -462,6 +832,7 @@ function MemberAttendance() {
                     display="flex"
                     justifyContent="space-between"
                     alignItems="center"
+                    gap={1}
                     py={2}
                     borderBottom="1px solid"
                     borderColor="divider"
@@ -487,12 +858,7 @@ function MemberAttendance() {
             </Typography>
           )}
 
-          <Box
-            mt={3}
-            p={2}
-            borderRadius="10px"
-            bgcolor="#F5F7FB"
-          >
+          <Box mt={3} p={2} borderRadius="10px" bgcolor="#F5F7FB">
             <Typography fontSize={12} color="text.secondary">
               Select any day from the calendar to view its attendance
               information.
@@ -500,6 +866,35 @@ function MemberAttendance() {
           </Box>
         </Paper>
       </Box>
+
+      {/* Notifications */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={5000}
+        onClose={() =>
+          setNotification((previous) => ({
+            ...previous,
+            open: false,
+          }))
+        }
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+      >
+        <Alert
+          severity={notification.severity}
+          variant="filled"
+          onClose={() =>
+            setNotification((previous) => ({
+              ...previous,
+              open: false,
+            }))
+          }
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
