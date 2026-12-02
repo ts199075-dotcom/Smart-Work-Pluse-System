@@ -62,7 +62,6 @@ import FinanceSalaries from "./features/finance/salaries/FinanceSalaries";
 import FinancePayroll from "./features/finance/payroll/FinancePayroll";
 import FinanceOvertime from "./features/finance/overtime/FinanceOvertime";
 import FinanceFinesRewards from "./features/finance/fines-rewards/FinanceFinesRewards";
-import FinanceNotifications from "./features/finance/notifications/FinanceNotifications";
 
 // Shared Context
 import { AppDataProvider } from "./contexts/AppDataContext.jsx";
@@ -158,7 +157,7 @@ function getPageByRole(
       case "/payroll": return <FinancePayroll />;
       case "/overtime": return <FinanceOvertime />;
       case "/fines-rewards": return <FinanceFinesRewards />;
-      case "/notifications": return <FinanceNotifications />;
+      case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }
   }

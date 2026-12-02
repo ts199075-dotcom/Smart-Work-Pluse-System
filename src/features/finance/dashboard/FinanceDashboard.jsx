@@ -1,5 +1,3 @@
-
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -7,35 +5,31 @@ import {
   Box,
   Button,
   Card,
-  CardContent,
-  CircularProgress,
-  Grid,
-  Paper,
+  CardActionArea,
   Stack,
   Typography,
 } from "@mui/material";
 
 import {
-  AccountBalanceWallet,
-  NotificationsActive,
-  Payments,
-  ArrowForward,
-  ReceiptLong,
-  AccessTime,
-  CardGiftcard,
-  Refresh,
-  Groups,
-  TrendingUp,
+  AccountBalanceWalletOutlined,
+  NotificationsActiveOutlined,
+  GroupsOutlined,
+  ReceiptLongOutlined,
+  AccessTimeOutlined,
+  CardGiftcardOutlined,
+  ArrowForwardRounded,
+  TrendingUpRounded,
 } from "@mui/icons-material";
 
-import financeService from "../services/financeService";
+import PageHeader from "../../../components/common/PageHeader";
+import StatCard from "../../../components/common/StatCard";
 
 const financeModules = [
   {
     title: "Salaries",
     description: "Set and manage employee basic salaries.",
     path: "/salaries",
-    icon: <Groups />,
+    icon: <GroupsOutlined />,
     color: "#2563EB",
     background: "#EFF6FF",
   },
@@ -43,7 +37,7 @@ const financeModules = [
     title: "Payroll",
     description: "Review payroll records and employee payslips.",
     path: "/payroll",
-    icon: <ReceiptLong />,
+    icon: <ReceiptLongOutlined />,
     color: "#7C3AED",
     background: "#F5F3FF",
   },
@@ -51,7 +45,7 @@ const financeModules = [
     title: "Overtime",
     description: "Review overtime sessions and payment details.",
     path: "/overtime",
-    icon: <AccessTime />,
+    icon: <AccessTimeOutlined />,
     color: "#D97706",
     background: "#FFFBEB",
   },
@@ -59,7 +53,7 @@ const financeModules = [
     title: "Fines & Rewards",
     description: "Review employee fines and reward balances.",
     path: "/fines-rewards",
-    icon: <CardGiftcard />,
+    icon: <CardGiftcardOutlined />,
     color: "#059669",
     background: "#ECFDF5",
   },
@@ -67,260 +61,158 @@ const financeModules = [
     title: "Notifications",
     description: "Stay updated with finance-related notifications.",
     path: "/notifications",
-    icon: <NotificationsActive />,
+    icon: <NotificationsActiveOutlined />,
     color: "#DB2777",
     background: "#FDF2F8",
+  },
+];
+
+const dashboardStats = [
+  {
+    title: "Finance Modules",
+    value: "05",
+    subtitle: "Available sections",
+    icon: <AccountBalanceWalletOutlined />,
+    color: "#2563EB",
+    bgColor: "#EFF6FF",
+  },
+  {
+    title: "Workspace",
+    value: "Ready",
+    subtitle: "Finance dashboard",
+    icon: <TrendingUpRounded />,
+    color: "#059669",
+    bgColor: "#ECFDF5",
+  },
+  {
+    title: "Integration",
+    value: "Pending",
+    subtitle: "Backend connection",
+    icon: <ReceiptLongOutlined />,
+    color: "#D97706",
+    bgColor: "#FFFBEB",
   },
 ];
 
 function FinanceDashboard() {
   const navigate = useNavigate();
 
-  const [notifications, setNotifications] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const loadNotifications = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await financeService.getNotifications();
-
-      const data = Array.isArray(response)
-        ? response
-        : response?.data?.data ||
-          response?.data ||
-          response?.notifications ||
-          [];
-
-      setNotifications(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setError(err.message || "Unable to load notifications.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadNotifications();
-  }, []);
-
-  const unreadCount = notifications.filter(
-    (item) => item.isRead === false || item.IsRead === false
-  ).length;
-
-  const stats = [
-    {
-      title: "Total Notifications",
-      value: loading ? "..." : notifications.length,
-      subtitle: "All finance notifications",
-      icon: <NotificationsActive />,
-      color: "#2563EB",
-      background: "#EFF6FF",
-    },
-    {
-      title: "Unread Notifications",
-      value: loading ? "..." : unreadCount,
-      subtitle: "Notifications requiring attention",
-      icon: <Payments />,
-      color: "#D97706",
-      background: "#FFFBEB",
-    },
-    {
-      title: "Finance Modules",
-      value: "5",
-      subtitle: "Available finance sections",
-      icon: <AccountBalanceWallet />,
-      color: "#059669",
-      background: "#ECFDF5",
-    },
-  ];
-
   return (
-    <Box
-      sx={{
-        p: { xs: 2, md: 3 },
-        minHeight: "100%",
-        bgcolor: "#F5F7FB",
-      }}
-    >
-      {/* Header */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        sx={{ mb: 3 }}
+    <Box sx={{ width: "100%", minWidth: 0 }}>
+      {/* Page Header */}
+      <PageHeader
+        title="Finance Dashboard"
+        subtitle="Your central workspace for financial operations and employee payments."
+      />
+
+      {/* Dashboard Statistics */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(3, minmax(0, 1fr))",
+          },
+          gap: 2.5,
+          mb: 4,
+        }}
       >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight={800}
-            color="#17365D"
-          >
-            Finance Dashboard
-          </Typography>
+        {dashboardStats.map((stat) => (
+          <StatCard
+            key={stat.title}
+            title={stat.title}
+            value={stat.value}
+            subtitle={stat.subtitle}
+            icon={stat.icon}
+            color={stat.color}
+            bgColor={stat.bgColor}
+          />
+        ))}
+      </Box>
 
-          <Typography color="text.secondary" sx={{ mt: 0.7 }}>
-            Your central workspace for financial operations.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="outlined"
-          startIcon={<Refresh />}
-          onClick={loadNotifications}
-          disabled={loading}
+      {/* Main Dashboard Content */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            lg: "minmax(0, 1.8fr) minmax(280px, 1fr)",
+          },
+          gap: 2.5,
+          alignItems: "stretch",
+        }}
+      >
+        {/* Finance Modules */}
+        <Card
+          elevation={0}
           sx={{
-            textTransform: "none",
-            borderRadius: 2,
-            borderColor: "#CBD5E1",
-            color: "#17365D",
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 3,
+            minWidth: 0,
           }}
         >
-          Refresh Data
-        </Button>
-      </Stack>
-
-      {/* Error */}
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={loadNotifications}
-            >
-              Retry
-            </Button>
-          }
-        >
-          {error}
-        </Alert>
-      )}
-
-      {/* Statistics */}
-      <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        {stats.map((stat) => (
-          <Grid item xs={12} sm={6} md={4} key={stat.title}>
-            <Card
-              elevation={0}
-              sx={{
-                height: "100%",
-                border: "1px solid #E2E8F0",
-                borderRadius: 3,
-              }}
-            >
-              <CardContent sx={{ p: 2.5 }}>
-                <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={2}
-                >
-                  <Box>
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      fontWeight={500}
-                    >
-                      {stat.title}
-                    </Typography>
-
-                    <Typography
-                      variant="h4"
-                      fontWeight={800}
-                      color="#17365D"
-                      sx={{ mt: 1 }}
-                    >
-                      {stat.value}
-                    </Typography>
-
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      {stat.subtitle}
-                    </Typography>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      width: 50,
-                      height: 50,
-                      borderRadius: 2.5,
-                      bgcolor: stat.background,
-                      color: stat.color,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {stat.icon}
-                  </Box>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      {/* Main Content */}
-      <Grid container spacing={2.5}>
-        {/* Finance Modules */}
-        <Grid item xs={12} lg={8}>
-          <Paper
-            elevation={0}
-            sx={{
-              p: 3,
-              height: "100%",
-              border: "1px solid #E2E8F0",
-              borderRadius: 3,
-            }}
-          >
+          <Box sx={{ p: { xs: 2, sm: 3 } }}>
             <Stack
               direction="row"
-              justifyContent="space-between"
               alignItems="center"
-              sx={{ mb: 2.5 }}
+              justifyContent="space-between"
+              spacing={2}
+              sx={{ mb: 0.5 }}
             >
-              <Box>
-                <Typography
-                  variant="h6"
-                  fontWeight={800}
-                  color="#17365D"
-                >
-                  Finance Operations
-                </Typography>
+              <Typography
+                variant="h6"
+                fontWeight={800}
+                color="#17365D"
+              >
+                Finance Operations
+              </Typography>
 
-                <Typography variant="body2" color="text.secondary">
-                  Select a module to manage its operations.
-                </Typography>
-              </Box>
-
-              <TrendingUp sx={{ color: "#2563EB" }} />
+              <TrendingUpRounded
+                sx={{ color: "primary.main", fontSize: 25 }}
+              />
             </Stack>
 
-            <Grid container spacing={2}>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 3 }}
+            >
+              Select a module to access its features and operations.
+            </Typography>
+
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                },
+                gap: 2,
+              }}
+            >
               {financeModules.map((module) => (
-                <Grid item xs={12} sm={6} key={module.path}>
-                  <Paper
-                    variant="outlined"
+                <Card
+                  key={module.path}
+                  variant="outlined"
+                  sx={{
+                    borderRadius: 2.5,
+                    borderColor: "divider",
+                    transition: "all 0.2s ease",
+                    "&:hover": {
+                      borderColor: module.color,
+                      boxShadow: "0 6px 18px rgba(15, 23, 42, 0.07)",
+                      transform: "translateY(-3px)",
+                    },
+                  }}
+                >
+                  <CardActionArea
+                    onClick={() => navigate(module.path)}
                     sx={{
-                      p: 2,
                       height: "100%",
-                      borderRadius: 2.5,
-                      borderColor: "#E2E8F0",
-                      transition: "0.2s",
-                      "&:hover": {
-                        borderColor: module.color,
-                        boxShadow: "0 4px 15px rgba(15, 23, 42, 0.06)",
-                        transform: "translateY(-2px)",
-                      },
+                      p: 2,
+                      alignItems: "stretch",
                     }}
                   >
                     <Stack
@@ -330,8 +222,8 @@ function FinanceDashboard() {
                     >
                       <Box
                         sx={{
-                          width: 42,
-                          height: 42,
+                          width: 44,
+                          height: 44,
                           borderRadius: 2,
                           bgcolor: module.background,
                           color: module.color,
@@ -339,159 +231,182 @@ function FinanceDashboard() {
                           alignItems: "center",
                           justifyContent: "center",
                           flexShrink: 0,
+                          "& svg": {
+                            fontSize: 23,
+                          },
                         }}
                       >
                         {module.icon}
                       </Box>
 
                       <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography fontWeight={700} color="#17365D">
+                        <Typography
+                          fontWeight={700}
+                          color="#17365D"
+                        >
                           {module.title}
                         </Typography>
 
                         <Typography
                           variant="body2"
                           color="text.secondary"
-                          sx={{ mt: 0.5, minHeight: 40 }}
+                          sx={{
+                            mt: 0.5,
+                            lineHeight: 1.6,
+                            minHeight: 44,
+                          }}
                         >
                           {module.description}
                         </Typography>
 
-                        <Button
-                          size="small"
-                          endIcon={<ArrowForward />}
-                          onClick={() => navigate(module.path)}
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          spacing={0.5}
                           sx={{
-                            mt: 1,
-                            px: 0,
-                            textTransform: "none",
+                            mt: 1.5,
                             color: module.color,
                           }}
                         >
-                          Open Module
-                        </Button>
+                          <Typography
+                            variant="body2"
+                            fontWeight={700}
+                          >
+                            Open Module
+                          </Typography>
+
+                          <ArrowForwardRounded fontSize="small" />
+                        </Stack>
                       </Box>
                     </Stack>
-                  </Paper>
-                </Grid>
+                  </CardActionArea>
+                </Card>
               ))}
-            </Grid>
-          </Paper>
-        </Grid>
+            </Box>
+          </Box>
+        </Card>
 
         {/* Notifications Overview */}
-        <Grid item xs={12} lg={4}>
-          <Paper
-            elevation={0}
+        <Card
+          elevation={0}
+          sx={{
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 3,
+            minWidth: 0,
+          }}
+        >
+          <Box
             sx={{
-              p: 3,
+              p: { xs: 2, sm: 3 },
               height: "100%",
-              border: "1px solid #E2E8F0",
-              borderRadius: 3,
+              display: "flex",
+              flexDirection: "column",
             }}
           >
-            <Box sx={{ mb: 2.5 }}>
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1.5}
+              sx={{ mb: 1 }}
+            >
+              <Box
+                sx={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 2,
+                  bgcolor: "#FDF2F8",
+                  color: "#DB2777",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <NotificationsActiveOutlined />
+              </Box>
+
               <Typography
                 variant="h6"
                 fontWeight={800}
                 color="#17365D"
               >
-                Notifications Overview
+                Notifications
               </Typography>
+            </Stack>
 
-              <Typography variant="body2" color="text.secondary">
-                Your latest notification activity.
-              </Typography>
-            </Box>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 1, lineHeight: 1.7 }}
+            >
+              Keep track of important updates and financial activities
+              through your notifications center.
+            </Typography>
 
             <Box
               sx={{
+                mt: 3,
                 p: 2.5,
-                bgcolor: "#EFF6FF",
                 borderRadius: 2.5,
-                mb: 2,
+                bgcolor: "#F8FAFC",
+                border: "1px solid",
+                borderColor: "#E2E8F0",
               }}
             >
-              <Typography variant="body2" color="#475569">
-                Total Notifications
-              </Typography>
-
               <Typography
-                variant="h3"
-                fontWeight={800}
+                variant="subtitle2"
+                fontWeight={700}
                 color="#17365D"
-                sx={{ mt: 0.5 }}
               >
-                {loading ? "..." : notifications.length}
-              </Typography>
-            </Box>
-
-            <Box
-              sx={{
-                p: 2.5,
-                bgcolor: "#FFFBEB",
-                borderRadius: 2.5,
-                mb: 3,
-              }}
-            >
-              <Typography variant="body2" color="#475569">
-                Unread Notifications
+                Notifications Center
               </Typography>
 
               <Typography
-                variant="h3"
-                fontWeight={800}
-                color="#B45309"
-                sx={{ mt: 0.5 }}
+                variant="body2"
+                color="text.secondary"
+                sx={{ mt: 0.7, lineHeight: 1.6 }}
               >
-                {loading ? "..." : unreadCount}
+                View and manage your finance-related notifications
+                from one place.
               </Typography>
             </Box>
+
+            <Box sx={{ flexGrow: 1, minHeight: 24 }} />
 
             <Button
               fullWidth
               variant="contained"
-              endIcon={<ArrowForward />}
+              endIcon={<ArrowForwardRounded />}
               onClick={() => navigate("/notifications")}
               sx={{
-                bgcolor: "#17365D",
-                borderRadius: 2,
+                mt: 3,
                 py: 1.2,
+                borderRadius: 2,
                 textTransform: "none",
+                fontWeight: 700,
+                bgcolor: "#17365D",
                 "&:hover": {
                   bgcolor: "#102A4C",
                 },
               }}
             >
-              View All Notifications
+              View Notifications
             </Button>
+          </Box>
+        </Card>
+      </Box>
 
-            {loading && (
-              <Stack
-                direction="row"
-                justifyContent="center"
-                alignItems="center"
-                spacing={1}
-                sx={{ mt: 2 }}
-              >
-                <CircularProgress size={18} />
-                <Typography variant="caption" color="text.secondary">
-                  Loading notifications...
-                </Typography>
-              </Stack>
-            )}
-          </Paper>
-        </Grid>
-      </Grid>
-
-      {/* Backend Information */}
+      {/* Development Notice */}
       <Alert
         severity="info"
-        sx={{ mt: 3, borderRadius: 2 }}
+        sx={{
+          mt: 3,
+          borderRadius: 2.5,
+          alignItems: "center",
+        }}
       >
-        Notification statistics are loaded from the backend. Payroll,
-        overtime, fines, and rewards pages currently use demonstration
-        data where dedicated Finance APIs are not available.
+        Finance dashboard is currently running in frontend preview mode.
+        Backend integration will be added separately.
       </Alert>
     </Box>
   );

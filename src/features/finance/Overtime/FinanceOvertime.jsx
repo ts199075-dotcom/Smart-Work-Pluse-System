@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Alert,
@@ -13,11 +12,11 @@ import {
   DialogTitle,
   Divider,
   FormControl,
-  Grid,
   InputLabel,
   MenuItem,
   Paper,
   Select,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -35,6 +34,8 @@ import {
   PendingActions,
   Payments,
   Visibility,
+  Search,
+  RestartAlt,
 } from "@mui/icons-material";
 
 const initialSessions = [
@@ -134,11 +135,40 @@ const formatDuration = (minutes) => {
   return `${hours} hrs ${remainingMinutes} min`;
 };
 
-const cardStyle = {
-  height: "100%",
+const getStatusColor = (status) => {
+  switch (status) {
+    case "Approved":
+      return "success";
+    case "Rejected":
+      return "error";
+    default:
+      return "warning";
+  }
+};
+
+const panelStyle = {
   border: "1px solid #E2E8F0",
   borderRadius: 3,
   boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
+};
+
+const summaryColors = {
+  green: {
+    color: "#16A34A",
+    background: "#DCFCE7",
+  },
+  blue: {
+    color: "#2563EB",
+    background: "#DBEAFE",
+  },
+  orange: {
+    color: "#D97706",
+    background: "#FEF3C7",
+  },
+  purple: {
+    color: "#7C3AED",
+    background: "#EDE9FE",
+  },
 };
 
 export default function FinanceOvertime() {
@@ -148,16 +178,22 @@ export default function FinanceOvertime() {
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [selectedSession, setSelectedSession] = useState(null);
 
-  const departments = [
-    "All",
-    ...new Set(sessions.map((session) => session.department)),
-  ];
+  const departments = useMemo(
+    () => [
+      "All",
+      ...new Set(sessions.map((session) => session.department)),
+    ],
+    [sessions]
+  );
 
   const filteredSessions = useMemo(() => {
     return sessions.filter((session) => {
+      const searchValue = search.toLowerCase();
+
       const matchesSearch =
-        session.employee.toLowerCase().includes(search.toLowerCase()) ||
-        session.project.toLowerCase().includes(search.toLowerCase());
+        session.employee.toLowerCase().includes(searchValue) ||
+        session.project.toLowerCase().includes(searchValue) ||
+        session.department.toLowerCase().includes(searchValue);
 
       const matchesStatus =
         statusFilter === "All" || session.status === statusFilter;
@@ -170,21 +206,26 @@ export default function FinanceOvertime() {
     });
   }, [sessions, search, statusFilter, departmentFilter]);
 
-  const totalAmount = filteredSessions
-    .filter((session) => session.status === "Approved")
-    .reduce((sum, session) => sum + session.amount, 0);
+  // Summary statistics are calculated from all sessions.
+  const approvedSessions = sessions.filter(
+    (session) => session.status === "Approved"
+  );
+
+  const totalAmount = approvedSessions.reduce(
+    (sum, session) => sum + session.amount,
+    0
+  );
+
+  const approvedCount = approvedSessions.length;
 
   const pendingCount = sessions.filter(
     (session) => session.status === "Pending"
   ).length;
 
-  const approvedCount = sessions.filter(
-    (session) => session.status === "Approved"
-  ).length;
-
-  const totalHours = filteredSessions
-    .filter((session) => session.status === "Approved")
-    .reduce((sum, session) => sum + session.duration, 0);
+  const totalHours = approvedSessions.reduce(
+    (sum, session) => sum + session.duration,
+    0
+  );
 
   const handleStatusChange = (id, status) => {
     setSessions((previous) =>
@@ -196,6 +237,12 @@ export default function FinanceOvertime() {
     setSelectedSession((previous) =>
       previous?.id === id ? { ...previous, status } : previous
     );
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setStatusFilter("All");
+    setDepartmentFilter("All");
   };
 
   const employeeTotals = useMemo(() => {
@@ -225,36 +272,37 @@ export default function FinanceOvertime() {
       title: "Approved Overtime",
       value: formatMoney(totalAmount),
       icon: <Payments />,
-      color: "#16A34A",
+      colors: summaryColors.green,
     },
     {
       title: "Approved Sessions",
       value: approvedCount,
       icon: <CheckCircle />,
-      color: "#2563EB",
+      colors: summaryColors.blue,
     },
     {
       title: "Pending Requests",
       value: pendingCount,
       icon: <PendingActions />,
-      color: "#F59E0B",
+      colors: summaryColors.orange,
     },
     {
       title: "Approved Hours",
       value: formatDuration(totalHours),
       icon: <AccessTime />,
-      color: "#7C3AED",
+      colors: summaryColors.purple,
     },
   ];
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ width: "100%", minWidth: 0 }}>
+      {/* Page Header */}
       <Box sx={{ mb: 3 }}>
         <Typography
           variant="h4"
-          fontWeight={700}
+          fontWeight={800}
           color="#17365D"
-          gutterBottom
+          sx={{ mb: 0.7 }}
         >
           Overtime Management
         </Typography>
@@ -264,124 +312,192 @@ export default function FinanceOvertime() {
         </Typography>
       </Box>
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+      <Alert
+        severity="info"
+        sx={{
+          mb: 3,
+          borderRadius: 2,
+          alignItems: "center",
+        }}
+      >
         Demo data only. Approving or rejecting a request changes its status
         locally and does not update the backend.
       </Alert>
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      {/* Summary Cards */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, minmax(0, 1fr))",
+            lg: "repeat(4, minmax(0, 1fr))",
+          },
+          gap: 2,
+          mb: 3,
+          width: "100%",
+        }}
+      >
         {summaryCards.map((card) => (
-          <Grid item xs={12} sm={6} lg={3} key={card.title}>
-            <Card sx={cardStyle}>
-              <CardContent>
+          <Card
+            key={card.title}
+            sx={{
+              ...panelStyle,
+              minWidth: 0,
+              height: 145,
+              display: "flex",
+              alignItems: "center",
+              transition: "all 0.2s ease",
+              "&:hover": {
+                transform: "translateY(-3px)",
+                boxShadow: "0 8px 20px rgba(15, 23, 42, 0.08)",
+              },
+            }}
+          >
+            <CardContent
+              sx={{
+                width: "100%",
+                p: 2.5,
+                "&:last-child": { pb: 2.5 },
+              }}
+            >
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                spacing={1}
+                sx={{ mb: 2 }}
+              >
+                <Typography
+                  color="text.secondary"
+                  fontWeight={600}
+                  fontSize={13}
+                >
+                  {card.title}
+                </Typography>
+
                 <Box
                   sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 2,
                     display: "flex",
-                    justifyContent: "space-between",
                     alignItems: "center",
-                    mb: 2,
+                    justifyContent: "center",
+                    bgcolor: card.colors.background,
+                    color: card.colors.color,
+                    flexShrink: 0,
                   }}
                 >
-                  <Typography color="text.secondary" fontWeight={500}>
-                    {card.title}
-                  </Typography>
-
-                  <Box
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 2,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      bgcolor: `${card.color}15`,
-                      color: card.color,
-                    }}
-                  >
-                    {card.icon}
-                  </Box>
+                  {card.icon}
                 </Box>
+              </Stack>
 
-                <Typography variant="h5" fontWeight={700} color="#17365D">
-                  {card.value}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
+              <Typography
+                variant="h5"
+                fontWeight={800}
+                color="#17365D"
+                sx={{
+                  overflowWrap: "anywhere",
+                  fontSize: { xs: 21, sm: 23 },
+                }}
+              >
+                {card.value}
+              </Typography>
+            </CardContent>
+          </Card>
         ))}
-      </Grid>
+      </Box>
 
-      <Paper
-        sx={{
-          p: 2,
-          mb: 3,
-          border: "1px solid #E2E8F0",
-          borderRadius: 3,
-          boxShadow: "none",
-        }}
-      >
-        <Typography fontWeight={700} color="#17365D" sx={{ mb: 2 }}>
-          Search & Filters
-        </Typography>
+      {/* Search and Filters */}
+      <Paper sx={{ ...panelStyle, p: 2.5, mb: 3 }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={1}
+          sx={{ mb: 2 }}
+        >
+          <Box>
+            <Typography fontWeight={700} color="#17365D">
+              Search & Filters
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Find overtime requests by employee, project, or department.
+            </Typography>
+          </Box>
 
-        <Grid container spacing={2}>
-          <Grid item xs={12} md={4}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Search employee or project"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </Grid>
+          <Button
+            size="small"
+            startIcon={<RestartAlt />}
+            onClick={handleResetFilters}
+            sx={{ textTransform: "none" }}
+          >
+            Reset Filters
+          </Button>
+        </Stack>
 
-          <Grid item xs={12} sm={6} md={4}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Department</InputLabel>
-              <Select
-                value={departmentFilter}
-                label="Department"
-                onChange={(event) =>
-                  setDepartmentFilter(event.target.value)
-                }
-              >
-                {departments.map((department) => (
-                  <MenuItem key={department} value={department}>
-                    {department}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              md: "repeat(3, minmax(0, 1fr))",
+            },
+            gap: 2,
+          }}
+        >
+          <TextField
+            fullWidth
+            size="small"
+            label="Search employee or project"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <Search
+                  sx={{ color: "text.secondary", mr: 1, fontSize: 20 }}
+                />
+              ),
+            }}
+          />
 
-          <Grid item xs={12} sm={6} md={4}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Status</InputLabel>
-              <Select
-                value={statusFilter}
-                label="Status"
-                onChange={(event) => setStatusFilter(event.target.value)}
-              >
-                <MenuItem value="All">All Statuses</MenuItem>
-                <MenuItem value="Pending">Pending</MenuItem>
-                <MenuItem value="Approved">Approved</MenuItem>
-                <MenuItem value="Rejected">Rejected</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-        </Grid>
+          <FormControl fullWidth size="small">
+            <InputLabel>Department</InputLabel>
+            <Select
+              value={departmentFilter}
+              label="Department"
+              onChange={(event) =>
+                setDepartmentFilter(event.target.value)
+              }
+            >
+              {departments.map((department) => (
+                <MenuItem key={department} value={department}>
+                  {department === "All" ? "All Departments" : department}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Status</InputLabel>
+            <Select
+              value={statusFilter}
+              label="Status"
+              onChange={(event) => setStatusFilter(event.target.value)}
+            >
+              <MenuItem value="All">All Statuses</MenuItem>
+              <MenuItem value="Pending">Pending</MenuItem>
+              <MenuItem value="Approved">Approved</MenuItem>
+              <MenuItem value="Rejected">Rejected</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
       </Paper>
 
-      <Paper
-        sx={{
-          mb: 3,
-          border: "1px solid #E2E8F0",
-          borderRadius: 3,
-          overflow: "hidden",
-          boxShadow: "none",
-        }}
-      >
-        <Box sx={{ p: 2 }}>
+      {/* Overtime Sessions Table */}
+      <Paper sx={{ ...panelStyle, mb: 3, overflow: "hidden" }}>
+        <Box sx={{ p: 2.5 }}>
           <Typography fontWeight={700} color="#17365D">
             Overtime Sessions
           </Typography>
@@ -391,8 +507,10 @@ export default function FinanceOvertime() {
           </Typography>
         </Box>
 
+        <Divider />
+
         <TableContainer>
-          <Table sx={{ minWidth: 1000 }}>
+          <Table sx={{ minWidth: 950 }}>
             <TableHead sx={{ bgcolor: "#F5F7FB" }}>
               <TableRow>
                 {[
@@ -406,7 +524,11 @@ export default function FinanceOvertime() {
                 ].map((heading) => (
                   <TableCell
                     key={heading}
-                    sx={{ fontWeight: 700, color: "#17365D" }}
+                    sx={{
+                      fontWeight: 700,
+                      color: "#17365D",
+                      whiteSpace: "nowrap",
+                    }}
                   >
                     {heading}
                   </TableCell>
@@ -418,42 +540,49 @@ export default function FinanceOvertime() {
               {filteredSessions.map((session) => (
                 <TableRow key={session.id} hover>
                   <TableCell>
-                    <Typography fontWeight={600}>
+                    <Typography fontWeight={600} color="#17365D">
                       {session.employee}
                     </Typography>
+
                     <Typography variant="caption" color="text.secondary">
                       {session.department}
                     </Typography>
                   </TableCell>
 
                   <TableCell>{session.project}</TableCell>
-                  <TableCell>{formatDuration(session.duration)}</TableCell>
-                  <TableCell>{formatMoney(session.amount)}</TableCell>
-                  <TableCell>{session.date}</TableCell>
+
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    {formatDuration(session.duration)}
+                  </TableCell>
+
+                  <TableCell sx={{ whiteSpace: "nowrap", fontWeight: 600 }}>
+                    {formatMoney(session.amount)}
+                  </TableCell>
+
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>
+                    {session.date}
+                  </TableCell>
 
                   <TableCell>
                     <Chip
                       label={session.status}
                       size="small"
-                      color={
-                        session.status === "Approved"
-                          ? "success"
-                          : session.status === "Rejected"
-                            ? "error"
-                            : "warning"
-                      }
+                      color={getStatusColor(session.status)}
                       variant="outlined"
                     />
                   </TableCell>
 
                   <TableCell>
-                    <Box sx={{ display: "flex", gap: 1 }}>
+                    <Stack direction="row" spacing={1} alignItems="center">
                       <Button
                         size="small"
                         variant="outlined"
                         startIcon={<Visibility />}
                         onClick={() => setSelectedSession(session)}
-                        sx={{ textTransform: "none" }}
+                        sx={{
+                          textTransform: "none",
+                          whiteSpace: "nowrap",
+                        }}
                       >
                         Details
                       </Button>
@@ -464,10 +593,11 @@ export default function FinanceOvertime() {
                             size="small"
                             color="success"
                             variant="contained"
+                            aria-label="Approve overtime request"
                             onClick={() =>
                               handleStatusChange(session.id, "Approved")
                             }
-                            sx={{ minWidth: 0, px: 1 }}
+                            sx={{ minWidth: 34, px: 1 }}
                           >
                             <CheckCircle fontSize="small" />
                           </Button>
@@ -476,16 +606,17 @@ export default function FinanceOvertime() {
                             size="small"
                             color="error"
                             variant="outlined"
+                            aria-label="Reject overtime request"
                             onClick={() =>
                               handleStatusChange(session.id, "Rejected")
                             }
-                            sx={{ minWidth: 0, px: 1 }}
+                            sx={{ minWidth: 34, px: 1 }}
                           >
                             <Close fontSize="small" />
                           </Button>
                         </>
                       )}
-                    </Box>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}
@@ -504,49 +635,55 @@ export default function FinanceOvertime() {
         </TableContainer>
       </Paper>
 
-      <Paper
-        sx={{
-          border: "1px solid #E2E8F0",
-          borderRadius: 3,
-          overflow: "hidden",
-          boxShadow: "none",
-        }}
-      >
-        <Box sx={{ p: 2 }}>
+      {/* Employee Overtime Summary */}
+      <Paper sx={{ ...panelStyle, overflow: "hidden" }}>
+        <Box sx={{ p: 2.5 }}>
           <Typography fontWeight={700} color="#17365D">
             Employee Overtime Summary
           </Typography>
 
           <Typography variant="body2" color="text.secondary">
-            Approved overtime totals per employee
+            Approved overtime totals per employee based on the current filters.
           </Typography>
         </Box>
 
+        <Divider />
+
         <TableContainer>
-          <Table>
+          <Table sx={{ minWidth: 600 }}>
             <TableHead sx={{ bgcolor: "#F5F7FB" }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 700, color: "#17365D" }}>
-                  Employee
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#17365D" }}>
-                  Department
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#17365D" }}>
-                  Total Hours
-                </TableCell>
-                <TableCell sx={{ fontWeight: 700, color: "#17365D" }}>
-                  Total Amount
-                </TableCell>
+                {[
+                  "Employee",
+                  "Department",
+                  "Total Hours",
+                  "Total Amount",
+                ].map((heading) => (
+                  <TableCell
+                    key={heading}
+                    sx={{ fontWeight: 700, color: "#17365D" }}
+                  >
+                    {heading}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
 
             <TableBody>
               {employeeTotals.map((employee) => (
-                <TableRow key={employee.employee}>
-                  <TableCell>{employee.employee}</TableCell>
+                <TableRow key={employee.employee} hover>
+                  <TableCell>
+                    <Typography fontWeight={600}>
+                      {employee.employee}
+                    </Typography>
+                  </TableCell>
+
                   <TableCell>{employee.department}</TableCell>
-                  <TableCell>{formatDuration(employee.duration)}</TableCell>
+
+                  <TableCell>
+                    {formatDuration(employee.duration)}
+                  </TableCell>
+
                   <TableCell>
                     <Typography fontWeight={700} color="#16A34A">
                       {formatMoney(employee.amount)}
@@ -557,8 +694,10 @@ export default function FinanceOvertime() {
 
               {employeeTotals.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
-                    No approved overtime records.
+                  <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
+                    <Typography color="text.secondary">
+                      No approved overtime records.
+                    </Typography>
                   </TableCell>
                 </TableRow>
               )}
@@ -567,6 +706,7 @@ export default function FinanceOvertime() {
         </TableContainer>
       </Paper>
 
+      {/* Session Details Dialog */}
       <Dialog
         open={Boolean(selectedSession)}
         onClose={() => setSelectedSession(null)}
@@ -575,7 +715,13 @@ export default function FinanceOvertime() {
       >
         {selectedSession && (
           <>
-            <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
+            <DialogTitle
+              sx={{
+                color: "#17365D",
+                fontWeight: 700,
+                pb: 1,
+              }}
+            >
               Overtime Session Details
             </DialogTitle>
 
@@ -602,12 +748,18 @@ export default function FinanceOvertime() {
                   sx={{
                     display: "flex",
                     justifyContent: "space-between",
+                    alignItems: "flex-start",
                     gap: 2,
                     py: 1.2,
                   }}
                 >
                   <Typography color="text.secondary">{label}</Typography>
-                  <Typography fontWeight={600} textAlign="right">
+
+                  <Typography
+                    fontWeight={600}
+                    textAlign="right"
+                    sx={{ maxWidth: "65%", overflowWrap: "anywhere" }}
+                  >
                     {value}
                   </Typography>
                 </Box>
@@ -615,31 +767,26 @@ export default function FinanceOvertime() {
 
               <Divider sx={{ my: 2 }} />
 
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
+              <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
               >
                 <Typography fontWeight={700}>Current Status</Typography>
 
                 <Chip
                   label={selectedSession.status}
-                  color={
-                    selectedSession.status === "Approved"
-                      ? "success"
-                      : selectedSession.status === "Rejected"
-                        ? "error"
-                        : "warning"
-                  }
+                  color={getStatusColor(selectedSession.status)}
                   variant="outlined"
                 />
-              </Box>
+              </Stack>
             </DialogContent>
 
             <DialogActions sx={{ p: 2 }}>
-              <Button onClick={() => setSelectedSession(null)}>
+              <Button
+                onClick={() => setSelectedSession(null)}
+                sx={{ textTransform: "none" }}
+              >
                 Close
               </Button>
 
@@ -650,6 +797,7 @@ export default function FinanceOvertime() {
                     onClick={() =>
                       handleStatusChange(selectedSession.id, "Rejected")
                     }
+                    sx={{ textTransform: "none" }}
                   >
                     Reject
                   </Button>
@@ -660,6 +808,7 @@ export default function FinanceOvertime() {
                     onClick={() =>
                       handleStatusChange(selectedSession.id, "Approved")
                     }
+                    sx={{ textTransform: "none" }}
                   >
                     Approve
                   </Button>

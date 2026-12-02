@@ -1,11 +1,9 @@
-
 import { useMemo, useState } from "react";
+
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   Chip,
   Dialog,
   DialogActions,
@@ -13,11 +11,12 @@ import {
   DialogTitle,
   Divider,
   FormControl,
-  Grid,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Paper,
   Select,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -32,86 +31,27 @@ import {
   Download,
   Visibility,
   CheckCircle,
-  Payments,
-  PendingActions,
-  AccountBalanceWallet,
+  PaymentsOutlined,
+  PendingActionsOutlined,
+  AccountBalanceWalletOutlined,
+  Search,
 } from "@mui/icons-material";
+
+import PageHeader from "../../../components/common/PageHeader";
+import StatCard from "../../../components/common/StatCard";
 
 const currentDate = new Date();
 const currentMonth = currentDate.getMonth() + 1;
 const currentYear = currentDate.getFullYear();
 
-const employees = [
-  {
-    id: 1,
-    name: "Ahmed Mohamed",
-    department: "Development",
-    basicSalary: 12000,
-    overtime: 1500,
-    rewards: 500,
-    fines: 200,
-    status: "Paid",
-  },
-  {
-    id: 2,
-    name: "Sara Ali",
-    department: "Human Resources",
-    basicSalary: 10000,
-    overtime: 800,
-    rewards: 700,
-    fines: 0,
-    status: "Pending",
-  },
-  {
-    id: 3,
-    name: "Omar Hassan",
-    department: "Finance",
-    basicSalary: 14000,
-    overtime: 1200,
-    rewards: 1000,
-    fines: 300,
-    status: "Paid",
-  },
-  {
-    id: 4,
-    name: "Mariam Samir",
-    department: "Marketing",
-    basicSalary: 9500,
-    overtime: 500,
-    rewards: 300,
-    fines: 100,
-    status: "Pending",
-  },
-  {
-    id: 5,
-    name: "Youssef Adel",
-    department: "Development",
-    basicSalary: 15000,
-    overtime: 2000,
-    rewards: 1200,
-    fines: 500,
-    status: "Paid",
-  },
-  {
-    id: 6,
-    name: "Nour Ahmed",
-    department: "Sales",
-    basicSalary: 11000,
-    overtime: 900,
-    rewards: 400,
-    fines: 0,
-    status: "Pending",
-  },
-  {
-    id: 7,
-    name: "Karim Mostafa",
-    department: "Operations",
-    basicSalary: 12500,
-    overtime: 700,
-    rewards: 600,
-    fines: 250,
-    status: "Paid",
-  },
+const initialEmployees = [
+  { id: 1, name: "Ahmed Mohamed", department: "Development", basicSalary: 12000, overtime: 1500, rewards: 500, fines: 200, status: "Paid" },
+  { id: 2, name: "Sara Ali", department: "Human Resources", basicSalary: 10000, overtime: 800, rewards: 700, fines: 0, status: "Pending" },
+  { id: 3, name: "Omar Hassan", department: "Finance", basicSalary: 14000, overtime: 1200, rewards: 1000, fines: 300, status: "Paid" },
+  { id: 4, name: "Mariam Samir", department: "Marketing", basicSalary: 9500, overtime: 500, rewards: 300, fines: 100, status: "Pending" },
+  { id: 5, name: "Youssef Adel", department: "Development", basicSalary: 15000, overtime: 2000, rewards: 1200, fines: 500, status: "Paid" },
+  { id: 6, name: "Nour Ahmed", department: "Sales", basicSalary: 11000, overtime: 900, rewards: 400, fines: 0, status: "Pending" },
+  { id: 7, name: "Karim Mostafa", department: "Operations", basicSalary: 12500, overtime: 700, rewards: 600, fines: 250, status: "Paid" },
 ].map((employee) => ({
   ...employee,
   month: currentMonth,
@@ -126,72 +66,47 @@ const formatMoney = (amount) =>
   }).format(amount);
 
 const getNetSalary = (employee) =>
-  employee.basicSalary +
-  employee.overtime +
-  employee.rewards -
-  employee.fines;
+  employee.basicSalary + employee.overtime + employee.rewards - employee.fines;
 
-const cardStyle = {
-  height: "100%",
-  border: "1px solid #E2E8F0",
-  borderRadius: 3,
-  boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
-};
+const months = Array.from({ length: 12 }, (_, index) => ({
+  value: index + 1,
+  label: new Date(2000, index).toLocaleString("en", { month: "long" }),
+}));
 
-export default function FinancePayroll() {
-  const [payroll, setPayroll] = useState(employees);
+function FinancePayroll() {
+  const [payroll, setPayroll] = useState(initialEmployees);
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [message, setMessage] = useState(null);
 
-  const departments = [
-    "All",
-    ...new Set(payroll.map((employee) => employee.department)),
-  ];
-
-  const filteredPayroll = useMemo(() => {
-    return payroll.filter((employee) => {
-      const matchesSearch = employee.name
-        .toLowerCase()
-        .includes(search.toLowerCase());
-
-      const matchesDepartment =
-        departmentFilter === "All" ||
-        employee.department === departmentFilter;
-
-      const matchesStatus =
-        statusFilter === "All" || employee.status === statusFilter;
-
-      const matchesMonth =
-        employee.month === Number(selectedMonth);
-
-      const matchesYear =
-        employee.year === Number(selectedYear);
-
-      return (
-        matchesSearch &&
-        matchesDepartment &&
-        matchesStatus &&
-        matchesMonth &&
-        matchesYear
-      );
-    });
-  }, [
-    payroll,
-    search,
-    departmentFilter,
-    statusFilter,
-    selectedMonth,
-    selectedYear,
-  ]);
-
-  const totalPayroll = filteredPayroll.reduce(
-    (sum, employee) => sum + getNetSalary(employee),
-    0
+  const departments = useMemo(
+    () => ["All", ...new Set(payroll.map((employee) => employee.department))],
+    [payroll]
   );
+
+  const filteredPayroll = useMemo(
+    () =>
+      payroll.filter((employee) => {
+        const matchesSearch = employee.name
+          .toLowerCase()
+          .includes(search.trim().toLowerCase());
+        const matchesDepartment =
+          departmentFilter === "All" || employee.department === departmentFilter;
+        const matchesStatus =
+          statusFilter === "All" || employee.status === statusFilter;
+        const matchesMonth = employee.month === Number(selectedMonth);
+        const matchesYear = employee.year === Number(selectedYear);
+
+        return matchesSearch && matchesDepartment && matchesStatus && matchesMonth && matchesYear;
+      }),
+    [payroll, search, departmentFilter, statusFilter, selectedMonth, selectedYear]
+  );
+
+  const totalPayroll = filteredPayroll.reduce((sum, employee) => sum + getNetSalary(employee), 0);
 
   const paidAmount = filteredPayroll
     .filter((employee) => employee.status === "Paid")
@@ -201,37 +116,35 @@ export default function FinancePayroll() {
     .filter((employee) => employee.status === "Pending")
     .reduce((sum, employee) => sum + getNetSalary(employee), 0);
 
-  const totalFines = filteredPayroll.reduce(
-    (sum, employee) => sum + employee.fines,
-    0
-  );
+  const totalFines = filteredPayroll.reduce((sum, employee) => sum + employee.fines, 0);
 
   const handleMarkAsPaid = (id) => {
+    const employee = payroll.find((item) => item.id === id);
+    if (!employee || employee.status === "Paid") return;
+
     setPayroll((previous) =>
-      previous.map((employee) =>
-        employee.id === id
-          ? { ...employee, status: "Paid" }
-          : employee
-      )
+      previous.map((item) => item.id === id ? { ...item, status: "Paid" } : item)
     );
 
     setSelectedEmployee((previous) =>
-      previous?.id === id
-        ? { ...previous, status: "Paid" }
-        : previous
+      previous?.id === id ? { ...previous, status: "Paid" } : previous
     );
+
+    setMessage({
+      severity: "success",
+      text: `${employee.name}'s payment status was updated locally.`,
+    });
   };
 
   const handleExport = () => {
+    if (filteredPayroll.length === 0) {
+      setMessage({ severity: "warning", text: "There are no payroll records to export." });
+      return;
+    }
+
     const headers = [
-      "Employee",
-      "Department",
-      "Basic Salary",
-      "Overtime",
-      "Rewards",
-      "Fines",
-      "Net Salary",
-      "Status",
+      "Employee", "Department", "Basic Salary", "Overtime",
+      "Rewards", "Fines", "Net Salary", "Status", "Month", "Year",
     ];
 
     const rows = filteredPayroll.map((employee) => [
@@ -243,284 +156,254 @@ export default function FinancePayroll() {
       employee.fines,
       getNetSalary(employee),
       employee.status,
+      employee.month,
+      employee.year,
     ]);
 
-    const csvContent = [
-      headers,
-      ...rows,
-    ]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value).replace(/"/g, '""')}"`)
-          .join(",")
-      )
+    const csvContent = [headers, ...rows]
+      .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","))
       .join("\n");
 
-    const blob = new Blob(["\uFEFF" + csvContent], {
-      type: "text/csv;charset=utf-8;",
-    });
-
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
     link.download = `Finance-Payroll-${selectedMonth}-${selectedYear}.csv`;
+    document.body.appendChild(link);
     link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    URL.revokeObjectURL(url);
+    setMessage({ severity: "success", text: "Payroll CSV exported successfully." });
   };
 
   const summaryCards = [
     {
       title: "Total Payroll",
-      value: totalPayroll,
-      icon: <AccountBalanceWallet />,
+      value: formatMoney(totalPayroll),
+      subtitle: "Total net payroll amount",
+      icon: <AccountBalanceWalletOutlined />,
       color: "#2563EB",
+      bgColor: "#EFF6FF",
     },
     {
       title: "Paid Amount",
-      value: paidAmount,
+      value: formatMoney(paidAmount),
+      subtitle: "Successfully paid salaries",
       icon: <CheckCircle />,
-      color: "#16A34A",
+      color: "#059669",
+      bgColor: "#ECFDF5",
     },
     {
       title: "Pending Amount",
-      value: pendingAmount,
-      icon: <PendingActions />,
-      color: "#F59E0B",
+      value: formatMoney(pendingAmount),
+      subtitle: "Awaiting payment",
+      icon: <PendingActionsOutlined />,
+      color: "#D97706",
+      bgColor: "#FFFBEB",
     },
     {
       title: "Total Fines",
-      value: totalFines,
-      icon: <Payments />,
+      value: formatMoney(totalFines),
+      subtitle: "Total employee deductions",
+      icon: <PaymentsOutlined />,
       color: "#DC2626",
+      bgColor: "#FEF2F2",
     },
   ];
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
-          flexDirection: { xs: "column", sm: "row" },
-          gap: 2,
-          mb: 3,
-        }}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight={700}
-            color="#17365D"
-            gutterBottom
+    <Box sx={{ width: "100%", minWidth: 0 }}>
+      <PageHeader
+        title="Payroll Management"
+        subtitle="Manage employee salaries, review monthly payroll, and track payment status."
+        action={
+          <Button
+            variant="contained"
+            startIcon={<Download />}
+            onClick={handleExport}
+            sx={{
+              bgcolor: "#17365D",
+              textTransform: "none",
+              borderRadius: 2,
+              px: 2.5,
+              py: 1.2,
+              fontWeight: 700,
+              "&:hover": { bgcolor: "#102A4C" },
+            }}
           >
-            Payroll Management
-          </Typography>
+            Export CSV
+          </Button>
+        }
+      />
 
-          <Typography color="text.secondary">
-            Manage employee salaries and monthly payroll.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="contained"
-          startIcon={<Download />}
-          onClick={handleExport}
-          sx={{
-            bgcolor: "#17365D",
-            textTransform: "none",
-            borderRadius: 2,
-            px: 2.5,
-            "&:hover": { bgcolor: "#2563EB" },
-          }}
-        >
-          Export CSV
-        </Button>
-      </Box>
+      {message && (
+        <Alert severity={message.severity} onClose={() => setMessage(null)} sx={{ mb: 3, borderRadius: 2 }}>
+          {message.text}
+        </Alert>
+      )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        This page currently uses demo data. Payment status changes are local
-        only and are not saved to the backend.
+        This page currently uses demonstration data. Payment status changes and other operations are local only and are not saved to the database.
       </Alert>
 
-      <Grid container spacing={2} sx={{ mb: 3 }}>
-        {summaryCards.map((card) => (
-          <Grid item xs={12} sm={6} lg={3} key={card.title}>
-            <Card sx={cardStyle}>
-              <CardContent>
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 2,
-                  }}
-                >
-                  <Typography color="text.secondary" fontWeight={500}>
-                    {card.title}
-                  </Typography>
-
-                  <Box
-                    sx={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 2,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      bgcolor: `${card.color}15`,
-                      color: card.color,
-                    }}
-                  >
-                    {card.icon}
-                  </Box>
-                </Box>
-
-                <Typography variant="h5" fontWeight={700} color="#17365D">
-                  {formatMoney(card.value)}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-
-      <Paper
+     {/* Summary Statistics */}
+      <Box
         sx={{
-          p: 2,
+          display: "grid",
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          gap: 2,
           mb: 3,
-          border: "1px solid #E2E8F0",
-          borderRadius: 3,
-          boxShadow: "none",
+          width: "100%",
+          alignItems: "stretch",
         }}
       >
-        <Typography fontWeight={700} color="#17365D" sx={{ mb: 2 }}>
-          Payroll Filters
-        </Typography>
+        {summaryCards.map((card) => (
+          <StatCard
+            key={card.title}
+            title={card.title}
+            value={card.value}
+            subtitle={card.subtitle}
+            icon={card.icon}
+            color={card.color}
+            bgColor={card.bgColor}
+            sx={{
+              width: "100%",
+              minWidth: 0,
+              minHeight: 140,
+              p: 3,
 
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={3}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Month</InputLabel>
-              <Select
-                value={selectedMonth}
-                label="Month"
-                onChange={(event) => setSelectedMonth(event.target.value)}
-              >
-                {Array.from({ length: 12 }, (_, index) => (
-                  <MenuItem key={index + 1} value={index + 1}>
-                    {new Date(2000, index).toLocaleString("en", {
-                      month: "long",
-                    })}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+              "& > .MuiStack-root": {
+                width: "100%",
+                height: "100%",
+                justifyContent: "space-between",
+                gap: 1,
+              },
 
-          <Grid item xs={12} sm={6} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Year</InputLabel>
-              <Select
-                value={selectedYear}
-                label="Year"
-                onChange={(event) => setSelectedYear(event.target.value)}
-              >
-                {[currentYear, currentYear - 1, currentYear - 2].map(
-                  (year) => (
-                    <MenuItem key={year} value={year}>
-                      {year}
-                    </MenuItem>
-                  )
-                )}
-              </Select>
-            </FormControl>
-          </Grid>
+              "& > .MuiStack-root > .MuiBox-root": {
+                flex: 1,
+                minWidth: 0,
+              },
 
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Search employee"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </Grid>
+              "& .MuiAvatar-root": {
+                width: 58,
+                height: 58,
+                fontSize: 30,
+              },
 
-          <Grid item xs={12} sm={6} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Department</InputLabel>
-              <Select
-                value={departmentFilter}
-                label="Department"
-                onChange={(event) =>
-                  setDepartmentFilter(event.target.value)
-                }
-              >
-                {departments.map((department) => (
-                  <MenuItem key={department} value={department}>
-                    {department}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+              "& .MuiTypography-h4": {
+                fontSize: {
+                  md: "1.35rem",
+                  lg: "1.6rem",
+                  xl: "1.8rem",
+                },
+                fontWeight: 800,
+                lineHeight: 1.4,
+                whiteSpace: "nowrap",
+              },
 
-          <Grid item xs={12} sm={6} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel>Status</InputLabel>
-              <Select
-                value={statusFilter}
-                label="Status"
-                onChange={(event) => setStatusFilter(event.target.value)}
-              >
-                <MenuItem value="All">All</MenuItem>
-                <MenuItem value="Paid">Paid</MenuItem>
-                <MenuItem value="Pending">Pending</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-        </Grid>
-      </Paper>
-
-      <Paper
-        sx={{
-          border: "1px solid #E2E8F0",
-          borderRadius: 3,
-          overflow: "hidden",
-          boxShadow: "none",
-        }}
-      >
-        <Box sx={{ p: 2 }}>
-          <Typography fontWeight={700} color="#17365D">
-            Monthly Payroll
+              "& .MuiTypography-root": {
+                overflowWrap: "break-word",
+              },
+            }}
+          />
+        ))}
+      </Box>
+      <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, mb: 3, border: "1px solid", borderColor: "divider", borderRadius: 3 }}>
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="h6" fontWeight={800} color="#17365D">
+            Payroll Filters
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {filteredPayroll.length} employee(s) found
+            Filter payroll records by month, year, employee, department, or status.
           </Typography>
         </Box>
 
-        <TableContainer>
-          <Table sx={{ minWidth: 1050 }}>
-            <TableHead sx={{ bgcolor: "#F5F7FB" }}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "1.2fr 1fr 1.4fr 1.2fr 1fr",
+            },
+            gap: 2,
+          }}
+        >
+          <FormControl fullWidth size="small">
+            <InputLabel>Month</InputLabel>
+            <Select value={selectedMonth} label="Month" onChange={(event) => setSelectedMonth(event.target.value)}>
+              {months.map((month) => (
+                <MenuItem key={month.value} value={month.value}>{month.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Year</InputLabel>
+            <Select value={selectedYear} label="Year" onChange={(event) => setSelectedYear(event.target.value)}>
+              {[currentYear, currentYear - 1, currentYear - 2].map((year) => (
+                <MenuItem key={year} value={year}>{year}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <TextField
+            fullWidth
+            size="small"
+            label="Search Employee"
+            placeholder="Enter employee name..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search fontSize="small" color="action" />
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Department</InputLabel>
+            <Select value={departmentFilter} label="Department" onChange={(event) => setDepartmentFilter(event.target.value)}>
+              {departments.map((department) => (
+                <MenuItem key={department} value={department}>{department}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth size="small">
+            <InputLabel>Status</InputLabel>
+            <Select value={statusFilter} label="Status" onChange={(event) => setStatusFilter(event.target.value)}>
+              <MenuItem value="All">All</MenuItem>
+              <MenuItem value="Paid">Paid</MenuItem>
+              <MenuItem value="Pending">Pending</MenuItem>
+            </Select>
+          </FormControl>
+        </Box>
+      </Paper>
+
+      <Paper elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3, overflow: "hidden" }}>
+        <Box sx={{ p: { xs: 2, sm: 2.5 }, borderBottom: "1px solid", borderColor: "divider" }}>
+          <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} spacing={1}>
+            <Box>
+              <Typography variant="h6" fontWeight={800} color="#17365D">Monthly Payroll</Typography>
+              <Typography variant="body2" color="text.secondary">
+                Review employee payment records and payslips.
+              </Typography>
+            </Box>
+            <Chip label={`${filteredPayroll.length} Employees`} color="primary" variant="outlined" size="small" />
+          </Stack>
+        </Box>
+
+        <TableContainer sx={{ overflowX: "auto" }}>
+          <Table sx={{ minWidth: 1100 }}>
+            <TableHead sx={{ bgcolor: "#F8FAFC" }}>
               <TableRow>
-                {[
-                  "Employee",
-                  "Department",
-                  "Basic Salary",
-                  "Overtime",
-                  "Rewards",
-                  "Fines",
-                  "Net Salary",
-                  "Status",
-                  "Actions",
-                ].map((heading) => (
-                  <TableCell
-                    key={heading}
-                    sx={{ fontWeight: 700, color: "#17365D" }}
-                  >
+                {["Employee", "Department", "Basic Salary", "Overtime", "Rewards", "Fines", "Net Salary", "Status", "Actions"].map((heading) => (
+                  <TableCell key={heading} sx={{ fontWeight: 700, color: "#17365D", whiteSpace: "nowrap" }}>
                     {heading}
                   </TableCell>
                 ))}
@@ -531,99 +414,68 @@ export default function FinancePayroll() {
               {filteredPayroll.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
-                    <Typography fontWeight={600}>
-                      {employee.name}
-                    </Typography>
+                    <Typography fontWeight={600} color="#17365D">{employee.name}</Typography>
                   </TableCell>
-
-                  <TableCell>{employee.department}</TableCell>
+                  <TableCell><Typography variant="body2">{employee.department}</Typography></TableCell>
                   <TableCell>{formatMoney(employee.basicSalary)}</TableCell>
                   <TableCell>{formatMoney(employee.overtime)}</TableCell>
-                  <TableCell>{formatMoney(employee.rewards)}</TableCell>
-                  <TableCell>{formatMoney(employee.fines)}</TableCell>
-
+                  <TableCell><Typography color="success.main" fontWeight={600}>{formatMoney(employee.rewards)}</Typography></TableCell>
+                  <TableCell><Typography color="error.main" fontWeight={600}>{formatMoney(employee.fines)}</Typography></TableCell>
+                  <TableCell><Typography fontWeight={800} color="#17365D">{formatMoney(getNetSalary(employee))}</Typography></TableCell>
                   <TableCell>
-                    <Typography fontWeight={700} color="#17365D">
-                      {formatMoney(getNetSalary(employee))}
-                    </Typography>
+                    <Chip label={employee.status} size="small" color={employee.status === "Paid" ? "success" : "warning"} variant="outlined" sx={{ fontWeight: 600 }} />
                   </TableCell>
-
                   <TableCell>
-                    <Chip
-                      label={employee.status}
-                      size="small"
-                      color={
-                        employee.status === "Paid" ? "success" : "warning"
-                      }
-                      variant="outlined"
-                    />
-                  </TableCell>
-
-                  <TableCell>
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<Visibility />}
-                        onClick={() => setSelectedEmployee(employee)}
-                        sx={{ textTransform: "none" }}
-                      >
+                    <Stack direction="row" spacing={1} alignItems="center">
+                      <Button size="small" variant="outlined" startIcon={<Visibility />} onClick={() => setSelectedEmployee(employee)} sx={{ textTransform: "none", borderRadius: 2, whiteSpace: "nowrap" }}>
                         Details
                       </Button>
-
                       {employee.status === "Pending" && (
-                        <Button
-                          size="small"
-                          variant="contained"
-                          onClick={() => handleMarkAsPaid(employee.id)}
-                          sx={{
-                            textTransform: "none",
-                            bgcolor: "#16A34A",
-                            "&:hover": { bgcolor: "#15803D" },
-                          }}
-                        >
+                        <Button size="small" variant="contained" onClick={() => handleMarkAsPaid(employee.id)} sx={{ textTransform: "none", borderRadius: 2, bgcolor: "#059669", whiteSpace: "nowrap", "&:hover": { bgcolor: "#047857" } }}>
                           Pay
                         </Button>
                       )}
-                    </Box>
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}
 
               {filteredPayroll.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 5 }}>
-                    <Typography color="text.secondary">
-                      No payroll records found for the selected filters.
-                    </Typography>
+                  <TableCell colSpan={9} align="center">
+                    <Box sx={{ py: 5 }}>
+                      <PaymentsOutlined sx={{ fontSize: 42, color: "#94A3B8", mb: 1 }} />
+                      <Typography fontWeight={600} color="#475569">No payroll records found</Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                        Try changing your filters or search criteria.
+                      </Typography>
+                    </Box>
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
         </TableContainer>
+
+        <Box sx={{ p: 2, borderTop: "1px solid", borderColor: "divider" }}>
+          <Typography variant="body2" color="text.secondary">
+            Showing {filteredPayroll.length} of {payroll.length} payroll records
+          </Typography>
+        </Box>
       </Paper>
 
-      <Dialog
-        open={Boolean(selectedEmployee)}
-        onClose={() => setSelectedEmployee(null)}
-        fullWidth
-        maxWidth="sm"
-      >
+      <Dialog open={Boolean(selectedEmployee)} onClose={() => setSelectedEmployee(null)} fullWidth maxWidth="sm">
         {selectedEmployee && (
           <>
-            <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
-              Employee Payslip
-            </DialogTitle>
-
+            <DialogTitle sx={{ color: "#17365D", fontWeight: 800 }}>Employee Payslip</DialogTitle>
             <DialogContent dividers>
-              <Typography fontWeight={700} variant="h6">
-                {selectedEmployee.name}
-              </Typography>
-
-              <Typography color="text.secondary" sx={{ mb: 2 }}>
-                {selectedEmployee.department}
-              </Typography>
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="h6" fontWeight={700}>{selectedEmployee.name}</Typography>
+                <Typography color="text.secondary">{selectedEmployee.department}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {months.find((month) => month.value === selectedEmployee.month)?.label} {selectedEmployee.year}
+                </Typography>
+              </Box>
 
               <Divider sx={{ mb: 2 }} />
 
@@ -633,59 +485,38 @@ export default function FinancePayroll() {
                 ["Rewards", selectedEmployee.rewards],
                 ["Fines", -selectedEmployee.fines],
               ].map(([label, amount]) => (
-                <Box
-                  key={label}
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    py: 1.2,
-                  }}
-                >
+                <Stack key={label} direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 1.3 }}>
                   <Typography color="text.secondary">{label}</Typography>
-                  <Typography fontWeight={600}>
+                  <Typography fontWeight={600} color={label === "Fines" ? "error.main" : "text.primary"}>
                     {formatMoney(amount)}
                   </Typography>
-                </Box>
+                </Stack>
               ))}
 
               <Divider sx={{ my: 2 }} />
 
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <Typography fontWeight={700} color="#17365D">
-                  Net Salary
-                </Typography>
-
-                <Typography
-                  variant="h5"
-                  fontWeight={700}
-                  color="#16A34A"
-                >
+              <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
+                <Typography fontWeight={800} color="#17365D">Net Salary</Typography>
+                <Typography variant="h5" fontWeight={800} color="#059669">
                   {formatMoney(getNetSalary(selectedEmployee))}
                 </Typography>
+              </Stack>
+
+              <Box sx={{ mt: 2 }}>
+                <Chip label={selectedEmployee.status} color={selectedEmployee.status === "Paid" ? "success" : "warning"} variant="outlined" />
               </Box>
 
-              <Alert severity="info" sx={{ mt: 2 }}>
+              <Alert severity="info" sx={{ mt: 2, borderRadius: 2 }}>
                 Net Salary = Basic Salary + Overtime + Rewards - Fines
               </Alert>
             </DialogContent>
 
-            <DialogActions sx={{ p: 2 }}>
-              <Button onClick={() => setSelectedEmployee(null)}>
+            <DialogActions sx={{ p: 2.5 }}>
+              <Button onClick={() => setSelectedEmployee(null)} color="inherit" sx={{ textTransform: "none" }}>
                 Close
               </Button>
-
               {selectedEmployee.status === "Pending" && (
-                <Button
-                  variant="contained"
-                  onClick={() => handleMarkAsPaid(selectedEmployee.id)}
-                  sx={{ bgcolor: "#16A34A" }}
-                >
+                <Button variant="contained" onClick={() => handleMarkAsPaid(selectedEmployee.id)} sx={{ bgcolor: "#059669", textTransform: "none", "&:hover": { bgcolor: "#047857" } }}>
                   Mark as Paid
                 </Button>
               )}
@@ -696,3 +527,5 @@ export default function FinancePayroll() {
     </Box>
   );
 }
+
+export default FinancePayroll;

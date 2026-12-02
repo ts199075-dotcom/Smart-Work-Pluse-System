@@ -1,12 +1,6 @@
-import apiRequest from "../../../services/api";
+import apiRequest from "./api";
 
 const financeService = {
-  getNotifications: () =>
-    apiRequest("/Finance/GetAllNotification"),
-
-  getNotificationById: (id) =>
-    apiRequest(`/Finance/GetNotificationById/${id}`),
-
   updateBasicSalary: (userId, basicSalary) => {
     const params = new URLSearchParams({
       userId,
