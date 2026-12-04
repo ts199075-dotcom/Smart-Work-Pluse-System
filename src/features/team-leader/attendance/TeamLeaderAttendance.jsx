@@ -1,5 +1,4 @@
-
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -21,6 +20,7 @@ import {
   InputAdornment,
   LinearProgress,
   IconButton,
+  Alert,
 } from "@mui/material";
 
 import {
@@ -37,30 +37,89 @@ import {
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
-
-const attendanceRecords = [
-  { id: 1, date: "19 Nov 2026", day: "Thursday", checkIn: "07:45 AM", checkOut: "04:30 PM", hours: "8h 45m", status: "Present" },
-  { id: 2, date: "18 Nov 2026", day: "Wednesday", checkIn: "08:20 AM", checkOut: "05:10 PM", hours: "8h 50m", status: "Present" },
-  { id: 3, date: "17 Nov 2026", day: "Tuesday", checkIn: "09:15 AM", checkOut: "05:30 PM", hours: "8h 15m", status: "Late" },
-  { id: 4, date: "16 Nov 2026", day: "Monday", checkIn: "07:50 AM", checkOut: "04:45 PM", hours: "8h 55m", status: "Present" },
-  { id: 5, date: "15 Nov 2026", day: "Sunday", checkIn: "--", checkOut: "--", hours: "--", status: "Absent" },
-  { id: 6, date: "12 Nov 2026", day: "Thursday", checkIn: "08:10 AM", checkOut: "05:00 PM", hours: "8h 50m", status: "Present" },
-  { id: 7, date: "11 Nov 2026", day: "Wednesday", checkIn: "07:55 AM", checkOut: "04:40 PM", hours: "8h 45m", status: "Present" },
-  { id: 8, date: "10 Nov 2026", day: "Tuesday", checkIn: "09:25 AM", checkOut: "05:15 PM", hours: "7h 50m", status: "Late" },
-];
+import { useAuth } from "../../../contexts/AuthContext";
+import { getMyAttendance } from "../../../services/attendanceService";
 
 const statusStyles = {
   Present: { color: "#15803D", background: "#DCFCE7" },
   Late: { color: "#1D4ED8", background: "#DBEAFE" },
+  "Very Late": { color: "#B45309", background: "#FEF3C7" },
   Absent: { color: "#DC2626", background: "#FEE2E2" },
+  "On Leave": { color: "#7C3AED", background: "#EDE9FE" },
+  "Unpaid Absence": { color: "#DC2626", background: "#FEE2E2" },
+  Unknown: { color: "#475569", background: "#F1F5F9" },
 };
 
-const getRecordDate = (dateString) => {
-  const [day, month, year] = dateString.split(" ");
+const statusOptions = [
+  "Present",
+  "Late",
+  "Very Late",
+  "Absent",
+  "On Leave",
+  "Unpaid Absence",
+  "Unknown",
+];
 
-  const monthIndex = new Date(`${month} 1, ${year}`).getMonth();
+// Convert backend AttendanceStatus enum to readable status
+const normalizeStatus = (status, isLeaveDay) => {
+  if (status === undefined || status === null) {
+    return isLeaveDay ? "On Leave" : "Unknown";
+  }
 
-  return new Date(Number(year), monthIndex, Number(day));
+  const numericStatus = Number(status);
+
+  if (!Number.isNaN(numericStatus) && numericStatus !== 0) {
+    const statusMap = {
+      1: "Present",
+      2: "Absent",
+      3: "Late",
+      4: "Very Late",
+      5: "On Leave",
+      6: "Unpaid Absence",
+    };
+
+    return statusMap[numericStatus] || "Unknown";
+  }
+
+  const normalized = String(status).toLowerCase().replace(/[_\s-]/g, "");
+
+  const stringStatusMap = {
+    present: "Present",
+    absent: "Absent",
+    late: "Late",
+    verylate: "Very Late",
+    onleave: "On Leave",
+    unpaidabsence: "Unpaid Absence",
+  };
+
+  return stringStatusMap[normalized] || "Unknown";
+};
+
+// Get date key without timezone shifting
+const getDateKey = (dateValue) => {
+  if (!dateValue) return null;
+
+  const dateString = String(dateValue);
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(dateString)) {
+    return dateString.substring(0, 10);
+  }
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) return null;
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const getRecordDate = (dateKey) => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+
+  return new Date(year, month - 1, day);
 };
 
 const getMonthLabel = (date) => {
@@ -77,8 +136,126 @@ const isSameMonth = (date1, date2) => {
   );
 };
 
+const formatTime = (timeValue) => {
+  if (!timeValue) return "--";
+
+  const date = new Date(timeValue);
+
+  if (Number.isNaN(date.getTime())) return "--";
+
+  return date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const calculateWorkingHours = (checkIn, checkOut) => {
+  if (!checkIn || !checkOut) return "--";
+
+  const start = new Date(checkIn);
+  const end = new Date(checkOut);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    end <= start
+  ) {
+    return "--";
+  }
+
+  const totalMinutes = Math.floor((end - start) / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  return `${hours}h ${minutes}m`;
+};
+
+// Merge records belonging to the same date.
+// This also handles the current backend behavior if check-in and check-out
+// are returned as separate records for the same day.
+const prepareAttendanceRecords = (records) => {
+  if (!Array.isArray(records)) return [];
+
+  const groupedRecords = new Map();
+
+  records.forEach((record) => {
+    const dateValue = record.date ?? record.Date;
+    const dateKey = getDateKey(dateValue);
+
+    if (!dateKey) return;
+
+    const checkInTime = record.checkInTime ?? record.CheckInTime ?? null;
+    const checkOutTime = record.checkOutTime ?? record.CheckOutTime ?? null;
+
+    const rawStatus =
+      record.statusRecord ?? record.StatusRecord ??
+      record.status ?? record.Status;
+
+    const isLeaveDay = record.isLeaveDay ?? record.IsLeaveDay ?? false;
+
+    const currentStatus = normalizeStatus(rawStatus, isLeaveDay);
+
+    if (!groupedRecords.has(dateKey)) {
+      groupedRecords.set(dateKey, {
+        id: record.id ?? record.Id ?? dateKey,
+        dateKey,
+        checkInTime,
+        checkOutTime,
+        status: currentStatus,
+      });
+
+      return;
+    }
+
+    const existing = groupedRecords.get(dateKey);
+
+    if (checkInTime && !existing.checkInTime) {
+      existing.checkInTime = checkInTime;
+
+      // Prefer the status of the record containing the check-in time.
+      existing.status = currentStatus;
+    }
+
+    if (checkOutTime && !existing.checkOutTime) {
+      existing.checkOutTime = checkOutTime;
+    }
+
+    if (
+      !existing.checkInTime &&
+      currentStatus !== "Unknown" &&
+      existing.status === "Unknown"
+    ) {
+      existing.status = currentStatus;
+    }
+  });
+
+  return Array.from(groupedRecords.values())
+    .map((record) => {
+      const date = getRecordDate(record.dateKey);
+
+      return {
+        ...record,
+        date: date.toLocaleDateString("en-US", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
+        day: date.toLocaleDateString("en-US", {
+          weekday: "long",
+        }),
+        checkIn: formatTime(record.checkInTime),
+        checkOut: formatTime(record.checkOutTime),
+        hours: calculateWorkingHours(
+          record.checkInTime,
+          record.checkOutTime
+        ),
+      };
+    })
+    .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+};
+
 function StatusChip({ status }) {
-  const style = statusStyles[status] || statusStyles.Present;
+  const style = statusStyles[status] || statusStyles.Unknown;
 
   return (
     <Chip
@@ -96,12 +273,64 @@ function StatusChip({ status }) {
 }
 
 function TeamLeaderAttendance() {
+  const { user } = useAuth();
+
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [selectedStatus, setSelectedStatus] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
 
   const [selectedMonthDate, setSelectedMonthDate] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   );
+
+  // Fetch attendance records from backend
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadAttendance = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getMyAttendance();
+
+        const records =
+          Array.isArray(response)
+            ? response
+            : Array.isArray(response?.data)
+              ? response.data
+              : Array.isArray(response?.Data)
+                ? response.Data
+                : [];
+
+        if (isMounted) {
+          setAttendanceRecords(prepareAttendanceRecords(records));
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            err?.response?.data?.message ||
+            err?.response?.data?.Message ||
+            err?.message ||
+            "Failed to load attendance records."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadAttendance();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const currentMonthDate = new Date(
     new Date().getFullYear(),
@@ -143,24 +372,34 @@ function TeamLeaderAttendance() {
   // Records belonging to the selected month
   const monthRecords = useMemo(() => {
     return attendanceRecords.filter((record) =>
-      isSameMonth(getRecordDate(record.date), selectedMonthDate)
+      isSameMonth(getRecordDate(record.dateKey), selectedMonthDate)
     );
-  }, [selectedMonthDate]);
+  }, [attendanceRecords, selectedMonthDate]);
 
   // Monthly attendance summary
   const summary = useMemo(() => {
-    const total = monthRecords.length;
+    const eligibleRecords = monthRecords.filter(
+      (record) =>
+        record.status !== "On Leave" &&
+        record.status !== "Unknown"
+    );
+
+    const total = eligibleRecords.length;
 
     const present = monthRecords.filter(
       (record) => record.status === "Present"
     ).length;
 
     const late = monthRecords.filter(
-      (record) => record.status === "Late"
+      (record) =>
+        record.status === "Late" ||
+        record.status === "Very Late"
     ).length;
 
     const absent = monthRecords.filter(
-      (record) => record.status === "Absent"
+      (record) =>
+        record.status === "Absent" ||
+        record.status === "Unpaid Absence"
     ).length;
 
     const attended = present + late;
@@ -193,16 +432,29 @@ function TeamLeaderAttendance() {
   }, [monthRecords, selectedStatus, searchTerm]);
 
   // Find today's attendance record
-  const todayRecord = attendanceRecords.find((record) => {
-    const recordDate = getRecordDate(record.date);
-    const today = new Date();
+  const todayRecord = attendanceRecords.find(
+    (record) => record.dateKey === getDateKey(new Date().toISOString())
+  );
 
-    return (
-      recordDate.getDate() === today.getDate() &&
-      recordDate.getMonth() === today.getMonth() &&
-      recordDate.getFullYear() === today.getFullYear()
-    );
-  });
+  // Employee information from AuthContext
+  const employeeName =
+    user?.name ||
+    user?.fullName ||
+    user?.email ||
+    "Employee";
+
+  const employeeInitials = employeeName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  const employeeRole =
+    user?.role === "Manager"
+      ? "Team Leader"
+      : user?.role || "Team Leader";
 
   // Export filtered records as CSV
   const handleExportCSV = () => {
@@ -308,6 +560,14 @@ function TeamLeaderAttendance() {
         </Stack>
       </Stack>
 
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      )}
+
+      {loading && <LinearProgress sx={{ mb: 3, borderRadius: 2 }} />}
+
       {/* Employee Information */}
       <Card
         elevation={0}
@@ -335,14 +595,15 @@ function TeamLeaderAttendance() {
               fontWeight: 700,
             }}
           >
-            SA
+            {employeeInitials}
           </Avatar>
 
           <Box>
-            <Typography fontWeight={700}>Sara Ahmed</Typography>
+            <Typography fontWeight={700}>{employeeName}</Typography>
 
             <Typography color="text.secondary" fontSize={13}>
-              Team Leader · Product Development
+              {employeeRole}
+              {user?.email ? ` · ${user.email}` : ""}
             </Typography>
           </Box>
 
@@ -382,7 +643,7 @@ function TeamLeaderAttendance() {
         <StatCard
           title="Late Days"
           value={summary.late}
-          subtitle="Arrivals after 9:00 AM"
+          subtitle="Late and very late arrivals"
           icon={<ScheduleRounded />}
           color="#2563EB"
           background="#DBEAFE"
@@ -481,7 +742,8 @@ function TeamLeaderAttendance() {
             color={
               todayRecord?.status === "Present"
                 ? "success"
-                : todayRecord?.status === "Late"
+                : todayRecord?.status === "Late" ||
+                    todayRecord?.status === "Very Late"
                   ? "warning"
                   : "default"
             }
@@ -724,9 +986,12 @@ function TeamLeaderAttendance() {
                 sx={{ minWidth: 140 }}
               >
                 <MenuItem value="All">All Records</MenuItem>
-                <MenuItem value="Present">Present</MenuItem>
-                <MenuItem value="Late">Late</MenuItem>
-                <MenuItem value="Absent">Absent</MenuItem>
+
+                {statusOptions.map((status) => (
+                  <MenuItem key={status} value={status}>
+                    {status}
+                  </MenuItem>
+                ))}
               </TextField>
 
               <Button
@@ -796,7 +1061,9 @@ function TeamLeaderAttendance() {
                   <TableCell colSpan={5}>
                     <Box sx={{ py: 5, textAlign: "center" }}>
                       <Typography fontWeight={600}>
-                        No attendance records found
+                        {loading
+                          ? "Loading attendance records..."
+                          : "No attendance records found"}
                       </Typography>
 
                       <Typography color="text.secondary" fontSize={13}>

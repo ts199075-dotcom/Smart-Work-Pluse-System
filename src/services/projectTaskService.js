@@ -14,6 +14,18 @@ export const getProjectTasks = async (projectId) => {
   });
 };
 
+export const createProjectTask = async (taskData) => {
+  return apiRequest(TASK_ENDPOINT, {
+    method: "POST",
+    body: JSON.stringify({
+      projectId: Number(taskData.projectId),
+      title: taskData.title,
+      assignedToId: taskData.assignedToId,
+      dueDate: taskData.dueDate || null,
+    }),
+  });
+};
+
 export const updateTaskProgress = async (id, data) => {
   return apiRequest(`${TASK_ENDPOINT}/${id}/progress`, {
     method: "PUT",

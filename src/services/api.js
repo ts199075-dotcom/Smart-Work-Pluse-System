@@ -31,7 +31,9 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set("Authorization", `Bearer ${token.trim()}`);
+  } else {
+    console.warn("API Request: No authentication token found.");
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
