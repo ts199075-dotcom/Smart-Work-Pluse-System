@@ -407,6 +407,19 @@ function MemberPayslip() {
             </Typography>
           </Box>
 
+          <Stack direction="row" spacing={1} mb={2} flexWrap="wrap">
+            <Chip
+              size="small"
+              label="Live: basic salary and approved overtime"
+              sx={{ bgcolor: "#DCFCE7", color: "#15803D", fontWeight: 700 }}
+            />
+            <Chip
+              size="small"
+              label="Preview: rewards, fines and net salary"
+              sx={{ bgcolor: "#F1F5F9", color: "#64748B", fontWeight: 700 }}
+            />
+          </Stack>
+
           <Typography
             fontSize={12}
             fontWeight={700}

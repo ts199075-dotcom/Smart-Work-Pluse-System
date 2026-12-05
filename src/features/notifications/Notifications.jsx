@@ -29,6 +29,7 @@ import { USER_ROLES } from "../../config/navigation";
 import {
   getAllNotifications,
   markNotificationAsRead,
+  supportsNotifications,
   notifyNotificationsUpdated,
 } from "../../services/notificationService";
 
@@ -104,6 +105,7 @@ const formatNotification = (notification) => {
 };
 
 function Notifications({ role = USER_ROLES.MEMBER }) {
+  const notificationsSupported = supportsNotifications(role);
   const [notifications, setNotifications] = useState([]);
   const [activeFilter, setActiveFilter] = useState("All");
 
@@ -123,6 +125,11 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         setError("");
         setNotifications([]);
         setActiveFilter("All");
+
+        if (!notificationsSupported) {
+          setLoading(false);
+          return;
+        }
 
         const data = await getAllNotifications(role);
 
@@ -153,7 +160,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
     return () => {
       ignore = true;
     };
-  }, [role]);
+  }, [role, notificationsSupported]);
 
   const filters = [
     "All",
@@ -282,6 +289,14 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           {markingAll ? "Updating..." : "Mark all as read"}
         </Button>
       </Stack>
+
+      {/* Not available for this role */}
+      {!notificationsSupported && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          Notifications are not available for this role yet. The backend only
+          exposes notifications for the Admin, HR and Finance roles.
+        </Alert>
+      )}
 
       {/* Error Message */}
       {error && (

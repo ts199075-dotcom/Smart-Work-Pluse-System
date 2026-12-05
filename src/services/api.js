@@ -1,4 +1,3 @@
-/* eslint-disable no-useless-assignment */
 const API_BASE_URL = "/api";
 const STORAGE_KEY = "smart_workspace_auth";
 
@@ -43,13 +42,17 @@ export async function apiRequest(endpoint, options = {}) {
 
   const responseText = await response.text();
 
-  let data = null;
+  const parseBody = (text) => {
+    if (!text) return null;
 
-  try {
-    data = responseText ? JSON.parse(responseText) : null;
-  } catch {
-    data = null;
-  }
+    try {
+      return JSON.parse(text);
+    } catch {
+      return null;
+    }
+  };
+
+  const data = parseBody(responseText);
 
   if (!response.ok) {
     const validationErrors = data?.errors
