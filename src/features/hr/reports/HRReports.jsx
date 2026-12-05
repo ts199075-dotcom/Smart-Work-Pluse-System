@@ -147,8 +147,9 @@ export default function HRReports() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Preview only: the backend has no HR reports endpoints yet, so all
-        figures below are samples. The CSV export downloads this sample data.
+        Preview only: the backend has no HR reports endpoint yet, so every
+        figure below is empty. The charts, the department table and the CSV
+        export will fill once that endpoint exists.
       </Alert>
 
       {/* Filters */}

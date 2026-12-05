@@ -260,8 +260,9 @@ function FinanceSalaries() {
       )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        The table below is preview data: Finance has no endpoint to list
-        employees yet. Setting a basic salary is live through the form above.
+        Finance has no endpoint that lists employees yet, so the table below is
+        empty. It will show each employee&apos;s basic salary once that endpoint
+        exists. Setting a basic salary is live through the form above.
       </Alert>
 
       {/* Live: set a basic salary by user id */}

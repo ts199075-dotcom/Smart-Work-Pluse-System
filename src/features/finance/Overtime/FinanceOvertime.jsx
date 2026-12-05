@@ -297,7 +297,7 @@ export default function FinanceOvertime() {
         }}
       >
         Waiting on the backend: Finance cannot read overtime sessions yet, so
-        this page stays on preview data.
+        the table below is empty. It will show every session with the employee, date, hours and status once that endpoint exists.
       </Alert>
 
       {message && (

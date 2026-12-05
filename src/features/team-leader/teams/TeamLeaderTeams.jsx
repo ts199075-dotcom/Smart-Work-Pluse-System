@@ -64,7 +64,7 @@ function TeamLeaderTeams() {
     <Box>
       {/* Preview notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: The backend has no endpoint that returns a manager's team members yet, so the people below are samples.
+        Preview only: the backend has no endpoint that returns a manager's team members yet, so this page is empty. The team list, the summary cards and the recent activity will fill once it exists.
       </Alert>
       {/* Page Header */}
       <Stack
