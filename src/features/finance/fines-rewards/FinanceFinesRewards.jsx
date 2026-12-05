@@ -148,6 +148,8 @@ export default function FinanceFinesRewards() {
   const [fineStatus, setFineStatus] = useState("All");
   const [activeTab, setActiveTab] = useState("fines");
 
+  const [message, setMessage] = useState("");
+
   const loadFines = async () => {
     setFinesLoading(true);
 
@@ -267,6 +269,10 @@ export default function FinanceFinesRewards() {
           : item
       )
     );
+
+    setMessage(
+      "Preview only: the reward status changed on this screen and was not saved."
+    );
   };
 
   const handleResetFilters = () => {
@@ -340,8 +346,18 @@ export default function FinanceFinesRewards() {
       >
         {activeTab === "fines"
           ? "The fines table and its two summary cards are live data from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
-          : "Rewards are preview data: the backend has no rewards endpoint yet, so the rewards table and its two summary cards are sample values. Adding or claiming a reward is disabled."}
+          : "Rewards are preview data: the backend has no rewards endpoint yet, so the rewards table and its two summary cards are sample values. Claiming or unclaiming a reward only changes this screen and is not saved."}
       </Alert>
+
+      {message && (
+        <Alert
+          severity="info"
+          onClose={() => setMessage("")}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {message}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -808,7 +824,7 @@ export default function FinanceFinesRewards() {
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {item.date}
+                        {formatDate(item.date, "—")}
                       </TableCell>
 
                       <TableCell>
