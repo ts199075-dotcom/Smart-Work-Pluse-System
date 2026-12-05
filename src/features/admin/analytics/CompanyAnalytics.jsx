@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -8,6 +8,8 @@ import {
   Chip,
   LinearProgress,
   Divider,
+  Alert,
+  Button,
 } from "@mui/material";
 
 import {
@@ -16,6 +18,7 @@ import {
   GroupsOutlined,
   TrendingUpOutlined,
   EventAvailableOutlined,
+  RestartAlt,
 } from "@mui/icons-material";
 
 import {
@@ -34,7 +37,12 @@ import {
   Line,
 } from "recharts";
 
-import { useAppData } from "../../../hooks/useAppData";
+import adminService from "../../../services/adminService";
+import {
+  mapAttendanceRecord,
+  mapMember,
+  mapProject,
+} from "../adminMappers";
 import StatCard from "../../../components/common/StatCard";
 
 const STATUS_COLORS = {
@@ -162,11 +170,68 @@ const EmptyState = ({ message }) => (
 );
 
 const CompanyAnalytics = () => {
-  const { projects, employees, attendance } = useAppData();
+  const [projects, setProjects] = useState([]);
+  const [employees, setEmployees] = useState([]);
+  const [attendance, setAttendance] = useState([]);
 
-  const safeProjects = Array.isArray(projects) ? projects : [];
-  const safeEmployees = Array.isArray(employees) ? employees : [];
-  const safeAttendance = Array.isArray(attendance) ? attendance : [];
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const safeProjects = useMemo(
+    () => (Array.isArray(projects) ? projects : []),
+    [projects]
+  );
+  const safeEmployees = useMemo(
+    () => (Array.isArray(employees) ? employees : []),
+    [employees]
+  );
+  const safeAttendance = useMemo(
+    () => (Array.isArray(attendance) ? attendance : []),
+    [attendance]
+  );
+
+  const loadAnalytics = async () => {
+    setLoading(true);
+
+    try {
+      const [membersResponse, projectsResponse, attendanceResponse] =
+        await Promise.all([
+          adminService.getMembers(),
+          adminService.getProjects(),
+          adminService.getAttendanceRecords(),
+        ]);
+
+      setEmployees(
+        (Array.isArray(membersResponse) ? membersResponse : []).map(mapMember)
+      );
+      setProjects(
+        (Array.isArray(projectsResponse) ? projectsResponse : []).map(mapProject)
+      );
+      setAttendance(
+        (Array.isArray(attendanceResponse) ? attendanceResponse : []).map(
+          mapAttendanceRecord
+        )
+      );
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load company analytics:", loadError);
+
+      setEmployees([]);
+      setProjects([]);
+      setAttendance([]);
+      setError(loadError.message || "Failed to load company analytics.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadAnalytics();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const analytics = useMemo(() => {
     const projectStatuses = {
@@ -396,20 +461,56 @@ const CompanyAnalytics = () => {
           </Typography>
         </Box>
 
-        <Chip
-          label="Company Overview"
-          variant="outlined"
-          sx={{
-            height: 30,
-            borderRadius: 2,
-            borderColor: "#BFDBFE",
-            backgroundColor: "#EFF6FF",
-            color: "#2563EB",
-            fontWeight: 600,
-            fontSize: 11,
-          }}
-        />
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Chip
+            label="Company Overview"
+            variant="outlined"
+            sx={{
+              height: 30,
+              borderRadius: 2,
+              borderColor: "#BFDBFE",
+              backgroundColor: "#EFF6FF",
+              color: "#2563EB",
+              fontWeight: 600,
+              fontSize: 11,
+            }}
+          />
+
+          <Button
+            variant="outlined"
+            startIcon={<RestartAlt />}
+            onClick={loadAnalytics}
+            disabled={loading}
+            sx={{
+              height: 32,
+              borderRadius: 2,
+              textTransform: "none",
+              fontWeight: 600,
+            }}
+          >
+            Refresh
+          </Button>
+        </Stack>
       </Stack>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={loadAnalytics}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       {/* Statistics */}
       <SectionHeading
@@ -432,7 +533,7 @@ const CompanyAnalytics = () => {
       >
         <StatCard
           title="Total Projects"
-          value={analytics.totalProjects}
+          value={loading ? "..." : analytics.totalProjects}
           subtitle="Across the company"
           icon={<BusinessCenterOutlined />}
           color="#2563EB"
@@ -441,7 +542,7 @@ const CompanyAnalytics = () => {
 
         <StatCard
           title="Completed Projects"
-          value={analytics.completedProjects}
+          value={loading ? "..." : analytics.completedProjects}
           subtitle="Successfully completed"
           icon={<TaskAltOutlined />}
           color="#16A34A"
@@ -450,7 +551,7 @@ const CompanyAnalytics = () => {
 
         <StatCard
           title="Task Completion"
-          value={`${analytics.taskCompletionRate}%`}
+          value={loading ? "..." : `${analytics.taskCompletionRate}%`}
           subtitle={`${analytics.completedTasks} of ${analytics.totalTasks} tasks`}
           icon={<TrendingUpOutlined />}
           color="#7C3AED"
@@ -459,7 +560,7 @@ const CompanyAnalytics = () => {
 
         <StatCard
           title="Total Employees"
-          value={totalEmployees}
+          value={loading ? "..." : totalEmployees}
           subtitle="Registered company employees"
           icon={<GroupsOutlined />}
           color="#D97706"
@@ -879,8 +980,8 @@ const CompanyAnalytics = () => {
       >
         <Typography fontSize={12} color="#1E40AF" lineHeight={1.7}>
           <strong>Data information:</strong> All analytics are calculated
-          from shared employees, projects, tasks, and attendance records.
-          Figures update automatically when shared data changes.
+          from the employees, projects, tasks and attendance records returned
+          by the backend. Use Refresh to pull the latest figures.
         </Typography>
       </Paper>
     </Box>

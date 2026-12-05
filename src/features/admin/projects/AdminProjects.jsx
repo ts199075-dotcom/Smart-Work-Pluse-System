@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -17,6 +17,9 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Alert,
+  Button,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -29,9 +32,11 @@ import {
   GroupsOutlined,
   AssignmentOutlined,
   CalendarMonthOutlined,
+  RestartAlt,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
+import adminService from "../../../services/adminService";
+import { mapProject } from "../adminMappers";
 import StatCard from "../../../components/common/StatCard";
 import { formatDate } from "../../../utils/formatters";
 
@@ -70,20 +75,6 @@ const calculateProgress = (tasks = []) => {
   return Math.round((completedTasks / tasks.length) * 100);
 };
 
-const getProjectMembers = (project) => {
-  const members =
-    project.membersIds ||
-    project.memberIds ||
-    project.memberId ||
-    [];
-
-  if (Array.isArray(members)) {
-    return [...new Set(members)];
-  }
-
-  return members ? [members] : [];
-};
-
 const isOverdue = (project, progress) => {
   if (progress === 100 || !project.endDate) return false;
 
@@ -97,13 +88,44 @@ const isOverdue = (project, progress) => {
 };
 
 export default function AdminProjects() {
-  const { projects, employees } = useAppData();
+  const [projects, setProjects] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
-  const safeProjects = Array.isArray(projects) ? projects : [];
-  const safeEmployees = Array.isArray(employees) ? employees : [];
+  const safeProjects = useMemo(
+    () => (Array.isArray(projects) ? projects : []),
+    [projects]
+  );
+
+  const loadProjects = async () => {
+    setLoading(true);
+
+    try {
+      const response = await adminService.getProjects();
+
+      setProjects((Array.isArray(response) ? response : []).map(mapProject));
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load projects:", loadError);
+
+      setProjects([]);
+      setError(loadError.message || "Failed to load projects.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProjects();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const enrichedProjects = useMemo(() => {
     return safeProjects.map((project) => {
@@ -111,25 +133,19 @@ export default function AdminProjects() {
 
       const progress = calculateProgress(tasks);
 
-      const leader = safeEmployees.find(
-        (employee) => employee.id === project.leaderId
-      );
-
-      const memberIds = getProjectMembers(project);
-
       return {
         ...project,
         tasks,
         progress,
-        leaderName: leader?.name || "Not assigned",
-        memberCount: memberIds.length,
+        leaderName: project.leaderName || "Not assigned",
+        memberCount: project.memberCount ?? null,
         completedTasks: tasks.filter(
           (task) => task.status?.toLowerCase() === "completed"
         ).length,
         overdue: isOverdue(project, progress),
       };
     });
-  }, [safeProjects, safeEmployees]);
+  }, [safeProjects]);
 
   // Statistics
   const totalProjects = enrichedProjects.length;
@@ -208,14 +224,45 @@ export default function AdminProjects() {
           </Typography>
         </Box>
 
-        <Chip
-          icon={<BusinessCenterOutlined />}
-          label="Company-wide View"
-          color="primary"
-          variant="outlined"
-          sx={{ fontWeight: 700, borderRadius: 2 }}
-        />
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Chip
+            icon={<BusinessCenterOutlined />}
+            label="Company-wide View"
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 700, borderRadius: 2 }}
+          />
+
+          <Button
+            variant="outlined"
+            startIcon={<RestartAlt />}
+            onClick={loadProjects}
+            disabled={loading}
+            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+          >
+            Refresh
+          </Button>
+        </Stack>
       </Stack>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={loadProjects}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       {/* Statistics */}
       <Box
@@ -232,8 +279,8 @@ export default function AdminProjects() {
       >
         <StatCard
           title="Total Projects"
-          value={totalProjects}
-          subtitle="All company projects"
+          value={loading ? "..." : totalProjects}
+          subtitle={loading ? "Loading from the backend" : "All company projects"}
           icon={<FolderOutlined />}
           color="#2563EB"
           bgColor="#EFF6FF"
@@ -241,8 +288,10 @@ export default function AdminProjects() {
 
         <StatCard
           title="In Progress"
-          value={inProgressProjects}
-          subtitle="Currently active projects"
+          value={loading ? "..." : inProgressProjects}
+          subtitle={
+            loading ? "Loading from the backend" : "Currently active projects"
+          }
           icon={<PendingActionsOutlined />}
           color="#0891B2"
           bgColor="#ECFEFF"
@@ -250,8 +299,8 @@ export default function AdminProjects() {
 
         <StatCard
           title="Completed"
-          value={completedProjects}
-          subtitle="Successfully completed"
+          value={loading ? "..." : completedProjects}
+          subtitle={loading ? "Loading from the backend" : "Successfully completed"}
           icon={<CheckCircleOutlineRounded />}
           color="#16A34A"
           bgColor="#F0FDF4"
@@ -259,8 +308,8 @@ export default function AdminProjects() {
 
         <StatCard
           title="Overdue Projects"
-          value={overdueProjects}
-          subtitle="Passed their due date"
+          value={loading ? "..." : overdueProjects}
+          subtitle={loading ? "Loading from the backend" : "Passed their due date"}
           icon={<WarningAmberRounded />}
           color="#DC2626"
           bgColor="#FEF2F2"
@@ -418,7 +467,29 @@ export default function AdminProjects() {
             </TableHead>
 
             <TableBody>
-              {filteredProjects.length > 0 ? (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 7 }}>
+                    <CircularProgress size={26} sx={{ color: "#17365D" }} />
+
+                    <Typography
+                      fontSize={13}
+                      color="text.secondary"
+                      sx={{ mt: 1.5 }}
+                    >
+                      Loading projects...
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                    <Alert severity="error" sx={{ textAlign: "left" }}>
+                      {error}
+                    </Alert>
+                  </TableCell>
+                </TableRow>
+              ) : filteredProjects.length > 0 ? (
                 filteredProjects.map((project) => {
                   const status = getProjectStatus(
                     project.status,
@@ -504,7 +575,9 @@ export default function AdminProjects() {
                           />
 
                           <Typography fontSize={12} color="text.secondary">
-                            {project.memberCount} Members
+                            {project.memberCount === null
+                              ? "—"
+                              : `${project.memberCount} Members`}
                           </Typography>
                         </Stack>
                       </TableCell>
@@ -605,7 +678,9 @@ export default function AdminProjects() {
                     />
 
                     <Typography fontSize={13} color="text.secondary">
-                      No projects found matching your search.
+                      {safeProjects.length === 0
+                        ? "No projects have been created yet."
+                        : "No projects found matching your search."}
                     </Typography>
                   </TableCell>
                 </TableRow>

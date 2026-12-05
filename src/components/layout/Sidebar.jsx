@@ -25,6 +25,7 @@ import {
   EventNoteRounded,
   PersonRounded,
   SecurityRounded,
+  CardMembershipRounded,
 } from "@mui/icons-material";
 
 import { NavLink } from "react-router-dom";
@@ -56,6 +57,7 @@ const iconMap = {
   "Roles & Permissions": SecurityRounded,
   "Company Settings": SettingsRounded,
   "Audit Logs": AdminPanelSettingsRounded,
+  Disciplinary: CardMembershipRounded,
 };
 
 const roleLabels = {

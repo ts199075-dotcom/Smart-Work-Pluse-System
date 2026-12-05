@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -27,6 +27,7 @@ import {
   Divider,
   Snackbar,
   Alert,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -40,11 +41,18 @@ import {
   CheckCircleOutlineRounded,
   BlockOutlined,
   CloseRounded,
+  RestartAlt,
 } from "@mui/icons-material";
 
 import { useAppData } from "../../../hooks/useAppData";
 import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
+import adminService from "../../../services/adminService";
+import {
+  ROLE_TO_APP,
+  ROLE_TO_BACKEND,
+  mapMember,
+} from "../adminMappers";
 
 // ==============================
 // Constants
@@ -54,22 +62,13 @@ const ROLES = [
   { value: "member", label: "Member" },
   { value: "team-leader", label: "Team Leader" },
   { value: "hr", label: "HR" },
+  { value: "finance", label: "Finance" },
   { value: "admin", label: "Admin" },
 ];
 
-const ROLE_MAPPING = {
-  member: "Member",
-  "team-leader": "Team Leader",
-  hr: "HR",
-  admin: "Admin",
-};
+const ROLE_MAPPING = ROLE_TO_BACKEND;
 
-const ROLE_REVERSE_MAPPING = {
-  Member: "member",
-  "Team Leader": "team-leader",
-  HR: "hr",
-  Admin: "admin",
-};
+const ROLE_REVERSE_MAPPING = ROLE_TO_APP;
 
 const emptyForm = {
   name: "",
@@ -102,6 +101,10 @@ const getRoleColor = (role) => {
     case "team-leader":
     case "Team Leader":
       return "info";
+
+    case "finance":
+    case "Finance":
+      return "success";
 
     default:
       return "default";
@@ -401,14 +404,11 @@ function UserDialog({
 // ==============================
 
 export default function AdminUsers() {
-  const {
-    employees,
-    setEmployees,
-    projects,
-    setProjects,
-    attendance,
-    setAttendance,
-  } = useAppData();
+  const { projects } = useAppData();
+
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
@@ -426,23 +426,50 @@ export default function AdminUsers() {
     severity: "success",
   });
 
+  const loadMembers = async () => {
+    setLoading(true);
+
+    try {
+      const response = await adminService.getMembers();
+      const list = Array.isArray(response) ? response : [];
+
+      setEmployees(list.map(mapMember));
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load users:", loadError);
+
+      setEmployees([]);
+      setError(loadError.message || "Failed to load users.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadMembers();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   // ==============================
   // Statistics
   // ==============================
 
-  const totalUsers = employees.length;
+  const totalUsers = loading ? "..." : employees.length;
 
-  const activeUsers = employees.filter(
-    (user) => user.status === "Active"
-  ).length;
+  const activeUsers = loading
+    ? "..."
+    : employees.filter((user) => user.status === "Active").length;
 
-  const inactiveUsers = employees.filter(
-    (user) => user.status === "Inactive"
-  ).length;
+  const inactiveUsers = loading
+    ? "..."
+    : employees.filter((user) => user.status === "Inactive").length;
 
-  const adminUsers = employees.filter(
-    (user) => user.role === "Admin"
-  ).length;
+  const adminUsers = loading
+    ? "..."
+    : employees.filter((user) => user.role === "admin").length;
 
   // ==============================
   // Project Leader Check
@@ -514,48 +541,14 @@ export default function AdminUsers() {
   // Save User
   // ==============================
 
-  const handleSaveUser = (userData) => {
-    if (editingUser) {
-      setEmployees((previous) =>
-        previous.map((employee) =>
-          employee.id === editingUser.id
-            ? {
-                ...employee,
-                ...userData,
-              }
-            : employee
-        )
-      );
-
-      setSnackbar({
-        open: true,
-        message: "Employee information updated successfully.",
-        severity: "success",
-      });
-    } else {
-      setEmployees((previous) => {
-        const newId =
-          Math.max(
-            0,
-            ...previous.map((employee) => employee.id)
-          ) + 1;
-
-        return [
-          {
-            ...userData,
-            id: newId,
-            joinDate: getLocalDate(),
-          },
-          ...previous,
-        ];
-      });
-
-      setSnackbar({
-        open: true,
-        message: "New employee added successfully.",
-        severity: "success",
-      });
-    }
+  const handleSaveUser = () => {
+    setSnackbar({
+      open: true,
+      message: editingUser
+        ? "Preview only: the backend has no endpoint to update a user yet, so nothing was saved."
+        : "Preview only: the backend creates users through a different form, so nothing was saved.",
+      severity: "info",
+    });
 
     setDialogOpen(false);
     setEditingUser(null);
@@ -565,32 +558,47 @@ export default function AdminUsers() {
   // Toggle User Status
   // ==============================
 
-  const handleToggleStatus = (userId) => {
-    const user = employees.find(
-      (employee) => employee.id === userId
-    );
+  const handleToggleStatus = async (userId) => {
+    const user = employees.find((employee) => employee.id === userId);
 
     if (!user) return;
 
-    const newStatus =
-      user.status === "Active" ? "Inactive" : "Active";
+    if (user.role === "admin") {
+      setSnackbar({
+        open: true,
+        message: "Admin accounts cannot be locked from here.",
+        severity: "warning",
+      });
 
-    setEmployees((previous) =>
-      previous.map((employee) =>
-        employee.id === userId
-          ? {
-              ...employee,
-              status: newStatus,
-            }
-          : employee
-      )
-    );
+      return;
+    }
 
-    setSnackbar({
-      open: true,
-      message: `${user.name} is now ${newStatus}.`,
-      severity: "success",
-    });
+    try {
+      await adminService.lockUnlockUser(userId);
+
+      const newStatus = user.status === "Active" ? "Inactive" : "Active";
+
+      setEmployees((previous) =>
+        previous.map((employee) =>
+          employee.id === userId ? { ...employee, status: newStatus } : employee
+        )
+      );
+
+      setSnackbar({
+        open: true,
+        message: `${user.name} is now ${newStatus}.`,
+        severity: "success",
+      });
+    } catch (lockError) {
+      console.error("Failed to change the account status:", lockError);
+
+      setSnackbar({
+        open: true,
+        message:
+          lockError.message || "Failed to change the account status.",
+        severity: "error",
+      });
+    }
   };
 
   // ==============================
@@ -616,53 +624,14 @@ export default function AdminUsers() {
   const handleDeleteUser = () => {
     if (!selectedUser) return;
 
-    const userId = selectedUser.id;
-
-    // Remove employee
-    setEmployees((previous) =>
-      previous.filter(
-        (employee) => employee.id !== userId
-      )
-    );
-
-    // Remove employee from projects and task assignments
-    setProjects((previous) =>
-      previous.map((project) => {
-        const updatedMembers =
-          getProjectMemberIds(project).filter(
-            (memberId) => memberId !== userId
-          );
-
-        return {
-          ...project,
-          membersIds: updatedMembers,
-          memberId: updatedMembers,
-          tasks: (project.tasks || []).map((task) =>
-            task.assignedToId === userId
-              ? {
-                  ...task,
-                  assignedToId: null,
-                }
-              : task
-          ),
-        };
-      })
-    );
-
-    // Remove employee attendance records
-    setAttendance((previous) =>
-      previous.filter(
-        (record) => record.employeeId !== userId
-      )
-    );
-
     setDeleteDialogOpen(false);
     setSelectedUser(null);
 
     setSnackbar({
       open: true,
-      message: "Employee deleted successfully.",
-      severity: "success",
+      message:
+        "Preview only: the backend has no endpoint to delete a user, so nothing was removed.",
+      severity: "info",
     });
   };
 
@@ -679,23 +648,50 @@ export default function AdminUsers() {
         title="Users Management"
         subtitle="Manage company employees, roles, and account status."
         action={
-          <Button
-            variant="contained"
-            startIcon={<PersonAddAlt1Outlined />}
-            onClick={handleOpenAdd}
-            sx={{
-              borderRadius: 2,
-              px: 2.5,
-              py: 1.1,
-              fontWeight: 700,
-              textTransform: "none",
-              boxShadow: "none",
-            }}
-          >
-            Add New User
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<RestartAlt />}
+              onClick={loadMembers}
+              disabled={loading}
+              sx={{
+                borderRadius: 2,
+                px: 2,
+                py: 1.1,
+                fontWeight: 700,
+                textTransform: "none",
+              }}
+            >
+              Refresh
+            </Button>
+
+            <Button
+              variant="contained"
+              startIcon={<PersonAddAlt1Outlined />}
+              onClick={handleOpenAdd}
+              sx={{
+                borderRadius: 2,
+                px: 2.5,
+                py: 1.1,
+                fontWeight: 700,
+                textTransform: "none",
+                boxShadow: "none",
+              }}
+            >
+              Add New User
+            </Button>
+          </Stack>
         }
       />
+
+      <Alert
+        severity="info"
+        sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+      >
+        The user list and the lock/unlock action are live from the backend.
+        Adding, editing and deleting a user are preview only: the backend has
+        no endpoint for them yet.
+      </Alert>
 
       {/* Statistics */}
 
@@ -901,7 +897,42 @@ export default function AdminUsers() {
             </TableHead>
 
             <TableBody>
-              {filteredUsers.length > 0 ? (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                    <CircularProgress size={26} sx={{ color: "#17365D" }} />
+
+                    <Typography
+                      fontSize={13}
+                      color="text.secondary"
+                      sx={{ mt: 1.5 }}
+                    >
+                      Loading users...
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : error ? (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ textAlign: "left" }}
+                      action={
+                        <Button
+                          color="inherit"
+                          size="small"
+                          onClick={loadMembers}
+                          sx={{ textTransform: "none" }}
+                        >
+                          Retry
+                        </Button>
+                      }
+                    >
+                      {error}
+                    </Alert>
+                  </TableCell>
+                </TableRow>
+              ) : filteredUsers.length > 0 ? (
                 filteredUsers.map((user) => {
                   const projectLeader =
                     isProjectLeader(user.id);
@@ -1014,29 +1045,37 @@ export default function AdminUsers() {
 
                           <Tooltip
                             title={
-                              user.status === "Active"
-                                ? "Deactivate User"
-                                : "Activate User"
+                              user.role === "admin"
+                                ? "Admin accounts cannot be locked"
+                                : user.status === "Active"
+                                  ? "Deactivate User"
+                                  : "Activate User"
                             }
                           >
-                            <IconButton
-                              size="small"
-                              onClick={() =>
-                                handleToggleStatus(user.id)
-                              }
-                              sx={{
-                                color:
-                                  user.status === "Active"
-                                    ? "#D97706"
-                                    : "#16A34A",
-                              }}
-                            >
-                              {user.status === "Active" ? (
-                                <BlockOutlined fontSize="small" />
-                              ) : (
-                                <CheckCircleOutlineRounded fontSize="small" />
-                              )}
-                            </IconButton>
+                            <span>
+                              <IconButton
+                                size="small"
+                                disabled={user.role === "admin"}
+                                onClick={() =>
+                                  handleToggleStatus(user.id)
+                                }
+                                sx={{
+                                  color:
+                                    user.status === "Active"
+                                      ? "#D97706"
+                                      : "#16A34A",
+                                  "&.Mui-disabled": {
+                                    color: "#CBD5E1",
+                                  },
+                                }}
+                              >
+                                {user.status === "Active" ? (
+                                  <BlockOutlined fontSize="small" />
+                                ) : (
+                                  <CheckCircleOutlineRounded fontSize="small" />
+                                )}
+                              </IconButton>
+                            </span>
                           </Tooltip>
 
                           <Tooltip
@@ -1088,7 +1127,9 @@ export default function AdminUsers() {
                       fontSize={13}
                       color="text.secondary"
                     >
-                      No users found matching your search.
+                      {employees.length === 0
+                        ? "No users have been added yet."
+                        : "No users found matching your search."}
                     </Typography>
                   </TableCell>
                 </TableRow>
