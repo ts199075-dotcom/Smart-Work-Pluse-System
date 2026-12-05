@@ -21,14 +21,9 @@ import {
 
 import { getMyProfile } from "../../../services/profileService";
 import { getMyOvertimeSessions } from "../../../services/overtimeService";
+import { formatCurrency } from "../../../utils/formatters";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(amount || 0));
-
-const formatAmount = (amount) => `EGP ${formatMoney(amount)}`;
+const formatAmount = (amount) => formatCurrency(amount);
 
 function formatDuration(minutes = 0) {
   const hours = Math.floor(minutes / 60);
@@ -44,7 +39,7 @@ function formatDate(date) {
 
   if (Number.isNaN(parsedDate.getTime())) return "—";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",

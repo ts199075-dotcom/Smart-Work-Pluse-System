@@ -52,6 +52,7 @@ import {
 } from "../../../services/profileService";
 
 import { useAuth } from "../../../contexts/AuthContext";
+import { formatCurrency } from "../../../utils/formatters";
 
 /* Backend URL */
 // Set VITE_API_ORIGIN when the backend is hosted somewhere else.
@@ -621,7 +622,7 @@ function MemberProfile() {
       value:
         profile?.basicSalary !== null &&
         profile?.basicSalary !== undefined
-          ? `${Number(profile.basicSalary).toLocaleString("en-US")} EGP`
+          ? formatCurrency(profile.basicSalary)
           : "Not available",
       icon: <PaymentsRounded fontSize="small" />,
     },

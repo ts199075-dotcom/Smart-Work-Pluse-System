@@ -124,7 +124,7 @@ const formatDate = (date) => {
 
   if (Number.isNaN(parsedDate.getTime())) return "-";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",

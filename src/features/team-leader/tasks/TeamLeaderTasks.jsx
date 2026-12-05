@@ -134,7 +134,7 @@ function formatDate(date) {
     return "No deadline";
   }
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
