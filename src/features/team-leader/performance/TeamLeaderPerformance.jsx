@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import {
+  Alert,
   Box,
   Typography,
   Card,
@@ -225,6 +226,10 @@ function TeamLeaderPerformance() {
 
   return (
     <Box>
+      {/* Preview notice */}
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: The backend has no endpoint for team performance data yet, so the numbers below are samples.
+      </Alert>
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}

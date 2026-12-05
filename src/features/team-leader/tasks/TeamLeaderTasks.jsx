@@ -37,7 +37,7 @@ import {
 
 import { useAuth } from "../../../contexts/AuthContext";
 
-import { getProjects } from "../../../services/projectService";
+import { getMyProjects } from "../../../services/managerService";
 
 import {
   getProjectTasks,
@@ -422,16 +422,13 @@ function TeamLeaderTasks() {
     }
 
     try {
-      const projectsResponse = await getProjects();
+      const projectsResponse = await getMyProjects();
       const projectsList = extractArray(projectsResponse);
 
       setProjects(projectsList);
 
-      const myProjects = projectsList.filter((project) => {
-        const leaderId = getField(project, "leaderId", "LeaderId");
-
-        return String(leaderId) === String(userId);
-      });
+      // The manager endpoint already returns only this leader's projects.
+      const myProjects = projectsList;
 
       const tasksResults = await Promise.allSettled(
         myProjects.map(async (project) => {

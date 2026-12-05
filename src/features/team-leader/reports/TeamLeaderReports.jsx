@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 
 import {
+  Alert,
   Box,
   Typography,
   Card,
@@ -407,6 +408,10 @@ function TeamLeaderReports() {
 
   return (
     <Box>
+      {/* Preview notice */}
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: The backend has no endpoint for team reports yet, so the charts and tables below are samples.
+      </Alert>
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}

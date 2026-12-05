@@ -41,12 +41,11 @@ import {
 
 import { useAuth } from "../../../contexts/AuthContext";
 import {
-  getProjects,
   createProject,
   updateProjectStatus,
   deleteProject,
 } from "../../../services/projectService";
-import { getProjectTasks } from "../../../services/projectTaskService";
+import { getMyProjects } from "../../../services/managerService";
 
 const statusStyles = {
   NotStarted: {
@@ -168,31 +167,20 @@ function TeamLeaderProjects() {
     }
 
     try {
-      const response = await getProjects();
-      const allProjects = normalizeArray(response);
-
-      const leaderProjects = allProjects.filter((project) => {
-        const leaderId = getValue(project, "leaderId", "LeaderId");
-
-        return String(leaderId) === String(currentLeaderId);
-      });
+      // Scoped to this leader by the backend.
+      const response = await getMyProjects();
+      const leaderProjects = normalizeArray(response);
 
       setProjects(leaderProjects);
 
-      const progressResults = await Promise.all(
-        leaderProjects.map(async (project) => {
-          const projectId = getValue(project, "id", "Id");
+      const progressResults = leaderProjects.map((project) => {
+        const projectId = getValue(project, "id", "Id");
+        const tasks = normalizeArray(
+          getValue(project, "projectTasks", "ProjectTasks")
+        );
 
-          try {
-            const tasksResponse = await getProjectTasks(projectId);
-            const tasks = normalizeArray(tasksResponse);
-
-            return [projectId, calculateProgress(tasks)];
-          } catch {
-            return [projectId, 0];
-          }
-        })
-      );
+        return [projectId, calculateProgress(tasks)];
+      });
 
       setProjectProgress(Object.fromEntries(progressResults));
     } catch (error) {
