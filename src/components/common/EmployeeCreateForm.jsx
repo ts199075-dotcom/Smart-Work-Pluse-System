@@ -44,7 +44,7 @@ const initialForm = {
   governorate: "",
   city: "",
   gender: "",
-  role: "Employee",
+  role: "",
 };
 
 export default function EmployeeCreateForm({ onSuccess = null }) {
@@ -358,6 +358,8 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
             helperText={errors.role}
             fullWidth
           >
+            <MenuItem value="" sx={{ display: "none" }} />
+
             {allowedRoles.map((role) => (
               <MenuItem key={role.value} value={role.value}>
                 {role.label}
