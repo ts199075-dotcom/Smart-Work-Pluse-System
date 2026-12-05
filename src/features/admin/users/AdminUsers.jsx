@@ -48,6 +48,11 @@ import { useAppData } from "../../../hooks/useAppData";
 import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
 import adminService from "../../../services/adminService";
+import {
+  ROLE_TO_APP,
+  ROLE_TO_BACKEND,
+  mapMember,
+} from "../adminMappers";
 
 // ==============================
 // Constants
@@ -61,38 +66,9 @@ const ROLES = [
   { value: "admin", label: "Admin" },
 ];
 
-// The backend keeps its own role names (Employee, Manager, HR, Finance, Admin).
-// The page keeps the app's role values and translates in both directions.
-const ROLE_MAPPING = {
-  member: "Employee",
-  "team-leader": "Manager",
-  hr: "HR",
-  finance: "Finance",
-  admin: "Admin",
-};
+const ROLE_MAPPING = ROLE_TO_BACKEND;
 
-const ROLE_REVERSE_MAPPING = {
-  Employee: "member",
-  Manager: "team-leader",
-  HR: "hr",
-  Finance: "finance",
-  Admin: "admin",
-};
-
-// The backend user shape, mapped onto the fields this page already renders.
-const mapMember = (member) => ({
-  id: member.id,
-  name: member.fullName || "Unnamed user",
-  email: member.email || "",
-  phone: member.phone || "",
-  position: "",
-  department: member.department || "",
-  status: member.isActive ? "Active" : "Inactive",
-  joinDate: "",
-  role: ROLE_REVERSE_MAPPING[member.role] || "member",
-  managerName: member.managerName || "",
-  basicSalary: Number(member.basicSalary || 0),
-});
+const ROLE_REVERSE_MAPPING = ROLE_TO_APP;
 
 const emptyForm = {
   name: "",

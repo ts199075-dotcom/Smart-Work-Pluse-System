@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -12,6 +12,8 @@ import {
   TextField,
   MenuItem,
   InputAdornment,
+  Alert,
+  Button,
 } from "@mui/material";
 
 import {
@@ -26,6 +28,7 @@ import {
   EventNoteOutlined,
   AccessTimeRounded,
   WarningAmberRounded,
+  RestartAlt,
 } from "@mui/icons-material";
 
 import {
@@ -43,7 +46,8 @@ import {
   LabelList,
 } from "recharts";
 
-import { useAppData } from "../../../hooks/useAppData";
+import adminService from "../../../services/adminService";
+import { mapMember, mapProject } from "../adminMappers";
 import StatCard from "../../../components/common/StatCard";
 import { formatDate, formatNumber } from "../../../utils/formatters";
 
@@ -170,20 +174,12 @@ function ChartCard({
 // Project Row
 // ==============================
 
-function ProjectRow({
-  project,
-  employees,
-}) {
+function ProjectRow({ project }) {
   const progress = calculateProjectProgress(
     project.tasks || []
   );
 
-  const leader = employees.find(
-    (employee) => employee.id === project.leaderId
-  );
-
-  const members =
-    project.membersIds || project.memberIds || [];
+  const leaderName = project.leaderName || "Not assigned";
 
   const overdue = isProjectOverdue(project);
 
@@ -246,7 +242,7 @@ function ProjectRow({
           color="text.secondary"
           noWrap
         >
-          {leader?.name || "Not assigned"}
+          {leaderName}
         </Typography>
       </Box>
 
@@ -255,7 +251,7 @@ function ProjectRow({
           fontSize={12}
           color="text.secondary"
         >
-          {members.length}
+          {project.memberCount ?? "—"}
         </Typography>
       </Box>
 
@@ -307,10 +303,53 @@ function ProjectRow({
 // ==============================
 
 export default function AdminDashboard() {
-  const { employees, projects } = useAppData();
+  const [employees, setEmployees] = useState([]);
+  const [projects, setProjects] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+
+  const loadDashboard = async () => {
+    setLoading(true);
+
+    try {
+      const [membersResponse, projectsResponse] = await Promise.all([
+        adminService.getMembers(),
+        adminService.getProjects(),
+      ]);
+
+      setEmployees(
+        (Array.isArray(membersResponse) ? membersResponse : []).map(mapMember)
+      );
+
+      setProjects(
+        (Array.isArray(projectsResponse) ? projectsResponse : []).map(
+          mapProject
+        )
+      );
+
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load the admin dashboard:", loadError);
+
+      setEmployees([]);
+      setProjects([]);
+      setError(loadError.message || "Failed to load the admin dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadDashboard();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // ==============================
   // Employee Statistics
@@ -588,17 +627,48 @@ export default function AdminDashboard() {
           </Typography>
         </Box>
 
-        <Chip
-          label="Admin Dashboard"
-          color="primary"
-          variant="outlined"
-          sx={{
-            fontWeight: 700,
-            borderRadius: 2,
-            px: 0.5,
-          }}
-        />
+        <Stack direction="row" spacing={1.5} alignItems="center">
+          <Chip
+            label="Admin Dashboard"
+            color="primary"
+            variant="outlined"
+            sx={{
+              fontWeight: 700,
+              borderRadius: 2,
+              px: 0.5,
+            }}
+          />
+
+          <Button
+            variant="outlined"
+            startIcon={<RestartAlt />}
+            onClick={loadDashboard}
+            disabled={loading}
+            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+          >
+            Refresh
+          </Button>
+        </Stack>
       </Stack>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={loadDashboard}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
 
       {/* Statistics Cards */}
 
@@ -616,7 +686,7 @@ export default function AdminDashboard() {
       >
         <StatCard
           title="Total Employees"
-          value={formatNumber(totalEmployees)}
+          value={loading ? "..." : formatNumber(totalEmployees)}
           subtitle="Registered company employees"
           icon={<GroupsOutlined />}
           color="#2563EB"
@@ -625,8 +695,10 @@ export default function AdminDashboard() {
 
         <StatCard
           title="Active Projects"
-          value={formatNumber(activeProjects)}
-          subtitle={`${totalProjects} projects in total`}
+          value={loading ? "..." : formatNumber(activeProjects)}
+          subtitle={
+            loading ? "Loading from the backend" : `${totalProjects} projects in total`
+          }
           icon={<BusinessCenterOutlined />}
           color="#D97706"
           bgColor="#FFFBEB"
@@ -634,8 +706,10 @@ export default function AdminDashboard() {
 
         <StatCard
           title="Completed Projects"
-          value={formatNumber(completedProjects)}
-          subtitle={`${overallProgress}% average progress`}
+          value={loading ? "..." : formatNumber(completedProjects)}
+          subtitle={
+            loading ? "Loading from the backend" : `${overallProgress}% average progress`
+          }
           icon={<CheckCircleOutlineRounded />}
           color="#16A34A"
           bgColor="#F0FDF4"
@@ -643,8 +717,12 @@ export default function AdminDashboard() {
 
         <StatCard
           title="Tasks Completion"
-          value={`${taskCompletionRate}%`}
-          subtitle={`${completedTasks} of ${totalTasks} tasks completed`}
+          value={loading ? "..." : `${taskCompletionRate}%`}
+          subtitle={
+            loading
+              ? "Loading from the backend"
+              : `${completedTasks} of ${totalTasks} tasks completed`
+          }
           icon={<TrendingUpRounded />}
           color="#7C3AED"
           bgColor="#F5F3FF"
@@ -1230,11 +1308,7 @@ export default function AdminDashboard() {
               </Stack>
 
               {filteredProjects.map((project) => (
-                <ProjectRow
-                  key={project.id}
-                  project={project}
-                  employees={employees}
-                />
+                <ProjectRow key={project.id} project={project} />
               ))}
             </Box>
           </Box>
