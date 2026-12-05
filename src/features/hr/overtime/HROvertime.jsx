@@ -27,6 +27,10 @@ import PendingActions from "@mui/icons-material/PendingActions";
 import Search from "@mui/icons-material/Search";
 
 import PageHeader from "../../../components/common/PageHeader";
+import {
+  approveOvertimeSession,
+  rejectOvertimeSession,
+} from "../../../services/overtimeService";
 
 const initialRequests = [
   {
@@ -96,6 +100,8 @@ export default function HROvertime() {
   const [requests, setRequests] = useState(initialRequests);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [decidingId, setDecidingId] = useState(null);
+  const [feedback, setFeedback] = useState(null);
 
   const pending = requests.filter(
     (r) => r.status === "Pending"
@@ -120,10 +126,41 @@ export default function HROvertime() {
     return matchesSearch && matchesStatus;
   });
 
-  const updateStatus = (id, status) => {
-    setRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status } : r))
-    );
+  // Approve and reject call the real endpoints. They only run for a row that
+  // carries a backend session id; the sample rows below do not have one,
+  // because no endpoint lists other employees' sessions yet.
+  const handleDecision = async (request, approve) => {
+    if (!request.sessionId) return;
+
+    setDecidingId(request.sessionId);
+
+    try {
+      if (approve) {
+        await approveOvertimeSession(request.sessionId);
+      } else {
+        await rejectOvertimeSession(request.sessionId);
+      }
+
+      setRequests((prev) =>
+        prev.map((row) =>
+          row.sessionId === request.sessionId
+            ? { ...row, status: approve ? "Approved" : "Rejected" }
+            : row
+        )
+      );
+
+      setFeedback({
+        severity: "success",
+        text: approve ? "Overtime approved." : "Overtime rejected.",
+      });
+    } catch (decisionError) {
+      setFeedback({
+        severity: "error",
+        text: decisionError.message || "The decision was not saved.",
+      });
+    } finally {
+      setDecidingId(null);
+    }
   };
 
   const cards = [
@@ -162,8 +199,20 @@ export default function HROvertime() {
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
         Preview only: the backend has no HR endpoint to list overtime requests
-        yet, so the rows below are samples and the actions are disabled.
+        yet, so the rows below are samples. The approve and reject buttons are
+        wired to PUT /api/OvertimeSession/&#123;id&#125;/approve and /reject, but
+        they need a real session id, which only a listing endpoint can give.
       </Alert>
+
+      {feedback && (
+        <Alert
+          severity={feedback.severity}
+          onClose={() => setFeedback(null)}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {feedback.text}
+        </Alert>
+      )}
 
       {/* Statistics */}
       <Grid container spacing={2} mb={3}>
@@ -348,11 +397,16 @@ export default function HROvertime() {
                           size="small"
                           color="success"
                           variant="contained"
-                          disabled
-                          title="Preview only: no backend endpoint to approve overtime yet"
-                          onClick={() =>
-                            updateStatus(request.id, "Approved")
+                          disabled={
+                            !request.sessionId ||
+                            decidingId === request.sessionId
                           }
+                          title={
+                            request.sessionId
+                              ? "Approve this overtime session"
+                              : "Sample row: there is no session id to approve until the backend lists HR overtime requests"
+                          }
+                          onClick={() => handleDecision(request, true)}
                         >
                           Approve
                         </Button>
@@ -361,11 +415,16 @@ export default function HROvertime() {
                           size="small"
                           color="error"
                           variant="outlined"
-                          disabled
-                          title="Preview only: no backend endpoint to reject overtime yet"
-                          onClick={() =>
-                            updateStatus(request.id, "Rejected")
+                          disabled={
+                            !request.sessionId ||
+                            decidingId === request.sessionId
                           }
+                          title={
+                            request.sessionId
+                              ? "Reject this overtime session"
+                              : "Sample row: there is no session id to reject until the backend lists HR overtime requests"
+                          }
+                          onClick={() => handleDecision(request, false)}
                         >
                           Reject
                         </Button>

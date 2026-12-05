@@ -75,9 +75,6 @@ const hrService = {
 
   getCardById: (id) => requestHr(`/ShowCardById/${id}`, { method: "GET" }),
 
-  cancelCard: (cardId) =>
-    apiRequest(`/Card/cancel/${cardId}`, { method: "PUT" }),
-
   // Needs a session id, which no HR endpoint can list yet.
   approveOvertimeSession: (sessionId) =>
     apiRequest(`/OvertimeSession/${sessionId}/approve`, { method: "PUT" }),

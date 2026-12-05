@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -32,10 +32,9 @@ import {
   ChevronRightRounded,
   DownloadRounded,
   SearchRounded,
-  LoginRounded,
-  LogoutRounded,
 } from "@mui/icons-material";
 
+import AttendanceCheckInPanel from "../../../components/attendance/AttendanceCheckInPanel";
 import StatCard from "../../../components/common/StatCard";
 import { useAuth } from "../../../contexts/AuthContext";
 import { getMyAttendance } from "../../../services/attendanceService";
@@ -287,50 +286,42 @@ function TeamLeaderAttendance() {
   );
 
   // Fetch attendance records from backend
-  useEffect(() => {
-    let isMounted = true;
+  const loadAttendance = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-    const loadAttendance = async () => {
-      try {
-        setLoading(true);
-        setError("");
+      const response = await getMyAttendance();
 
-        const response = await getMyAttendance();
+      const records =
+        Array.isArray(response)
+          ? response
+          : Array.isArray(response?.data)
+            ? response.data
+            : Array.isArray(response?.Data)
+              ? response.Data
+              : [];
 
-        const records =
-          Array.isArray(response)
-            ? response
-            : Array.isArray(response?.data)
-              ? response.data
-              : Array.isArray(response?.Data)
-                ? response.Data
-                : [];
-
-        if (isMounted) {
-          setAttendanceRecords(prepareAttendanceRecords(records));
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(
-            err?.response?.data?.message ||
-            err?.response?.data?.Message ||
-            err?.message ||
-            "Failed to load attendance records."
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadAttendance();
-
-    return () => {
-      isMounted = false;
-    };
+      setAttendanceRecords(prepareAttendanceRecords(records));
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+        err?.response?.data?.Message ||
+        err?.message ||
+        "Failed to load attendance records."
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadAttendance();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadAttendance]);
 
   const currentMonthDate = new Date(
     new Date().getFullYear(),
@@ -430,11 +421,6 @@ function TeamLeaderAttendance() {
       return matchesStatus && matchesSearch;
     });
   }, [monthRecords, selectedStatus, searchTerm]);
-
-  // Find today's attendance record
-  const todayRecord = attendanceRecords.find(
-    (record) => record.dateKey === getDateKey(new Date().toISOString())
-  );
 
   // Employee information from AuthContext
   const employeeName =
@@ -572,6 +558,12 @@ function TeamLeaderAttendance() {
       )}
 
       {loading && <LinearProgress sx={{ mb: 3, borderRadius: 2 }} />}
+
+      <AttendanceCheckInPanel
+        title="Today's Attendance"
+        subtitle="Your check-in and check-out information for today."
+        onChanged={loadAttendance}
+      />
 
       {/* Employee Information */}
       <Card
@@ -711,127 +703,6 @@ function TeamLeaderAttendance() {
           </Stack>
         </Card>
       </Box>
-
-      {/* Today's Attendance */}
-      <Card
-        elevation={0}
-        sx={{
-          p: 3,
-          mb: 3,
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 3,
-        }}
-      >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={2}
-          sx={{
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            mb: 3,
-          }}
-        >
-          <Box>
-            <Typography variant="h6" fontWeight={700}>
-              Today's Attendance
-            </Typography>
-
-            <Typography color="text.secondary" fontSize={13}>
-              Your check-in and check-out information for today.
-            </Typography>
-          </Box>
-
-          <Chip
-            label={todayRecord?.status || "No Attendance"}
-            color={
-              todayRecord?.status === "Present"
-                ? "success"
-                : todayRecord?.status === "Late" ||
-                    todayRecord?.status === "Very Late"
-                  ? "warning"
-                  : "default"
-            }
-          />
-        </Stack>
-
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-            gap: 2,
-          }}
-        >
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 2,
-              backgroundColor: "#F0FDF4",
-            }}
-          >
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{ alignItems: "center" }}
-            >
-              <LoginRounded sx={{ color: "#16A34A", fontSize: 28 }} />
-
-              <Box>
-                <Typography color="text.secondary" fontSize={12}>
-                  Check In
-                </Typography>
-
-                <Typography variant="h5" fontWeight={700}>
-                  {todayRecord?.checkIn || "--"}
-                </Typography>
-              </Box>
-            </Stack>
-          </Box>
-
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 2,
-              backgroundColor: "#EFF6FF",
-            }}
-          >
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{ alignItems: "center" }}
-            >
-              <LogoutRounded sx={{ color: "#2563EB", fontSize: 28 }} />
-
-              <Box>
-                <Typography color="text.secondary" fontSize={12}>
-                  Check Out
-                </Typography>
-
-                <Typography variant="h5" fontWeight={700}>
-                  {todayRecord?.checkOut || "--"}
-                </Typography>
-              </Box>
-            </Stack>
-          </Box>
-
-          <Box
-            sx={{
-              gridColumn: { xs: "auto", sm: "1 / -1" },
-              p: 2,
-              borderRadius: 2,
-              backgroundColor: "#F8FAFC",
-            }}
-          >
-            <Typography color="text.secondary" fontSize={12}>
-              Total Working Hours
-            </Typography>
-
-            <Typography variant="h5" fontWeight={700}>
-              {todayRecord?.hours || "--"}
-            </Typography>
-          </Box>
-        </Box>
-      </Card>
 
       {/* Attendance Rules */}
       <Card

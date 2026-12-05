@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Alert,
@@ -30,32 +30,37 @@ import {
 
 import StatCard from "../../../components/common/StatCard";
 import cardService from "../../../services/cardService";
-import { formatCurrency } from "../../../utils/formatters";
+import { getMyAttendance } from "../../../services/attendanceService";
+import {
+  getCardColor,
+  getCardStatusLabel,
+} from "../../../utils/cardStyles";
+import {
+  formatTime,
+  getValue,
+  normalizeAttendanceRecord,
+} from "../../../utils/attendance";
 
-const statusStyles = {
-  Unpaid: { color: "#B45309", background: "#FEF3C7" },
-  Paid: { color: "#15803D", background: "#DCFCE7" },
-  "Not available": { color: "#64748B", background: "#F1F5F9" },
+const attendanceStatusColor = (status) => {
+  switch (status) {
+    case "Present":
+      return "success";
+
+    case "Late":
+    case "Very Late":
+      return "warning";
+
+    case "Absent":
+    case "Unpaid Absence":
+      return "error";
+
+    case "On Leave":
+      return "info";
+
+    default:
+      return "default";
+  }
 };
-
-function StatusChip({ status }) {
-  const style = statusStyles[status] || statusStyles["Not available"];
-
-  return (
-    <Chip
-      label={status}
-      size="small"
-      sx={{
-        height: 23,
-        fontSize: 10,
-        fontWeight: 600,
-        borderRadius: 1.5,
-        color: style.color,
-        bgcolor: style.background,
-      }}
-    />
-  );
-}
 
 const formatDate = (date) => {
   if (!date) return "Not specified";
@@ -71,45 +76,8 @@ const formatDate = (date) => {
   });
 };
 
-const getFineType = (type) => {
-  const value = Number(type);
-
-  if (value === 1) return "Black card fine";
-  if (value === 2) return "Blue card fine";
-
-  return "Fine";
-};
-
-const getFineStatus = (status) => {
-  const value = Number(status);
-
-  if (value === 1) return "Unpaid";
-  if (value === 2) return "Paid";
-
-  return "Not available";
-};
-
-// CardColor on the backend: 1 Green, 2 Blue, 3 Black, 4 Yellow.
-const CARD_COLORS = {
-  1: { label: "Green", color: "#15803D", bg: "#DCFCE7" },
-  2: { label: "Blue", color: "#1D4ED8", bg: "#DBEAFE" },
-  3: { label: "Black", color: "#0F172A", bg: "#E2E8F0" },
-  4: { label: "Yellow", color: "#B45309", bg: "#FEF3C7" },
-};
-
-// CardStatus on the backend: 1 Active, 2 Cancelled, 3 Settled.
-const CARD_STATUSES = {
-  1: "Active",
-  2: "Cancelled",
-  3: "Settled",
-};
-
 function CardColorChip({ color }) {
-  const style = CARD_COLORS[Number(color)] || {
-    label: "Unknown",
-    color: "#64748B",
-    bg: "#F1F5F9",
-  };
+  const style = getCardColor(color);
 
   return (
     <Chip
@@ -127,46 +95,10 @@ function CardColorChip({ color }) {
   );
 }
 
-// The backend has no endpoint for a member's own fines yet: there is no
-// FineController, and /api/Fine/GetAllFine returns 404. Until one exists the
-// page shows sample rows and says so, instead of failing on every load.
-const PREVIEW_FINES = [
-  {
-    id: "preview-1",
-    type: 2,
-    amount: 100,
-    status: 1,
-    issuedAt: "2026-11-18",
-    dueDate: "2026-11-30",
-    method: "Cash",
-    blocksCheckIn: false,
-  },
-  {
-    id: "preview-2",
-    type: 1,
-    amount: 150,
-    status: 1,
-    issuedAt: "2026-11-24",
-    dueDate: "2026-12-08",
-    method: "Payroll",
-    blocksCheckIn: true,
-  },
-  {
-    id: "preview-3",
-    type: 2,
-    amount: 100,
-    status: 2,
-    issuedAt: "2026-10-30",
-    dueDate: "2026-11-10",
-    method: "Cash",
-    blocksCheckIn: false,
-  },
-];
-
+// The backend has no endpoint for a member's own fines (there is no
+// FineController, and /api/Fine/GetAllFine returns 404), so this page never
+// invents fine rows. The fines section states that it is unavailable instead.
 function MemberFinesRewards() {
-  const [fines] = useState(PREVIEW_FINES);
-  const [loading] = useState(false);
-  const [error] = useState("");
   const [cards, setCards] = useState([]);
   const [cardsLoading, setCardsLoading] = useState(true);
   const [cardsError, setCardsError] = useState("");
@@ -177,9 +109,46 @@ function MemberFinesRewards() {
     message: "",
   });
 
-  const fetchFines = () => {
-    setSnackbar({ open: true, message: "Preview data only." });
-  };
+  const [records, setRecords] = useState([]);
+  const [recordsLoading, setRecordsLoading] = useState(true);
+  const [recordsError, setRecordsError] = useState("");
+
+  const fetchRecords = useCallback(async () => {
+    setRecordsLoading(true);
+
+    try {
+      const response = await getMyAttendance();
+      const list = getValue(response, "data", "Data");
+
+      if (!Array.isArray(list)) {
+        throw new Error("Invalid attendance response from server.");
+      }
+
+      setRecords(
+        list
+          .map(normalizeAttendanceRecord)
+          .sort((first, second) =>
+            String(second.date).localeCompare(String(first.date))
+          )
+      );
+      setRecordsError("");
+    } catch (loadError) {
+      setRecords([]);
+      setRecordsError(
+        loadError.message || "Failed to load your attendance records."
+      );
+    } finally {
+      setRecordsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRecords();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [fetchRecords]);
 
   const fetchCards = useCallback(async () => {
     setCardsLoading(true);
@@ -203,6 +172,11 @@ function MemberFinesRewards() {
     return () => clearTimeout(timer);
   }, [fetchCards]);
 
+  const refreshAll = () => {
+    fetchCards();
+    fetchRecords();
+  };
+
   const handleSettle = async () => {
     setSettling(true);
 
@@ -221,32 +195,6 @@ function MemberFinesRewards() {
       setSettling(false);
     }
   };
-
-  const unpaidFines = useMemo(
-    () => fines.filter((fine) => Number(fine.status) === 1),
-    [fines]
-  );
-
-  const paidFines = useMemo(
-    () => fines.filter((fine) => Number(fine.status) === 2),
-    [fines]
-  );
-
-  const unpaidTotal = useMemo(
-    () =>
-      unpaidFines.reduce(
-        (total, fine) => total + Number(fine.amount || 0),
-        0
-      ),
-    [unpaidFines]
-  );
-
-  const hasBlockingFine = unpaidFines.some(
-    (fine) => fine.blocksCheckIn === true || fine.BlocksCheckIn === true
-  );
-
-  const getValue = (item, camelCase, pascalCase) =>
-    item?.[camelCase] ?? item?.[pascalCase];
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -272,8 +220,8 @@ function MemberFinesRewards() {
           variant="outlined"
           size="small"
           startIcon={<RefreshRounded />}
-          onClick={fetchFines}
-          disabled={loading}
+          onClick={refreshAll}
+          disabled={cardsLoading || recordsLoading}
           sx={{
             textTransform: "none",
             borderRadius: 1.5,
@@ -286,41 +234,9 @@ function MemberFinesRewards() {
 
       {/* Preview notice */}
       <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
-        Preview only: your own fines are not available from the backend yet.
-        The rows below are samples.
+        Fines and rewards are not available from the backend yet. Your
+        attendance cards and attendance records below are live.
       </Alert>
-
-      {/* Information Alert */}
-      {!loading && !error && (
-        <Alert
-          severity={hasBlockingFine ? "warning" : "success"}
-          icon={
-            hasBlockingFine ? (
-              <WarningAmberRounded sx={{ fontSize: 17 }} />
-            ) : (
-              <CheckCircleRounded sx={{ fontSize: 17 }} />
-            )
-          }
-          sx={{
-            py: 0,
-            mb: 2,
-            borderRadius: 1.5,
-            alignItems: "center",
-            "& .MuiAlert-message": {
-              py: 0.8,
-              fontSize: 12,
-            },
-            "& .MuiAlert-icon": {
-              py: 0.8,
-              mr: 1,
-            },
-          }}
-        >
-          {hasBlockingFine
-            ? "You have an unpaid fine that blocks your check-in."
-            : "No fine is currently blocking your check-in."}
-        </Alert>
-      )}
 
       {/* Summary Cards */}
       <Box
@@ -336,10 +252,8 @@ function MemberFinesRewards() {
       >
         <StatCard
           title="Unpaid fines"
-          value={formatCurrency(unpaidTotal)}
-          subtitle={`${unpaidFines.length} unpaid ${
-            unpaidFines.length === 1 ? "fine" : "fines"
-          }`}
+          value="—"
+          subtitle="Not available from the backend yet"
           icon={<WarningAmberRounded />}
           color="#D97706"
           bg="#FEF3C7"
@@ -349,15 +263,8 @@ function MemberFinesRewards() {
 
         <StatCard
           title="Paid fines"
-          value={formatCurrency(
-            paidFines.reduce(
-              (total, fine) => total + Number(fine.amount || 0),
-              0
-            )
-          )}
-          subtitle={`${paidFines.length} paid ${
-            paidFines.length === 1 ? "fine" : "fines"
-          }`}
+          value="—"
+          subtitle="Not available from the backend yet"
           icon={<AccountBalanceWalletRounded />}
           color="#2563EB"
           bg="#DBEAFE"
@@ -405,25 +312,6 @@ function MemberFinesRewards() {
           </Stack>
         </Card>
       </Box>
-
-      {/* Error */}
-      {error && (
-        <Alert
-          severity="error"
-          sx={{ mb: 2, borderRadius: 2 }}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={fetchFines}
-            >
-              Retry
-            </Button>
-          }
-        >
-          {error}
-        </Alert>
-      )}
 
       {/* My attendance cards - live from GET /api/Card/GetAllCards */}
       <Card
@@ -552,10 +440,163 @@ function MemberFinesRewards() {
                 </Typography>
 
                 <Typography fontSize={11} color="text.secondary">
-                  {CARD_STATUSES[Number(card.status)] || "Unknown"}
+                  {getCardStatusLabel(card.status)}
                 </Typography>
               </Box>
             ))}
+          </>
+        )}
+      </Card>
+
+      {/* My attendance records - live from
+          GET /api/AttendanceRecordAndCard/GetAllAttendanceRecords */}
+      <Card
+        elevation={0}
+        sx={{
+          p: 2.25,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2.5,
+          mb: 2.5,
+          minWidth: 0,
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={1}
+          mb={2}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <ReceiptLongRounded color="primary" fontSize="small" />
+
+            <Typography fontSize={16} fontWeight={700}>
+              My attendance records
+            </Typography>
+
+            <Chip
+              label="Live"
+              size="small"
+              color="success"
+              variant="outlined"
+              sx={{ height: 20, fontSize: 10 }}
+            />
+          </Stack>
+
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={fetchRecords}
+            disabled={recordsLoading}
+            sx={{ textTransform: "none", borderRadius: 1.5 }}
+          >
+            Refresh
+          </Button>
+        </Stack>
+
+        {recordsLoading ? (
+          <Box py={4} display="flex" justifyContent="center">
+            <CircularProgress size={26} />
+          </Box>
+        ) : recordsError ? (
+          <Alert
+            severity="error"
+            sx={{ borderRadius: 1.5 }}
+            action={
+              <Button color="inherit" size="small" onClick={fetchRecords}>
+                Retry
+              </Button>
+            }
+          >
+            {recordsError}
+          </Alert>
+        ) : records.length === 0 ? (
+          <Box textAlign="center" py={4}>
+            <ReceiptLongRounded
+              sx={{ fontSize: 34, color: "text.disabled", mb: 1 }}
+            />
+
+            <Typography fontSize={13} fontWeight={600}>
+              No attendance records yet
+            </Typography>
+
+            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+              Records appear here after your first check-in.
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <Box
+              sx={{
+                display: { xs: "none", md: "grid" },
+                gridTemplateColumns: "1fr 1fr 1fr 1fr",
+                gap: 1,
+                pb: 1.25,
+              }}
+            >
+              {["DATE", "CHECK IN", "CHECK OUT", "STATUS"].map((item) => (
+                <Typography
+                  key={item}
+                  fontSize={10}
+                  fontWeight={700}
+                  color="text.secondary"
+                >
+                  {item}
+                </Typography>
+              ))}
+            </Box>
+
+            <Divider />
+
+            {records.slice(0, 10).map((record) => (
+              <Box
+                key={`${record.id}-${record.date}`}
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr 1fr",
+                    md: "1fr 1fr 1fr 1fr",
+                  },
+                  gap: 1,
+                  alignItems: "center",
+                  py: 1.5,
+                }}
+              >
+                <Typography fontSize={12}>{formatDate(record.date)}</Typography>
+
+                <Typography fontSize={12}>
+                  {formatTime(record.checkInTime)}
+                </Typography>
+
+                <Typography fontSize={12}>
+                  {formatTime(record.checkOutTime)}
+                </Typography>
+
+                <Box>
+                  <Chip
+                    label={record.status}
+                    size="small"
+                    color={attendanceStatusColor(record.status)}
+                    variant={
+                      record.status === "Not reported" ? "outlined" : "filled"
+                    }
+                    sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
+                  />
+                </Box>
+              </Box>
+            ))}
+
+            {records.length > 10 && (
+              <Typography fontSize={10} color="text.secondary" mt={1}>
+                Showing the 10 most recent of {records.length} records.
+              </Typography>
+            )}
+
+            <Typography fontSize={10} color="text.secondary" mt={1}>
+              The backend does not send the attendance status yet, so a row that
+              arrives without one is shown as Not reported.
+            </Typography>
           </>
         )}
       </Card>
@@ -591,149 +632,26 @@ function MemberFinesRewards() {
             </Typography>
           </Stack>
 
-          {loading ? (
-            <Box py={5} display="flex" justifyContent="center">
-              <CircularProgress size={28} />
-            </Box>
-          ) : !error && fines.length === 0 ? (
-            <Box textAlign="center" py={5}>
-              <CheckCircleRounded
-                sx={{ fontSize: 38, color: "success.main", mb: 1 }}
-              />
+          <Box textAlign="center" py={5}>
+            <WarningAmberRounded
+              sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
+            />
 
-              <Typography fontSize={14} fontWeight={600}>
-                No fines found
-              </Typography>
+            <Typography fontSize={14} fontWeight={600}>
+              Fines are not available yet
+            </Typography>
 
-              <Typography fontSize={12} color="text.secondary" mt={0.5}>
-                You currently have no recorded fines.
-              </Typography>
-            </Box>
-          ) : (
-            !error && (
-              <>
-                {/* Table Header */}
-                <Box
-                  sx={{
-                    display: { xs: "none", md: "grid" },
-                    gridTemplateColumns: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
-                    gap: 1,
-                    pb: 1.25,
-                  }}
-                >
-                  {["TYPE", "AMOUNT", "DUE", "STATUS", "ACTION"].map(
-                    (item) => (
-                      <Typography
-                        key={item}
-                        fontSize={10}
-                        fontWeight={700}
-                        color="text.secondary"
-                      >
-                        {item}
-                      </Typography>
-                    )
-                  )}
-                </Box>
-
-                <Divider />
-
-                {fines.map((fine) => {
-                  const id = getValue(fine, "id", "Id");
-                  const type = getValue(fine, "type", "Type");
-                  const amount = getValue(fine, "amount", "Amount");
-                  const status = getValue(fine, "status", "Status");
-                  const issuedAt = getValue(fine, "issuedAt", "IssuedAt");
-                  const dueDate = getValue(fine, "dueDate", "DueDate");
-                  const method = getValue(fine, "method", "Method");
-
-                  const fineStatus = getFineStatus(status);
-
-                  return (
-                    <Box
-                      key={id}
-                      sx={{
-                        display: "grid",
-                        gridTemplateColumns: {
-                          xs: "1fr 1fr",
-                          md: "1.4fr 0.8fr 1fr 0.8fr 0.8fr",
-                        },
-                        gap: 1,
-                        alignItems: "center",
-                        py: 1.5,
-                      }}
-                    >
-                      <Box>
-                        <Typography fontSize={12} fontWeight={600}>
-                          {getFineType(type)}
-                        </Typography>
-
-                        <Typography
-                          fontSize={10}
-                          color="text.secondary"
-                          mt={0.4}
-                        >
-                          {method || `Issued ${formatDate(issuedAt)}`}
-                        </Typography>
-                      </Box>
-
-                      <Typography fontSize={12} fontWeight={600}>
-                        {formatCurrency(amount)}
-                      </Typography>
-
-                      <Typography fontSize={11}>
-                        {formatDate(dueDate)}
-                      </Typography>
-
-                      <Box>
-                        <StatusChip status={fineStatus} />
-                      </Box>
-
-                      <Box>
-                        {fineStatus === "Unpaid" ? (
-                          <Button
-                            variant="outlined"
-                            size="small"
-                            disabled
-                            sx={{
-                              minWidth: 0,
-                              px: 1,
-                              py: 0.45,
-                              fontSize: 10,
-                              borderRadius: 1.5,
-                              textTransform: "none",
-                            }}
-                          >
-                            Pay unavailable
-                          </Button>
-                        ) : (
-                          <Button
-                            size="small"
-                            startIcon={
-                              <ReceiptLongRounded sx={{ fontSize: 14 }} />
-                            }
-                            onClick={() =>
-                              setSnackbar({
-                                open: true,
-                                message: `Fine #${id} · ${method || "Payment method not specified"}`,
-                              })
-                            }
-                            sx={{
-                              minWidth: 0,
-                              px: 0.5,
-                              fontSize: 10,
-                              textTransform: "none",
-                            }}
-                          >
-                            Details
-                          </Button>
-                        )}
-                      </Box>
-                    </Box>
-                  );
-                })}
-              </>
-            )
-          )}
+            <Typography
+              fontSize={12}
+              color="text.secondary"
+              mt={0.5}
+              maxWidth={290}
+              mx="auto"
+            >
+              The backend has no endpoint that returns a member&apos;s own
+              fines, so this section shows nothing instead of sample rows.
+            </Typography>
+          </Box>
         </Card>
 
         {/* Rewards */}

@@ -31,3 +31,18 @@ export const createOvertimeSession = async (data) => {
     body: JSON.stringify(data),
   });
 };
+// Admin, Manager and HR can approve or reject a session by id
+// (OvertimeSessionController.cs:129 and :158). There is still no endpoint that
+// lists other employees' sessions, so these two are only usable once the
+// caller holds a real session id.
+export const approveOvertimeSession = (id) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/${id}/approve`, {
+    method: "PUT",
+  });
+};
+
+export const rejectOvertimeSession = (id) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/${id}/reject`, {
+    method: "PUT",
+  });
+};

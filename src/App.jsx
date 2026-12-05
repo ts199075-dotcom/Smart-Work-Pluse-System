@@ -60,6 +60,7 @@ import AdminDisciplinary from "./features/admin/disciplinary/AdminDisciplinary";
 
 // Finance Pages
 import FinanceDashboard from "./features/finance/dashboard/FinanceDashboard";
+import FinanceAttendance from "./features/finance/attendance/FinanceAttendance";
 import FinanceSalaries from "./features/finance/salaries/FinanceSalaries";
 import FinancePayroll from "./features/finance/Payroll/FinancePayroll";
 import FinanceOvertime from "./features/finance/Overtime/FinanceOvertime";
@@ -160,6 +161,7 @@ function getPageByRole(
   if (role === USER_ROLES.FINANCE) {
     switch (path) {
       case "/dashboard": return <FinanceDashboard />;
+      case "/attendance": return <FinanceAttendance />;
       case "/salaries": return <FinanceSalaries />;
       case "/payroll": return <FinancePayroll />;
       case "/overtime": return <FinanceOvertime />;

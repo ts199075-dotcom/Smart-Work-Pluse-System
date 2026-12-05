@@ -63,6 +63,7 @@ export const navigationConfig = {
 
   [USER_ROLES.FINANCE]: [
     { label: "Dashboard", path: "/dashboard" },
+    { label: "My Attendance", path: "/attendance" },
     { label: "Salaries", path: "/salaries" },
     { label: "Payroll", path: "/payroll" },
     { label: "Overtime", path: "/overtime" },

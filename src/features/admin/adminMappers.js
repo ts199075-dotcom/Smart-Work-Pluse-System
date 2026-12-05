@@ -1,3 +1,5 @@
+import { getStatusLabel } from "../../utils/attendance";
+
 // The admin pages were built on local sample data. The backend answers with
 // its own shapes and its own vocabulary, so everything that comes back is
 // translated here into the shapes those pages already render.
@@ -98,16 +100,25 @@ export const mapProject = (project) => ({
 
 // Backend: Present, Late, Absent, Leave. The analytics page expects the
 // lowercase form and the attendance page prints its own labels.
-export const mapAttendanceRecord = (record) => ({
+export const mapAttendanceRecord = (record) => {
+  // AttendanceStatus arrives as the numeric StatusRecord field. The backend
+  // declares it but never assigns it yet, so an unset row reads as
+  // "Not reported" instead of a blank chip.
+  const statusLabel = getStatusLabel(
+    record.statusRecord ?? record.StatusRecord ?? record.status
+  );
+
+  return {
   id: record.id,
   employeeId: record.username || "",
   username: record.username || "Unknown employee",
   date: toDateOnly(record.date),
-  status: String(record.status || "").toLowerCase(),
-  statusLabel: record.status || "—",
+  status: String(statusLabel).toLowerCase(),
+  statusLabel,
   checkIn: toTimeLabel(record.checkInTime),
   checkOut: toTimeLabel(record.checkOutTime),
   checkInTime: record.checkInTime || null,
   checkOutTime: record.checkOutTime || null,
   isLeaveDay: Boolean(record.isLeaveDay),
-});
+  };
+};

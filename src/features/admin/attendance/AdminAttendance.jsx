@@ -38,6 +38,7 @@ import {
   VisibilityOutlined,
 } from "@mui/icons-material";
 
+import AttendanceCheckInPanel from "../../../components/attendance/AttendanceCheckInPanel";
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
@@ -49,10 +50,11 @@ const STATUS_FILTERS = [
   "All",
   "Present",
   "Late",
-  "Verylate",
+  "Very Late",
   "Absent",
-  "OnLeave",
-  "UnpaidAbsence",
+  "On Leave",
+  "Unpaid Absence",
+  "Not reported",
 ];
 
 const statusColor = (status) => {
@@ -61,14 +63,14 @@ const statusColor = (status) => {
       return "success";
 
     case "Late":
-    case "Verylate":
+    case "Very Late":
       return "warning";
 
     case "Absent":
-    case "UnpaidAbsence":
+    case "Unpaid Absence":
       return "error";
 
-    case "OnLeave":
+    case "On Leave":
       return "info";
 
     default:
@@ -88,6 +90,7 @@ export default function AdminAttendance({
   fetchRecords = adminService.getAttendanceRecords,
   fetchRecordById = adminService.getAttendanceRecordById,
   allowDelete = true,
+  showSelfAttendance = true,
 }) {
   const [records, setRecords] = useState([]);
 
@@ -161,11 +164,11 @@ export default function AdminAttendance({
     ).length;
 
     const late = records.filter((record) =>
-      ["Late", "Verylate"].includes(record.statusLabel)
+      ["Late", "Very Late"].includes(record.statusLabel)
     ).length;
 
     const absent = records.filter((record) =>
-      ["Absent", "UnpaidAbsence"].includes(record.statusLabel)
+      ["Absent", "Unpaid Absence"].includes(record.statusLabel)
     ).length;
 
     return {
@@ -247,6 +250,14 @@ export default function AdminAttendance({
           </Button>
         }
       />
+
+      {showSelfAttendance && (
+        <AttendanceCheckInPanel
+          title="My Attendance Today"
+          subtitle="Record your own check-in and check-out. The table below is the employee view."
+          onChanged={loadRecords}
+        />
+      )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
         {notice}

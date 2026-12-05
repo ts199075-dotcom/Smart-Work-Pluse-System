@@ -12,7 +12,6 @@ export default function HRFinesRewards() {
       fetchCards={hrService.getCards}
       fetchCardById={hrService.getCardById}
       showFines={false}
-      onCancelCard={hrService.cancelCard}
     />
   );
 }

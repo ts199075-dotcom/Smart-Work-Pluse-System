@@ -31,6 +31,10 @@ const cardService = {
   // Settles every active card the member owns. No id needed.
   settleMyCards: () =>
     apiRequest(`${CARD_ENDPOINT}/settle`, { method: "PUT" }),
+
+  // Cancels one card by id. Allowed for the Admin and HR roles on the backend.
+  cancelCard: (cardId) =>
+    apiRequest(`${CARD_ENDPOINT}/cancel/${cardId}`, { method: "PUT" }),
 };
 
 export default cardService;

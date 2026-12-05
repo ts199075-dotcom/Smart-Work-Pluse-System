@@ -32,6 +32,10 @@ import {
 } from "@mui/material";
 
 import StatCard from "../../../components/common/StatCard";
+import {
+  approveOvertimeSession,
+  rejectOvertimeSession,
+} from "../../../services/overtimeService";
 
 import {
   AccessTimeRounded,
@@ -155,6 +159,8 @@ function TeamLeaderOvertime() {
   const [activeTab, setActiveTab] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequest, setSelectedRequest] = useState(null);
+  const [decidingId, setDecidingId] = useState(null);
+  const [feedback, setFeedback] = useState(null);
 
   const summary = useMemo(() => {
     return {
@@ -181,18 +187,47 @@ function TeamLeaderOvertime() {
     });
   }, [requests, activeTab, searchTerm]);
 
-  const updateRequestStatus = (id, status) => {
-    setRequests((currentRequests) =>
-      currentRequests.map((request) =>
-        request.id === id ? { ...request, status } : request
-      )
-    );
+  // Approve and reject call the real endpoints. They only run for a row that
+  // carries a backend session id; the sample rows below have none, because no
+  // endpoint lists a manager's team overtime yet.
+  const handleDecision = async (request, approve) => {
+    if (!request?.sessionId) return;
 
-    setSelectedRequest((currentRequest) =>
-      currentRequest?.id === id
-        ? { ...currentRequest, status }
-        : currentRequest
-    );
+    setDecidingId(request.sessionId);
+
+    try {
+      if (approve) {
+        await approveOvertimeSession(request.sessionId);
+      } else {
+        await rejectOvertimeSession(request.sessionId);
+      }
+
+      const status = approve ? "Approved" : "Rejected";
+
+      setRequests((currentRequests) =>
+        currentRequests.map((row) =>
+          row.sessionId === request.sessionId ? { ...row, status } : row
+        )
+      );
+
+      setSelectedRequest((currentRequest) =>
+        currentRequest?.sessionId === request.sessionId
+          ? { ...currentRequest, status }
+          : currentRequest
+      );
+
+      setFeedback({
+        severity: "success",
+        text: approve ? "Overtime approved." : "Overtime rejected.",
+      });
+    } catch (decisionError) {
+      setFeedback({
+        severity: "error",
+        text: decisionError.message || "The decision was not saved.",
+      });
+    } finally {
+      setDecidingId(null);
+    }
   };
 
   const handleCloseDetails = () => {
@@ -208,8 +243,22 @@ function TeamLeaderOvertime() {
     <Box>
       {/* Preview notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: The backend has no endpoint that lists a manager's team overtime, so nothing here can be approved yet. Approve and reject endpoints exist (PUT /api/OvertimeSession/&#123;id&#125;/approve and /reject) but they need a session id that only a listing endpoint can provide.
+        Preview only: the backend has no endpoint that lists a manager&apos;s
+        team overtime, so the rows below are samples. The approve and reject
+        actions are wired to PUT /api/OvertimeSession/&#123;id&#125;/approve and
+        /reject, but they need a real session id, which only a listing endpoint
+        can provide.
       </Alert>
+
+      {feedback && (
+        <Alert
+          severity={feedback.severity}
+          onClose={() => setFeedback(null)}
+          sx={{ mb: 3 }}
+        >
+          {feedback.text}
+        </Alert>
+      )}
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -446,11 +495,16 @@ function TeamLeaderOvertime() {
                             <IconButton
                               size="small"
                               color="success"
-                              disabled
-                              onClick={() =>
-                                updateRequestStatus(request.id, "Approved")
+                              disabled={
+                                !request.sessionId ||
+                                decidingId === request.sessionId
                               }
-                              title="Preview only: approving is not available yet"
+                              onClick={() => handleDecision(request, true)}
+                              title={
+                                request.sessionId
+                                  ? "Approve this overtime session"
+                                  : "Sample row: there is no session id to approve until the backend lists team overtime"
+                              }
                             >
                               <CheckCircleRounded fontSize="small" />
                             </IconButton>
@@ -458,11 +512,16 @@ function TeamLeaderOvertime() {
                             <IconButton
                               size="small"
                               color="error"
-                              disabled
-                              onClick={() =>
-                                updateRequestStatus(request.id, "Rejected")
+                              disabled={
+                                !request.sessionId ||
+                                decidingId === request.sessionId
                               }
-                              title="Preview only: rejecting is not available yet"
+                              onClick={() => handleDecision(request, false)}
+                              title={
+                                request.sessionId
+                                  ? "Reject this overtime session"
+                                  : "Sample row: there is no session id to reject until the backend lists team overtime"
+                              }
                             >
                               <CancelRounded fontSize="small" />
                             </IconButton>
@@ -636,10 +695,11 @@ function TeamLeaderOvertime() {
                   <Button
                     color="error"
                     variant="outlined"
-                    disabled
-                    onClick={() => {
-                      updateRequestStatus(selectedRequest.id, "Rejected");
-                    }}
+                    disabled={
+                      !selectedRequest.sessionId ||
+                      decidingId === selectedRequest.sessionId
+                    }
+                    onClick={() => handleDecision(selectedRequest, false)}
                   >
                     Reject
                   </Button>
@@ -647,10 +707,11 @@ function TeamLeaderOvertime() {
                   <Button
                     variant="contained"
                     color="success"
-                    disabled
-                    onClick={() => {
-                      updateRequestStatus(selectedRequest.id, "Approved");
-                    }}
+                    disabled={
+                      !selectedRequest.sessionId ||
+                      decidingId === selectedRequest.sessionId
+                    }
+                    onClick={() => handleDecision(selectedRequest, true)}
                   >
                     Approve Request
                   </Button>

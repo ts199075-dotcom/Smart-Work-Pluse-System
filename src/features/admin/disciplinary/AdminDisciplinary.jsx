@@ -45,31 +45,27 @@ import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import adminService from "../../../services/adminService";
+import cardService from "../../../services/cardService";
+import { CARD_COLORS as CARD_COLOR_PALETTE } from "../../../utils/cardStyles";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
-const CARD_COLORS = ["All", "Green", "Blue", "Black", "Yellow"];
-const CARD_STATUSES = ["All", "Active", "Cancelled", "Settled"];
+const CARD_COLOR_FILTERS = ["All", "Green", "Blue", "Black", "Yellow"];
+const CARD_STATUS_FILTERS = ["All", "Active", "Cancelled", "Settled"];
 const FINE_TYPES = ["All", "Blackcard", "Bluecard"];
 const FINE_STATUSES = ["All", "Unpaid", "Paid"];
 
-const cardColorChip = (color) => {
-  switch (color) {
-    case "Green":
-      return { bgcolor: "#DCFCE7", color: "#15803D" };
+// Colours come from the shared card palette so every screen shows the same
+// four card colours.
+const cardColorStyles = Object.values(CARD_COLOR_PALETTE).reduce(
+  (styles, entry) => ({
+    ...styles,
+    [entry.label]: { bgcolor: entry.bg, color: entry.color },
+  }),
+  {}
+);
 
-    case "Blue":
-      return { bgcolor: "#DBEAFE", color: "#1D4ED8" };
-
-    case "Black":
-      return { bgcolor: "#E2E8F0", color: "#1E293B" };
-
-    case "Yellow":
-      return { bgcolor: "#FEF9C3", color: "#A16207" };
-
-    default:
-      return { bgcolor: "#F1F5F9", color: "#64748B" };
-  }
-};
+const cardColorChip = (color) =>
+  cardColorStyles[color] || { bgcolor: "#F1F5F9", color: "#64748B" };
 
 const fineTypeLabel = (type) => {
   switch (type) {
@@ -105,7 +101,7 @@ export default function AdminDisciplinary({
   fetchCardById = adminService.getCardById,
   fetchFineById = adminService.getFineById,
   showFines = true,
-  onCancelCard = null,
+  onCancelCard = cardService.cancelCard,
 }) {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -300,8 +296,8 @@ export default function AdminDisciplinary({
 
   const isCardsTab = activeTab === "cards";
 
-  const typeOptions = isCardsTab ? CARD_COLORS : FINE_TYPES;
-  const statusOptions = isCardsTab ? CARD_STATUSES : FINE_STATUSES;
+  const typeOptions = isCardsTab ? CARD_COLOR_FILTERS : FINE_TYPES;
+  const statusOptions = isCardsTab ? CARD_STATUS_FILTERS : FINE_STATUSES;
 
   return (
     <Box sx={{ pb: 4 }}>

@@ -149,6 +149,7 @@ function SectionCard({ title, subtitle, children }) {
 
 export default function CompanySettings() {
   const [settingsId, setSettingsId] = useState(null);
+  const [recordCount, setRecordCount] = useState(0);
   const [form, setForm] = useState(emptySettings);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -165,8 +166,19 @@ export default function CompanySettings() {
     setLoading(true);
 
     try {
-      const records = await companySettingService.getAll();
-      const first = Array.isArray(records) ? records[0] : null;
+      const response = await companySettingService.getAll();
+      const records = Array.isArray(response) ? response : [];
+
+      // The rest of the app reads the settings row with Id = 1, so this page
+      // always edits the row with the lowest id instead of whichever row the
+      // list happens to return first.
+      const first =
+        [...records].sort(
+          (left, right) =>
+            Number(left.id ?? left.Id ?? 0) - Number(right.id ?? right.Id ?? 0)
+        )[0] || null;
+
+      setRecordCount(records.length);
 
       if (first) {
         setSettingsId(first.id ?? first.Id ?? null);
@@ -198,6 +210,9 @@ export default function CompanySettings() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  // Saving always updates the existing row. A new row is created only when the
+  // table is empty, so the page can never leave a second row behind that the
+  // rest of the app will not read.
   const handleSave = async () => {
     setSaving(true);
 
@@ -279,7 +294,20 @@ export default function CompanySettings() {
           {!settingsId && (
             <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
               No company settings record exists yet. Saving this form creates
-              the first one.
+              the first one; the app needs that row seeded in the database so a
+              fresh install starts from the right values.
+            </Alert>
+          )}
+
+          {recordCount > 1 && (
+            <Alert
+              severity="warning"
+              sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+            >
+              {recordCount} company settings rows exist. This page edits the row
+              with the lowest id, which is the one the rest of the app reads, so
+              delete the extra rows to avoid settings that are saved but never
+              used.
             </Alert>
           )}
 
