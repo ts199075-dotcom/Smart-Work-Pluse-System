@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
   Box,
   Button,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -29,6 +30,7 @@ import {
 import {
   AccountBalanceWalletOutlined,
   EditOutlined,
+  RestartAlt,
   Search,
   People,
   TrendingUpOutlined,
@@ -49,7 +51,10 @@ const formatCurrency = (amount) =>
   `${Number(amount).toLocaleString("en-US")} EGP`;
 
 function FinanceSalaries() {
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees, setEmployees] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All");
@@ -58,6 +63,34 @@ function FinanceSalaries() {
   const [editedSalary, setEditedSalary] = useState("");
 
   const [message, setMessage] = useState(null);
+
+  // Same shape a backend call will have. Swap the mock for
+  // financeService.getEmployees() when the endpoint exists.
+  const loadEmployees = async () => {
+    setLoading(true);
+
+    try {
+      const response = await Promise.resolve(initialEmployees);
+
+      setEmployees(Array.isArray(response) ? response : []);
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load salaries:", loadError);
+
+      setEmployees([]);
+      setError(loadError.message || "Failed to load salaries.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadEmployees();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const departments = useMemo(
     () => [
@@ -333,7 +366,45 @@ function FinanceSalaries() {
             </TableHead>
 
             <TableBody>
-              {filteredEmployees.map((employee) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
+                    <Stack alignItems="center" spacing={1.5}>
+                      <CircularProgress size={26} />
+
+                      <Typography color="text.secondary" variant="body2">
+                        Loading salaries...
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && error && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                    >
+                      {error}
+                    </Alert>
+
+                    <Button
+                      size="small"
+                      startIcon={<RestartAlt />}
+                      onClick={loadEmployees}
+                      sx={{ textTransform: "none" }}
+                    >
+                      Retry
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                !error &&
+                filteredEmployees.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">
@@ -383,7 +454,7 @@ function FinanceSalaries() {
                 </TableRow>
               ))}
 
-              {filteredEmployees.length === 0 && (
+              {!loading && !error && filteredEmployees.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center">
                     <Box sx={{ py: 5 }}>
@@ -396,7 +467,9 @@ function FinanceSalaries() {
                       />
 
                       <Typography fontWeight={600} color="#475569">
-                        No employees found
+                        {employees.length === 0
+                          ? "No salary records yet"
+                          : "No employees match your filters"}
                       </Typography>
 
                       <Typography
@@ -404,7 +477,9 @@ function FinanceSalaries() {
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                       >
-                        Try changing your search or department filter.
+                        {employees.length === 0
+                          ? "Employee salaries will appear here once the employee list is connected."
+                          : "Try changing your search or department filter."}
                       </Typography>
                     </Box>
                   </TableCell>

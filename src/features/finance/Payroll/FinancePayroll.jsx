@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
   Box,
   Button,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -34,6 +35,7 @@ import {
   PaymentsOutlined,
   PendingActionsOutlined,
   AccountBalanceWalletOutlined,
+  RestartAlt,
   Search,
 } from "@mui/icons-material";
 
@@ -74,7 +76,10 @@ const months = Array.from({ length: 12 }, (_, index) => ({
 }));
 
 function FinancePayroll() {
-  const [payroll, setPayroll] = useState(initialEmployees);
+  const [payroll, setPayroll] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -82,6 +87,34 @@ function FinancePayroll() {
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [message, setMessage] = useState(null);
+
+  // Same shape a backend call will have. Swap the mock for the payroll
+  // endpoint when it exists.
+  const loadPayroll = async () => {
+    setLoading(true);
+
+    try {
+      const response = await Promise.resolve(initialEmployees);
+
+      setPayroll(Array.isArray(response) ? response : []);
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load payroll:", loadError);
+
+      setPayroll([]);
+      setError(loadError.message || "Failed to load payroll.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadPayroll();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const departments = useMemo(
     () => ["All", ...new Set(payroll.map((employee) => employee.department))],
@@ -412,7 +445,45 @@ function FinancePayroll() {
             </TableHead>
 
             <TableBody>
-              {filteredPayroll.map((employee) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={9} align="center" sx={{ py: 6 }}>
+                    <Stack alignItems="center" spacing={1.5}>
+                      <CircularProgress size={26} />
+
+                      <Typography color="text.secondary" variant="body2">
+                        Loading payroll...
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && error && (
+                <TableRow>
+                  <TableCell colSpan={9} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                    >
+                      {error}
+                    </Alert>
+
+                    <Button
+                      size="small"
+                      startIcon={<RestartAlt />}
+                      onClick={loadPayroll}
+                      sx={{ textTransform: "none" }}
+                    >
+                      Retry
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                !error &&
+                filteredPayroll.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">{employee.name}</Typography>
@@ -441,14 +512,20 @@ function FinancePayroll() {
                 </TableRow>
               ))}
 
-              {filteredPayroll.length === 0 && (
+              {!loading && !error && filteredPayroll.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={9} align="center">
                     <Box sx={{ py: 5 }}>
                       <PaymentsOutlined sx={{ fontSize: 42, color: "#94A3B8", mb: 1 }} />
-                      <Typography fontWeight={600} color="#475569">No payroll records found</Typography>
+                      <Typography fontWeight={600} color="#475569">
+                        {payroll.length === 0
+                          ? "No payroll records yet"
+                          : "No payroll records match your filters"}
+                      </Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        Try changing your filters or search criteria.
+                        {payroll.length === 0
+                          ? "Payroll records will appear here once the payroll endpoint is connected."
+                          : "Try changing your filters or search criteria."}
                       </Typography>
                     </Box>
                   </TableCell>

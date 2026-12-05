@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -172,11 +173,43 @@ const summaryColors = {
 };
 
 export default function FinanceOvertime() {
-  const [sessions, setSessions] = useState(initialSessions);
+  const [sessions, setSessions] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [selectedSession, setSelectedSession] = useState(null);
+
+  // Same shape a backend call will have. Swap the mock for the finance
+  // overtime endpoint when it exists.
+  const loadSessions = async () => {
+    setLoading(true);
+
+    try {
+      const response = await Promise.resolve(initialSessions);
+
+      setSessions(Array.isArray(response) ? response : []);
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load overtime sessions:", loadError);
+
+      setSessions([]);
+      setError(loadError.message || "Failed to load overtime sessions.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadSessions();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const departments = useMemo(
     () => [
@@ -537,7 +570,45 @@ export default function FinanceOvertime() {
             </TableHead>
 
             <TableBody>
-              {filteredSessions.map((session) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                    <Stack alignItems="center" spacing={1.5}>
+                      <CircularProgress size={26} />
+
+                      <Typography color="text.secondary" variant="body2">
+                        Loading overtime sessions...
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && error && (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                    >
+                      {error}
+                    </Alert>
+
+                    <Button
+                      size="small"
+                      startIcon={<RestartAlt />}
+                      onClick={loadSessions}
+                      sx={{ textTransform: "none" }}
+                    >
+                      Retry
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                !error &&
+                filteredSessions.map((session) => (
                 <TableRow key={session.id} hover>
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">
@@ -621,11 +692,13 @@ export default function FinanceOvertime() {
                 </TableRow>
               ))}
 
-              {filteredSessions.length === 0 && (
+              {!loading && !error && filteredSessions.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary">
-                      No overtime sessions found.
+                      {sessions.length === 0
+                        ? "No overtime sessions yet. They will appear here once the overtime endpoint is connected."
+                        : "No overtime sessions match your filters."}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -692,11 +765,13 @@ export default function FinanceOvertime() {
                 </TableRow>
               ))}
 
-              {employeeTotals.length === 0 && (
+              {!loading && !error && employeeTotals.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">
-                      No approved overtime records.
+                      {sessions.length === 0
+                        ? "No approved overtime yet."
+                        : "No approved overtime records match your filters."}
                     </Typography>
                   </TableCell>
                 </TableRow>

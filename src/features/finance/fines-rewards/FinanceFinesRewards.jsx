@@ -144,7 +144,10 @@ const summaryCards = [
 
 export default function FinanceFinesRewards() {
   const [fines, setFines] = useState([]);
-  const [rewards, setRewards] = useState(initialRewards);
+  const [rewards, setRewards] = useState([]);
+
+  const [rewardsLoading, setRewardsLoading] = useState(true);
+  const [rewardsError, setRewardsError] = useState("");
 
   const [finesLoading, setFinesLoading] = useState(true);
   const [finesError, setFinesError] = useState("");
@@ -183,6 +186,34 @@ export default function FinanceFinesRewards() {
   useEffect(() => {
     const timer = setTimeout(() => {
       loadFines();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Same shape a backend call will have. Swap the mock for the rewards
+  // endpoint when it exists.
+  const loadRewards = async () => {
+    setRewardsLoading(true);
+
+    try {
+      const response = await Promise.resolve(initialRewards);
+
+      setRewards(Array.isArray(response) ? response : []);
+      setRewardsError("");
+    } catch (loadError) {
+      console.error("Failed to load rewards:", loadError);
+
+      setRewards([]);
+      setRewardsError(loadError.message || "Failed to load rewards.");
+    } finally {
+      setRewardsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadRewards();
     }, 0);
 
     return () => clearTimeout(timer);
@@ -713,7 +744,9 @@ export default function FinanceFinesRewards() {
                     <TableRow>
                       <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
                         <Typography color="text.secondary">
-                          No fines found.
+                          {fines.length === 0
+                            ? "No fines recorded for this company yet."
+                            : "No fines match your search or status filter."}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -752,7 +785,45 @@ export default function FinanceFinesRewards() {
                 </TableHead>
 
                 <TableBody>
-                  {filteredRewards.map((item) => (
+                  {rewardsLoading && (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                        <Stack alignItems="center" spacing={1.5}>
+                          <CircularProgress size={26} />
+
+                          <Typography color="text.secondary" variant="body2">
+                            Loading rewards...
+                          </Typography>
+                        </Stack>
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {!rewardsLoading && rewardsError && (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                        <Alert
+                          severity="error"
+                          sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                        >
+                          {rewardsError}
+                        </Alert>
+
+                        <Button
+                          size="small"
+                          startIcon={<RestartAlt />}
+                          onClick={loadRewards}
+                          sx={{ textTransform: "none" }}
+                        >
+                          Retry
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {!rewardsLoading &&
+                    !rewardsError &&
+                    filteredRewards.map((item) => (
                     <TableRow key={item.id} hover>
                       <TableCell>
                         <Typography fontWeight={600} color="#17365D">
@@ -800,11 +871,15 @@ export default function FinanceFinesRewards() {
                     </TableRow>
                   ))}
 
-                  {filteredRewards.length === 0 && (
+                  {!rewardsLoading &&
+                    !rewardsError &&
+                    filteredRewards.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
                         <Typography color="text.secondary">
-                          No rewards found.
+                          {rewards.length === 0
+                            ? "No reward records yet. They will appear here once the rewards endpoint is connected."
+                            : "No rewards match your search."}
                         </Typography>
                       </TableCell>
                     </TableRow>
