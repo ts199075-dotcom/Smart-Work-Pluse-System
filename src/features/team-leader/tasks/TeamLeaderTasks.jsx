@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Box,
@@ -22,6 +22,7 @@ import {
   Snackbar,
   Alert,
   Tooltip,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -34,42 +35,75 @@ import {
   CloseRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
+import { useAuth } from "../../../contexts/AuthContext";
 
-const statusOptions = ["To Do", "In Progress", "Completed"];
-const priorityOptions = ["Low", "Medium", "High", "Critical"];
+import { getProjects } from "../../../services/projectService";
+
+import {
+  getProjectTasks,
+  createProjectTask,
+} from "../../../services/projectTaskService";
+
+// --------------------------------------------------
+// Constants
+// --------------------------------------------------
 
 const emptyTask = {
   title: "",
-  description: "",
   projectId: "",
   assignedToId: "",
-  status: "To Do",
-  priority: "Medium",
-  deadline: "",
+  dueDate: "",
 };
 
-function getStatusColor(status) {
-  switch (status) {
-    case "Completed":
-      return "success";
-    case "In Progress":
-      return "info";
+// --------------------------------------------------
+// Helper Functions
+// --------------------------------------------------
+
+function getField(object, camelCase, pascalCase) {
+  return object?.[camelCase] ?? object?.[pascalCase];
+}
+
+function extractArray(response) {
+  if (Array.isArray(response)) return response;
+
+  if (Array.isArray(response?.data)) return response.data;
+  if (Array.isArray(response?.items)) return response.items;
+  if (Array.isArray(response?.results)) return response.results;
+
+  if (Array.isArray(response?.data?.items)) {
+    return response.data.items;
+  }
+
+  return [];
+}
+
+function normalizeStatus(status) {
+  switch (String(status || "").toLowerCase().replace(/\s/g, "")) {
+    case "todo":
+      return "To Do";
+
+    case "inprogress":
+      return "In Progress";
+
+    case "done":
+    case "completed":
+      return "Completed";
+
     default:
-      return "default";
+      return status || "To Do";
   }
 }
 
-function getPriorityColor(priority) {
-  switch (priority) {
-    case "Critical":
-      return "error";
-    case "High":
-      return "warning";
-    case "Medium":
-      return "info";
-    default:
+function getStatusColor(status) {
+  switch (normalizeStatus(status)) {
+    case "Completed":
       return "success";
+
+    case "In Progress":
+      return "info";
+
+    default:
+      return "default";
   }
 }
 
@@ -84,223 +118,263 @@ function getInitials(name = "") {
     .toUpperCase();
 }
 
-function getTaskProgress(status) {
-  switch (status) {
-    case "Completed":
-      return 100;
-    case "In Progress":
-      return 50;
-    default:
-      return 0;
+function formatDate(date) {
+  if (!date) return "No deadline";
+
+  let parsedDate;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+    const [year, month, day] = date.split("-").map(Number);
+    parsedDate = new Date(year, month - 1, day);
+  } else {
+    parsedDate = new Date(date);
   }
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "No deadline";
+  }
+
+  return parsedDate.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
 }
 
-function TaskCard({
-  task,
-  project,
-  assignedEmployee,
-  onStatusChange,
-  onEdit,
-  onDelete,
-}) {
-  const progress = getTaskProgress(task.status);
+// --------------------------------------------------
+// Task Card
+// --------------------------------------------------
+
+function TaskCard({ task, onEdit, onDelete }) {
+  const progress = Math.min(
+    100,
+    Math.max(0, Number(task.percentComplete) || 0)
+  );
+
+  const status = normalizeStatus(task.status);
 
   return (
     <Card
       elevation={0}
       sx={{
+        height: "100%",
         border: "1px solid",
         borderColor: "divider",
         borderRadius: 3,
-        height: "100%",
-        transition: "0.2s",
+        transition: "all 0.2s ease",
         "&:hover": {
-          boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
-          transform: "translateY(-2px)",
+          borderColor: "primary.light",
+          boxShadow: "0 5px 18px rgba(0,0,0,0.06)",
+          transform: "translateY(-3px)",
         },
       }}
     >
-      <CardContent sx={{ p: 2.5 }}>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="flex-start"
-          mb={2}
-        >
-          <Chip
-            label={project?.name || "Unknown Project"}
-            size="small"
-            sx={{
-              backgroundColor: "#EFF6FF",
-              color: "#2563EB",
-              fontWeight: 600,
-              maxWidth: "75%",
-            }}
-          />
+      <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
+        <Stack spacing={2.5}>
+          {/* Project and Actions */}
 
-          <Stack direction="row" spacing={0}>
-            <Tooltip title="Edit Task">
-              <IconButton size="small" onClick={() => onEdit(task, project)}>
-                <EditRounded fontSize="small" />
-              </IconButton>
-            </Tooltip>
-
-            <Tooltip title="Delete Task">
-              <IconButton
-                size="small"
-                color="error"
-                onClick={() => onDelete(project.id, task.id)}
-              >
-                <DeleteOutlineRounded fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </Stack>
-        </Stack>
-
-        <Typography fontSize={16} fontWeight={700} mb={1}>
-          {task.title}
-        </Typography>
-
-        {task.description && (
-          <Typography
-            fontSize={13}
-            color="text.secondary"
-            sx={{ mb: 2 }}
-          >
-            {task.description}
-          </Typography>
-        )}
-
-        <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-          <Chip
-            label={task.status}
-            color={getStatusColor(task.status)}
-            size="small"
-            variant="outlined"
-          />
-
-          <Chip
-            label={task.priority || "Medium"}
-            color={getPriorityColor(task.priority)}
-            size="small"
-          />
-        </Stack>
-
-        <Box sx={{ mb: 2 }}>
           <Stack
             direction="row"
             justifyContent="space-between"
-            mb={1}
-          >
-            <Typography fontSize={12} color="text.secondary">
-              Progress
-            </Typography>
-
-            <Typography fontSize={12} fontWeight={600}>
-              {progress}%
-            </Typography>
-          </Stack>
-
-          <LinearProgress
-            variant="determinate"
-            value={progress}
-            sx={{
-              height: 7,
-              borderRadius: 5,
-              backgroundColor: "#E2E8F0",
-              "& .MuiLinearProgress-bar": {
-                borderRadius: 5,
-                backgroundColor:
-                  task.status === "Completed" ? "#16A34A" : "#2563EB",
-              },
-            }}
-          />
-        </Box>
-
-        <Divider sx={{ mb: 2 }} />
-
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          gap={1}
-        >
-          <Stack
-            direction="row"
-            spacing={1}
             alignItems="center"
-            sx={{ minWidth: 0 }}
+            gap={1}
           >
-            <Avatar
+            <Chip
+              label={task.projectName || "Unknown Project"}
+              size="small"
               sx={{
-                width: 32,
-                height: 32,
-                fontSize: 12,
-                backgroundColor: "#DBEAFE",
-                color: "#17365D",
+                backgroundColor: "#EFF6FF",
+                color: "#2563EB",
+                fontWeight: 600,
+                maxWidth: "65%",
+                "& .MuiChip-label": {
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                },
               }}
-            >
-              {getInitials(assignedEmployee?.name || "Unassigned")}
-            </Avatar>
-
-            <Box sx={{ minWidth: 0 }}>
-              <Typography fontSize={12} fontWeight={600} noWrap>
-                {assignedEmployee?.name || "Unassigned"}
-              </Typography>
-
-              <Typography fontSize={11} color="text.secondary">
-                Assigned Member
-              </Typography>
-            </Box>
-          </Stack>
-
-          <Stack
-            direction="row"
-            spacing={0.5}
-            alignItems="center"
-            sx={{ flexShrink: 0 }}
-          >
-            <CalendarTodayOutlined
-              sx={{ fontSize: 14, color: "text.secondary" }}
             />
 
-            <Typography fontSize={11} color="text.secondary">
-              {task.deadline || "No deadline"}
+            <Stack direction="row" spacing={0.5}>
+              <Tooltip title="Edit Task">
+                <IconButton
+                  size="small"
+                  color="primary"
+                  onClick={() => onEdit(task)}
+                  aria-label="Edit task"
+                >
+                  <EditRounded fontSize="small" />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Delete Task">
+                <IconButton
+                  size="small"
+                  color="error"
+                  onClick={() => onDelete(task)}
+                  aria-label="Delete task"
+                >
+                  <DeleteOutlineRounded fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Stack>
+          </Stack>
+
+          {/* Task Information */}
+
+          <Box>
+            <Typography
+              fontSize={16}
+              fontWeight={700}
+              sx={{
+                overflowWrap: "anywhere",
+                mb: 0.7,
+              }}
+            >
+              {task.title || "Untitled Task"}
             </Typography>
+
+            {task.notes ? (
+              <Typography
+                fontSize={13}
+                color="text.secondary"
+                sx={{
+                  lineHeight: 1.6,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {task.notes}
+              </Typography>
+            ) : (
+              <Typography fontSize={12} color="text.disabled">
+                No additional notes
+              </Typography>
+            )}
+          </Box>
+
+          {/* Status */}
+
+          <Box>
+            <Chip
+              label={status}
+              color={getStatusColor(status)}
+              size="small"
+              variant="outlined"
+            />
+          </Box>
+
+          {/* Progress */}
+
+          <Box>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              mb={1}
+            >
+              <Typography fontSize={13} color="text.secondary">
+                Task Progress
+              </Typography>
+
+              <Typography fontSize={13} fontWeight={700}>
+                {progress}%
+              </Typography>
+            </Stack>
+
+            <LinearProgress
+              variant="determinate"
+              value={progress}
+              sx={{
+                height: 8,
+                borderRadius: 5,
+                backgroundColor: "#E2E8F0",
+                "& .MuiLinearProgress-bar": {
+                  borderRadius: 5,
+                  backgroundColor:
+                    status === "Completed" ? "#16A34A" : "#2563EB",
+                },
+              }}
+            />
+          </Box>
+
+          <Divider />
+
+          {/* Assigned Employee and Deadline */}
+
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            gap={1.5}
+          >
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              sx={{ minWidth: 0, flex: 1 }}
+            >
+              <Avatar
+                sx={{
+                  width: 34,
+                  height: 34,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  backgroundColor: "#DBEAFE",
+                  color: "#17365D",
+                }}
+              >
+                {getInitials(task.assignedToName || "Unknown")}
+              </Avatar>
+
+              <Box sx={{ minWidth: 0 }}>
+                <Typography fontSize={12} fontWeight={600} noWrap>
+                  {task.assignedToName || "Unknown Employee"}
+                </Typography>
+
+                <Typography fontSize={11} color="text.secondary">
+                  Assigned Employee
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Stack
+              direction="row"
+              spacing={0.7}
+              alignItems="center"
+              sx={{ flexShrink: 0 }}
+            >
+              <CalendarTodayOutlined
+                sx={{ fontSize: 14, color: "text.secondary" }}
+              />
+
+              <Typography fontSize={11} color="text.secondary">
+                {formatDate(task.dueDate)}
+              </Typography>
+            </Stack>
           </Stack>
         </Stack>
-
-        <TextField
-          select
-          fullWidth
-          size="small"
-          label="Update Status"
-          value={task.status}
-          onChange={(event) =>
-            onStatusChange(project.id, task.id, event.target.value)
-          }
-          sx={{ mt: 2 }}
-        >
-          {statusOptions.map((status) => (
-            <MenuItem key={status} value={status}>
-              {status}
-            </MenuItem>
-          ))}
-        </TextField>
       </CardContent>
     </Card>
   );
 }
 
-function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
-  const { projects, setProjects, employees } = useAppData();
+// --------------------------------------------------
+// Main Page
+// --------------------------------------------------
+
+function TeamLeaderTasks() {
+  const { user } = useAuth();
+  const userId = user?.id;
+
+  const [projects, setProjects] = useState([]);
+  const [allTasks, setAllTasks] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [creatingTask, setCreatingTask] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
-  const [priorityFilter, setPriorityFilter] = useState("All");
 
   const [openDialog, setOpenDialog] = useState(false);
-  const [editingTask, setEditingTask] = useState(null);
   const [newTask, setNewTask] = useState(emptyTask);
 
   const [snackbar, setSnackbar] = useState({
@@ -309,304 +383,325 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
     severity: "success",
   });
 
-  const currentLeader = employees.find(
-    (employee) => employee.name === currentTeamLeader
-  );
-
-  const leaderProjects = useMemo(() => {
-    if (!currentLeader) return [];
-
-    return projects.filter(
-      (project) => project.leaderId === currentLeader.id
-    );
-  }, [projects, currentLeader]);
-
-  const allTasks = useMemo(() => {
-    return leaderProjects.flatMap((project) =>
-      (project.tasks || []).map((task) => ({
-        ...task,
-        projectId: project.id,
-        projectName: project.name,
-        assignedEmployee: employees.find(
-          (employee) => employee.id === task.assignedToId
-        ),
-      }))
-    );
-  }, [leaderProjects, employees]);
-
-  const filteredTasks = useMemo(() => {
-    return allTasks.filter((task) => {
-      const searchTerm = search.toLowerCase();
-
-      const matchesSearch =
-        (task.title || "").toLowerCase().includes(searchTerm) ||
-        (task.projectName || "").toLowerCase().includes(searchTerm) ||
-        (task.assignedEmployee?.name || "")
-          .toLowerCase()
-          .includes(searchTerm);
-
-      const matchesStatus =
-        statusFilter === "All" || task.status === statusFilter;
-
-      const matchesPriority =
-        priorityFilter === "All" || task.priority === priorityFilter;
-
-      return matchesSearch && matchesStatus && matchesPriority;
-    });
-  }, [allTasks, search, statusFilter, priorityFilter]);
-
-  const totalTasks = allTasks.length;
-
-  const completedTasks = allTasks.filter(
-    (task) => task.status === "Completed"
-  ).length;
-
-  const inProgressTasks = allTasks.filter(
-    (task) => task.status === "In Progress"
-  ).length;
-
-  const todoTasks = allTasks.filter(
-    (task) => task.status === "To Do"
-  ).length;
-
-  const selectedProject = projects.find(
-    (project) => String(project.id) === String(newTask.projectId)
-  );
-
-  const projectMembers = selectedProject
-    ? (selectedProject.memberIds || selectedProject.membersIds || [])
-        .map((memberId) =>
-          employees.find((employee) => employee.id === memberId)
-        )
-        .filter(
-          (employee) => employee && employee.status === "Active"
-        )
-    : [];
-
-  const showMessage = (message, severity = "success") => {
+  const showMessage = useCallback((message, severity = "success") => {
     setSnackbar({
       open: true,
       message,
       severity,
     });
-  };
+  }, []);
+
+  // --------------------------------------------------
+  // Leader Projects
+  // --------------------------------------------------
+
+  const leaderProjects = useMemo(() => {
+    if (!userId) return [];
+
+    return projects.filter((project) => {
+      const leaderId = getField(project, "leaderId", "LeaderId");
+
+      return String(leaderId) === String(userId);
+    });
+  }, [projects, userId]);
+
+  // --------------------------------------------------
+  // Load Projects and Tasks
+  // --------------------------------------------------
+
+  const loadTasks = useCallback(async () => {
+    // Defer execution so the effect does not trigger
+    // synchronous state updates during its own execution.
+    await Promise.resolve();
+
+    if (!userId) {
+      setProjects([]);
+      setAllTasks([]);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const projectsResponse = await getProjects();
+      const projectsList = extractArray(projectsResponse);
+
+      setProjects(projectsList);
+
+      const myProjects = projectsList.filter((project) => {
+        const leaderId = getField(project, "leaderId", "LeaderId");
+
+        return String(leaderId) === String(userId);
+      });
+
+      const tasksResults = await Promise.allSettled(
+        myProjects.map(async (project) => {
+          const projectId = getField(project, "id", "Id");
+
+          const response = await getProjectTasks(projectId);
+          const tasks = extractArray(response);
+
+          return tasks.map((task) => ({
+            ...task,
+
+            id: getField(task, "id", "Id"),
+
+            projectId:
+              getField(task, "projectId", "ProjectId") ?? projectId,
+
+            projectName:
+              getField(task, "projectName", "ProjectName") ||
+              getField(project, "name", "Name") ||
+              "Unknown Project",
+
+            title: getField(task, "title", "Title") || "",
+
+            assignedToId: getField(
+              task,
+              "assignedToId",
+              "AssignedToId"
+            ),
+
+            assignedToName:
+              getField(task, "assignedToName", "AssignedToName") || "",
+
+            status: getField(task, "status", "Status") || "ToDo",
+
+            percentComplete: Number(
+              getField(task, "percentComplete", "PercentComplete") || 0
+            ),
+
+            notes: getField(task, "notes", "Notes") || "",
+
+            dueDate: getField(task, "dueDate", "DueDate") || null,
+          }));
+        })
+      );
+
+      const loadedTasks = [];
+
+      tasksResults.forEach((result) => {
+        if (result.status === "fulfilled") {
+          loadedTasks.push(...result.value);
+        } else {
+          console.error(
+            "Failed to load project tasks:",
+            result.reason
+          );
+        }
+      });
+
+      setAllTasks(loadedTasks);
+
+      if (tasksResults.some((result) => result.status === "rejected")) {
+        showMessage(
+          "Some project tasks could not be loaded.",
+          "warning"
+        );
+      }
+    } catch (error) {
+      console.error("Failed to load tasks:", error);
+
+      showMessage(
+        error.message || "Failed to load projects and tasks.",
+        "error"
+      );
+
+      setProjects([]);
+      setAllTasks([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [userId, showMessage]);
+
+  // --------------------------------------------------
+  // Initial Load
+  // --------------------------------------------------
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadTasks();
+    }, 0);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [loadTasks]);
+
+  // --------------------------------------------------
+  // Search and Filters
+  // --------------------------------------------------
+
+  const filteredTasks = useMemo(() => {
+    const searchTerm = search.trim().toLowerCase();
+
+    return allTasks.filter((task) => {
+      const matchesSearch =
+        (task.title || "").toLowerCase().includes(searchTerm) ||
+        (task.projectName || "").toLowerCase().includes(searchTerm) ||
+        (task.assignedToName || "").toLowerCase().includes(searchTerm);
+
+      const normalizedStatus = normalizeStatus(task.status);
+
+      const matchesStatus =
+        statusFilter === "All" || normalizedStatus === statusFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+  }, [allTasks, search, statusFilter]);
+
+  // --------------------------------------------------
+  // Summary
+  // --------------------------------------------------
+
+  const totalTasks = allTasks.length;
+
+  const completedTasks = allTasks.filter(
+    (task) => normalizeStatus(task.status) === "Completed"
+  ).length;
+
+  const inProgressTasks = allTasks.filter(
+    (task) => normalizeStatus(task.status) === "In Progress"
+  ).length;
+
+  const todoTasks = allTasks.filter(
+    (task) => normalizeStatus(task.status) === "To Do"
+  ).length;
+
+  const summaryCards = [
+    {
+      title: "Total Tasks",
+      value: totalTasks,
+      color: "#2563EB",
+      background: "#DBEAFE",
+    },
+    {
+      title: "To Do",
+      value: todoTasks,
+      color: "#64748B",
+      background: "#F1F5F9",
+    },
+    {
+      title: "In Progress",
+      value: inProgressTasks,
+      color: "#D97706",
+      background: "#FEF3C7",
+    },
+    {
+      title: "Completed",
+      value: completedTasks,
+      color: "#16A34A",
+      background: "#DCFCE7",
+    },
+  ];
+
+  // --------------------------------------------------
+  // Create Task
+  // --------------------------------------------------
+
+  const selectedProject = leaderProjects.find(
+    (project) =>
+      String(getField(project, "id", "Id")) === String(newTask.projectId)
+  );
 
   const handleOpenCreateDialog = () => {
-    setEditingTask(null);
-
     setNewTask({
       ...emptyTask,
       projectId: leaderProjects[0]
-        ? String(leaderProjects[0].id)
+        ? String(getField(leaderProjects[0], "id", "Id"))
         : "",
-    });
-
-    setOpenDialog(true);
-  };
-
-  const handleOpenEditDialog = (task, project) => {
-    setEditingTask({
-      projectId: project.id,
-      taskId: task.id,
-    });
-
-    setNewTask({
-      title: task.title || "",
-      description: task.description || "",
-      projectId: String(project.id),
-      assignedToId: task.assignedToId
-        ? String(task.assignedToId)
-        : "",
-      status: task.status || "To Do",
-      priority: task.priority || "Medium",
-      deadline: task.deadline || "",
     });
 
     setOpenDialog(true);
   };
 
   const handleCloseDialog = () => {
+    if (creatingTask) return;
+
     setOpenDialog(false);
-    setEditingTask(null);
     setNewTask(emptyTask);
   };
 
-  const handleProjectChange = (projectId) => {
-    setNewTask((previous) => ({
-      ...previous,
-      projectId,
-      assignedToId: "",
-    }));
-  };
-
-  const handleSaveTask = () => {
+  const handleSaveTask = async () => {
     const title = newTask.title.trim();
+    const assignedToId = newTask.assignedToId.trim();
 
-    if (!title || !newTask.projectId) {
-      showMessage("Please enter a task title and select a project.", "error");
+    if (!title || !newTask.projectId || !assignedToId) {
+      showMessage(
+        "Please enter the task title, project and employee ID.",
+        "error"
+      );
       return;
     }
 
-    const targetProject = leaderProjects.find(
-      (project) => String(project.id) === String(newTask.projectId)
-    );
+    if (title.length < 3 || title.length > 100) {
+      showMessage(
+        "Task title must be between 3 and 100 characters.",
+        "error"
+      );
+      return;
+    }
 
-    if (!targetProject) {
+    if (!selectedProject) {
       showMessage("Please select a valid project.", "error");
       return;
     }
 
-    if (newTask.assignedToId) {
-      const isProjectMember = (
-        targetProject.memberIds ||
-        targetProject.membersIds ||
-        []
-      ).some(
-        (memberId) => String(memberId) === String(newTask.assignedToId)
-      );
+    setCreatingTask(true);
 
-      if (!isProjectMember) {
-        showMessage(
-          "The assigned employee must be a member of this project.",
-          "error"
-        );
-        return;
-      }
-    }
-
-    if (editingTask) {
-      setProjects((previousProjects) =>
-        previousProjects.map((project) => {
-          const isOldProject = project.id === editingTask.projectId;
-          const isNewProject =
-            String(project.id) === String(newTask.projectId);
-
-          if (!isOldProject && !isNewProject) return project;
-
-          let updatedTasks = [...(project.tasks || [])];
-
-          if (isOldProject) {
-            updatedTasks = updatedTasks.filter(
-              (task) => task.id !== editingTask.taskId
-            );
-          }
-
-          if (isNewProject) {
-            const oldTask = projects
-              .find((item) => item.id === editingTask.projectId)
-              ?.tasks?.find((task) => task.id === editingTask.taskId);
-
-            const updatedTask = {
-              ...oldTask,
-              ...newTask,
-              id: editingTask.taskId,
-              assignedToId: newTask.assignedToId
-                ? Number(newTask.assignedToId)
-                : null,
-            };
-
-            const alreadyExists = updatedTasks.some(
-              (task) => task.id === editingTask.taskId
-            );
-
-            if (alreadyExists) {
-              updatedTasks = updatedTasks.map((task) =>
-                task.id === editingTask.taskId ? updatedTask : task
-              );
-            } else {
-              updatedTasks = [...updatedTasks, updatedTask];
-            }
-          }
-
-          return {
-            ...project,
-            tasks: updatedTasks,
-          };
-        })
-      );
-
-      showMessage("Task updated successfully.");
-    } else {
-      const allExistingIds = projects.flatMap((project) =>
-        (project.tasks || []).map((task) => Number(task.id) || 0)
-      );
-
-      const newId = Math.max(0, ...allExistingIds) + 1;
-
-      const task = {
-        id: newId,
+    try {
+      await createProjectTask({
+        projectId: Number(newTask.projectId),
         title,
-        description: newTask.description.trim(),
-        status: newTask.status,
-        priority: newTask.priority,
-        deadline: newTask.deadline,
-        assignedToId: newTask.assignedToId
-          ? Number(newTask.assignedToId)
-          : null,
-      };
-
-      setProjects((previousProjects) =>
-        previousProjects.map((project) =>
-          String(project.id) === String(newTask.projectId)
-            ? {
-                ...project,
-                tasks: [...(project.tasks || []), task],
-              }
-            : project
-        )
-      );
+        assignedToId,
+        dueDate: newTask.dueDate || null,
+      });
 
       showMessage("Task created successfully.");
+
+      setOpenDialog(false);
+      setNewTask(emptyTask);
+
+      // Refresh after successful creation.
+      setLoading(true);
+      await loadTasks();
+    } catch (error) {
+      console.error("Failed to create task:", error);
+
+      showMessage(
+        error.message || "Failed to create task.",
+        "error"
+      );
+    } finally {
+      setCreatingTask(false);
     }
-
-    handleCloseDialog();
   };
 
-  const handleStatusChange = (projectId, taskId, newStatus) => {
-    setProjects((previousProjects) =>
-      previousProjects.map((project) =>
-        project.id === projectId
-          ? {
-              ...project,
-              tasks: (project.tasks || []).map((task) =>
-                task.id === taskId
-                  ? { ...task, status: newStatus }
-                  : task
-              ),
-            }
-          : project
-      )
-    );
+  // --------------------------------------------------
+  // Edit and Delete
+  // --------------------------------------------------
 
-    showMessage("Task status updated successfully.");
+  const handleEditTask = (task) => {
+    showMessage(
+      `Edit endpoint is not available yet. Task ID: ${task.id}`,
+      "info"
+    );
   };
 
-  const handleDeleteTask = (projectId, taskId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this task?"
+  const handleDeleteTask = (task) => {
+    showMessage(
+      `Delete endpoint is not available yet. Task ID: ${task.id}`,
+      "info"
     );
-
-    if (!confirmed) return;
-
-    setProjects((previousProjects) =>
-      previousProjects.map((project) =>
-        project.id === projectId
-          ? {
-              ...project,
-              tasks: (project.tasks || []).filter(
-                (task) => task.id !== taskId
-              ),
-            }
-          : project
-      )
-    );
-
-    showMessage("Task deleted successfully.");
   };
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
 
   return (
     <Box>
       {/* Page Header */}
+
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -628,7 +723,7 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
           variant="contained"
           startIcon={<AddRounded />}
           onClick={handleOpenCreateDialog}
-          disabled={leaderProjects.length === 0}
+          disabled={leaderProjects.length === 0 || loading}
           sx={{
             backgroundColor: "#17365D",
             borderRadius: 2,
@@ -643,13 +738,20 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
         </Button>
       </Stack>
 
-      {!currentLeader && (
+      {!loading && !userId && (
         <Alert severity="warning" sx={{ mb: 3 }}>
-          The current team leader was not found in the employees list.
+          Unable to identify the logged-in user. Please sign in again.
+        </Alert>
+      )}
+
+      {!loading && userId && leaderProjects.length === 0 && (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          No projects are currently assigned to you as a project leader.
         </Alert>
       )}
 
       {/* Summary Cards */}
+
       <Box
         sx={{
           display: "grid",
@@ -662,32 +764,7 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
           mb: 4,
         }}
       >
-        {[
-          {
-            title: "Total Tasks",
-            value: totalTasks,
-            color: "#2563EB",
-            background: "#DBEAFE",
-          },
-          {
-            title: "To Do",
-            value: todoTasks,
-            color: "#64748B",
-            background: "#F1F5F9",
-          },
-          {
-            title: "In Progress",
-            value: inProgressTasks,
-            color: "#D97706",
-            background: "#FEF3C7",
-          },
-          {
-            title: "Completed",
-            value: completedTasks,
-            color: "#16A34A",
-            background: "#DCFCE7",
-          },
-        ].map((item) => (
+        {summaryCards.map((item) => (
           <Card
             key={item.title}
             elevation={0}
@@ -709,7 +786,7 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
                   </Typography>
 
                   <Typography variant="h4" fontWeight={700}>
-                    {item.value}
+                    {loading ? "—" : item.value}
                   </Typography>
                 </Box>
 
@@ -734,6 +811,7 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
       </Box>
 
       {/* Search and Filters */}
+
       <Card
         elevation={0}
         sx={{
@@ -749,7 +827,7 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
               display: "grid",
               gridTemplateColumns: {
                 xs: "1fr",
-                md: "2fr 1fr 1fr",
+                md: "2fr 1fr",
               },
               gap: 2,
             }}
@@ -779,26 +857,9 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
             >
               <MenuItem value="All">All Statuses</MenuItem>
 
-              {statusOptions.map((status) => (
+              {["To Do", "In Progress", "Completed"].map((status) => (
                 <MenuItem key={status} value={status}>
                   {status}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label="Filter by Priority"
-              value={priorityFilter}
-              onChange={(event) => setPriorityFilter(event.target.value)}
-            >
-              <MenuItem value="All">All Priorities</MenuItem>
-
-              {priorityOptions.map((priority) => (
-                <MenuItem key={priority} value={priority}>
-                  {priority}
                 </MenuItem>
               ))}
             </TextField>
@@ -806,7 +867,8 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
         </CardContent>
       </Card>
 
-      {/* Tasks List */}
+      {/* Tasks List Header */}
+
       <Stack
         direction="row"
         justifyContent="space-between"
@@ -818,11 +880,23 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
         </Typography>
 
         <Typography fontSize={13} color="text.secondary">
-          {filteredTasks.length} tasks found
+          {loading ? "Loading..." : `${filteredTasks.length} tasks found`}
         </Typography>
       </Stack>
 
-      {filteredTasks.length > 0 ? (
+      {/* Tasks List */}
+
+      {loading ? (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            py: 7,
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      ) : filteredTasks.length > 0 ? (
         <Box
           sx={{
             display: "grid",
@@ -832,25 +906,17 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
               xl: "repeat(3, 1fr)",
             },
             gap: 2.5,
+            alignItems: "stretch",
           }}
         >
-          {filteredTasks.map((task) => {
-            const project = leaderProjects.find(
-              (item) => item.id === task.projectId
-            );
-
-            return (
-              <TaskCard
-                key={`${task.projectId}-${task.id}`}
-                task={task}
-                project={project}
-                assignedEmployee={task.assignedEmployee}
-                onStatusChange={handleStatusChange}
-                onEdit={handleOpenEditDialog}
-                onDelete={handleDeleteTask}
-              />
-            );
-          })}
+          {filteredTasks.map((task) => (
+            <TaskCard
+              key={`${task.projectId}-${task.id}`}
+              task={task}
+              onEdit={handleEditTask}
+              onDelete={handleDeleteTask}
+            />
+          ))}
         </Box>
       ) : (
         <Card
@@ -861,89 +927,113 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
             borderRadius: 3,
             textAlign: "center",
             py: 6,
+            px: 2,
           }}
         >
+          <AssignmentOutlined
+            sx={{
+              fontSize: 42,
+              color: "text.disabled",
+              mb: 1,
+            }}
+          />
+
           <Typography fontWeight={600} mb={1}>
             No tasks found
           </Typography>
 
           <Typography color="text.secondary" fontSize={14}>
-            Try changing your search or filter options, or create a new task.
+            {search || statusFilter !== "All"
+              ? "Try changing your search or filter options."
+              : "Create a new task to get started."}
           </Typography>
         </Card>
       )}
 
-      {/* Create / Edit Task Dialog */}
+      {/* Create Task Dialog */}
+
       <Dialog
         open={openDialog}
         onClose={handleCloseDialog}
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>
+        <DialogTitle sx={{ pb: 1 }}>
           <Stack
             direction="row"
             justifyContent="space-between"
             alignItems="center"
           >
-            <Typography variant="h6" fontWeight={700}>
-              {editingTask ? "Edit Task" : "Create New Task"}
-            </Typography>
+            <Box>
+              <Typography variant="h6" fontWeight={700}>
+                Create New Task
+              </Typography>
 
-            <IconButton onClick={handleCloseDialog}>
+              <Typography fontSize={13} color="text.secondary">
+                Add a task to one of your projects.
+              </Typography>
+            </Box>
+
+            <IconButton
+              onClick={handleCloseDialog}
+              disabled={creatingTask}
+              aria-label="Close dialog"
+            >
               <CloseRounded />
             </IconButton>
           </Stack>
         </DialogTitle>
 
         <DialogContent dividers>
-          <Stack spacing={2} sx={{ pt: 1 }}>
+          <Stack spacing={2.5} sx={{ pt: 1 }}>
             <TextField
               fullWidth
+              required
               label="Task Title"
               placeholder="Enter task title"
               value={newTask.title}
+              inputProps={{
+                maxLength: 100,
+              }}
               onChange={(event) =>
                 setNewTask((previous) => ({
                   ...previous,
                   title: event.target.value,
                 }))
               }
+              helperText={`${newTask.title.trim().length}/100 characters. Minimum 3 characters.`}
             />
 
             <TextField
+              select
               fullWidth
-              multiline
-              minRows={2}
-              label="Description"
-              placeholder="Enter task description"
-              value={newTask.description}
+              required
+              label="Project"
+              value={newTask.projectId}
               onChange={(event) =>
                 setNewTask((previous) => ({
                   ...previous,
-                  description: event.target.value,
+                  projectId: event.target.value,
                 }))
               }
-            />
-
-            <TextField
-              select
-              fullWidth
-              label="Project"
-              value={newTask.projectId}
-              onChange={(event) => handleProjectChange(event.target.value)}
             >
-              {leaderProjects.map((project) => (
-                <MenuItem key={project.id} value={String(project.id)}>
-                  {project.name}
-                </MenuItem>
-              ))}
+              {leaderProjects.map((project) => {
+                const projectId = getField(project, "id", "Id");
+                const projectName = getField(project, "name", "Name");
+
+                return (
+                  <MenuItem key={projectId} value={String(projectId)}>
+                    {projectName}
+                  </MenuItem>
+                );
+              })}
             </TextField>
 
             <TextField
-              select
               fullWidth
-              label="Assign To"
+              required
+              label="Assigned Employee ID"
+              placeholder="Enter employee ID"
               value={newTask.assignedToId}
               onChange={(event) =>
                 setNewTask((previous) => ({
@@ -951,105 +1041,96 @@ function TeamLeaderTasks({ currentTeamLeader = "Sara Ahmed" }) {
                   assignedToId: event.target.value,
                 }))
               }
-              disabled={!selectedProject || projectMembers.length === 0}
-            >
-              <MenuItem value="">
-                Unassigned
-              </MenuItem>
-
-              {projectMembers.map((member) => (
-                <MenuItem key={member.id} value={String(member.id)}>
-                  {member.name}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              select
-              fullWidth
-              label="Priority"
-              value={newTask.priority}
-              onChange={(event) =>
-                setNewTask((previous) => ({
-                  ...previous,
-                  priority: event.target.value,
-                }))
-              }
-            >
-              {priorityOptions.map((priority) => (
-                <MenuItem key={priority} value={priority}>
-                  {priority}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              select
-              fullWidth
-              label="Status"
-              value={newTask.status}
-              onChange={(event) =>
-                setNewTask((previous) => ({
-                  ...previous,
-                  status: event.target.value,
-                }))
-              }
-            >
-              {statusOptions.map((status) => (
-                <MenuItem key={status} value={status}>
-                  {status}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              fullWidth
-              type="date"
-              label="Deadline"
-              InputLabelProps={{ shrink: true }}
-              value={newTask.deadline}
-              onChange={(event) =>
-                setNewTask((previous) => ({
-                  ...previous,
-                  deadline: event.target.value,
-                }))
-              }
+              helperText="Enter the ID of an active employee with the Employee role."
             />
+
+            {/* Due Date */}
+
+            <Box>
+              <Typography
+                variant="body2"
+                fontWeight={600}
+                sx={{ mb: 1 }}
+              >
+                Due Date
+              </Typography>
+
+              <TextField
+                fullWidth
+                type="date"
+                value={newTask.dueDate}
+                onChange={(event) =>
+                  setNewTask((previous) => ({
+                    ...previous,
+                    dueDate: event.target.value,
+                  }))
+                }
+                sx={{
+                  "& input": {
+                    cursor: "pointer",
+                  },
+                }}
+              />
+            </Box>
+
+            <Alert severity="info">
+              New tasks start with To Do status and 0% progress. Task priority
+              and description are not currently supported by the backend API.
+            </Alert>
           </Stack>
         </DialogContent>
 
         <DialogActions sx={{ p: 2.5 }}>
-          <Button color="inherit" onClick={handleCloseDialog}>
+          <Button
+            color="inherit"
+            onClick={handleCloseDialog}
+            disabled={creatingTask}
+          >
             Cancel
           </Button>
 
           <Button
             variant="contained"
             onClick={handleSaveTask}
-            disabled={!newTask.title.trim() || !newTask.projectId}
+            disabled={
+              creatingTask ||
+              newTask.title.trim().length < 3 ||
+              newTask.title.trim().length > 100 ||
+              !newTask.projectId ||
+              !newTask.assignedToId.trim()
+            }
             sx={{
+              minWidth: 125,
               backgroundColor: "#17365D",
               "&:hover": {
                 backgroundColor: "#102945",
               },
             }}
           >
-            {editingTask ? "Save Changes" : "Create Task"}
+            {creatingTask ? (
+              <CircularProgress size={22} color="inherit" />
+            ) : (
+              "Create Task"
+            )}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Snackbar */}
+
       <Snackbar
         open={snackbar.open}
-        autoHideDuration={3000}
+        autoHideDuration={3500}
         onClose={() =>
           setSnackbar((previous) => ({
             ...previous,
             open: false,
           }))
         }
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
       >
         <Alert
           severity={snackbar.severity}

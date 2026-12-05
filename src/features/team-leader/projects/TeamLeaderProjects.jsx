@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -28,6 +29,7 @@ import {
   Menu,
   Alert,
   Snackbar,
+  CircularProgress,
 } from "@mui/material";
 
 import {
@@ -37,100 +39,118 @@ import {
   FolderOutlined,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
-import { calculateProjectProgress } from "./projectsData";
+import { useAuth } from "../../../contexts/AuthContext";
+import {
+  getProjects,
+  createProject,
+  updateProjectStatus,
+  deleteProject,
+} from "../../../services/projectService";
+import { getProjectTasks } from "../../../services/projectTaskService";
 
 const statusStyles = {
-  "In Progress": { color: "#2563EB", backgroundColor: "#DBEAFE" },
-  Planning: { color: "#B45309", backgroundColor: "#FEF3C7" },
-  Completed: { color: "#15803D", backgroundColor: "#DCFCE7" },
-  "On Hold": { color: "#64748B", backgroundColor: "#F1F5F9" },
+  NotStarted: {
+    label: "Planning",
+    color: "#B45309",
+    backgroundColor: "#FEF3C7",
+  },
+  InProgress: {
+    label: "In Progress",
+    color: "#2563EB",
+    backgroundColor: "#DBEAFE",
+  },
+  Completed: {
+    label: "Completed",
+    color: "#15803D",
+    backgroundColor: "#DCFCE7",
+  },
 };
 
 const emptyProject = {
   name: "",
-  description: "",
   startDate: "",
   endDate: "",
-  status: "Planning",
+};
+
+const normalizeArray = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+const getValue = (object, camelCase, pascalCase) => {
+  return object?.[camelCase] ?? object?.[pascalCase];
+};
+
+const normalizeStatus = (status) => {
+  if (!status) return "NotStarted";
+
+  const normalized = String(status).toLowerCase().replace(/[\s_-]/g, "");
+
+  if (normalized === "completed") return "Completed";
+  if (normalized === "inprogress") return "InProgress";
+
+  return "NotStarted";
 };
 
 const formatDate = (date) => {
   if (!date) return "-";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "-";
+
+  return parsedDate.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 };
 
-function TeamLeaderProjects({ currentTeamLeader }) {
-  const navigate = useNavigate();
+const calculateProgress = (tasks) => {
+  if (!tasks.length) return 0;
 
-  const { projects, setProjects, employees } = useAppData();
+  const totalProgress = tasks.reduce((total, task) => {
+    const progress = Number(
+      getValue(task, "percentComplete", "PercentComplete") ?? 0
+    );
+
+    return total + Math.min(100, Math.max(0, progress));
+  }, 0);
+
+  return Math.round(totalProgress / tasks.length);
+};
+
+function TeamLeaderProjects() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const currentLeaderId = user?.id;
+
+  const [projects, setProjects] = useState([]);
+  const [projectProgress, setProjectProgress] = useState({});
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState("All");
   const [search, setSearch] = useState("");
 
   const [openDialog, setOpenDialog] = useState(false);
-  const [editingProject, setEditingProject] = useState(null);
   const [form, setForm] = useState(emptyProject);
 
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
 
   const [deleteDialog, setDeleteDialog] = useState(false);
+  const [statusDialog, setStatusDialog] = useState(false);
+  const [newStatus, setNewStatus] = useState("NotStarted");
 
   const [notification, setNotification] = useState({
     open: false,
     message: "",
     severity: "success",
   });
-
-  // Find the current team leader from shared employees data
-  const currentLeader = useMemo(() => {
-    return employees.find(
-      (employee) => employee.name === currentTeamLeader
-    );
-  }, [employees, currentTeamLeader]);
-
-  const currentLeaderId = currentLeader?.id;
-
-  // Only show projects owned by the current team leader
-  const myProjects = useMemo(() => {
-    if (!currentLeaderId) return [];
-
-    return projects.filter(
-      (project) => project.leaderId === currentLeaderId
-    );
-  }, [projects, currentLeaderId]);
-
-  // Search and tabs
-  const filteredProjects = useMemo(() => {
-    return myProjects.filter((project) => {
-      const searchValue = search.toLowerCase();
-
-      const matchesSearch =
-        (project.name || "").toLowerCase().includes(searchValue) ||
-        (project.description || "").toLowerCase().includes(searchValue);
-
-      const matchesTab =
-        activeTab === "All" ||
-        (activeTab === "Active" && project.status !== "Completed") ||
-        (activeTab === "Completed" && project.status === "Completed");
-
-      return matchesSearch && matchesTab;
-    });
-  }, [myProjects, search, activeTab]);
-
-  const activeCount = myProjects.filter(
-    (project) => project.status !== "Completed"
-  ).length;
-
-  const completedCount = myProjects.filter(
-    (project) => project.status === "Completed"
-  ).length;
 
   const showNotification = (message, severity = "success") => {
     setNotification({
@@ -140,51 +160,123 @@ function TeamLeaderProjects({ currentTeamLeader }) {
     });
   };
 
+  // Load projects and their tasks
+  const loadProjects = useCallback(async () => {
+    if (!currentLeaderId) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await getProjects();
+      const allProjects = normalizeArray(response);
+
+      const leaderProjects = allProjects.filter((project) => {
+        const leaderId = getValue(project, "leaderId", "LeaderId");
+
+        return String(leaderId) === String(currentLeaderId);
+      });
+
+      setProjects(leaderProjects);
+
+      const progressResults = await Promise.all(
+        leaderProjects.map(async (project) => {
+          const projectId = getValue(project, "id", "Id");
+
+          try {
+            const tasksResponse = await getProjectTasks(projectId);
+            const tasks = normalizeArray(tasksResponse);
+
+            return [projectId, calculateProgress(tasks)];
+          } catch {
+            return [projectId, 0];
+          }
+        })
+      );
+
+      setProjectProgress(Object.fromEntries(progressResults));
+    } catch (error) {
+      showNotification(
+        error.message || "Failed to load projects.",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [currentLeaderId]);
+
+    useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProjects();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadProjects]);
+
+  const myProjects = useMemo(() => {
+    return projects;
+  }, [projects]);
+
+  // Search and tabs
+  const filteredProjects = useMemo(() => {
+    const searchValue = search.trim().toLowerCase();
+
+    return myProjects.filter((project) => {
+      const name = getValue(project, "name", "Name") || "";
+      const status = normalizeStatus(
+        getValue(project, "status", "Status")
+      );
+
+      const matchesSearch = name.toLowerCase().includes(searchValue);
+
+      const matchesTab =
+        activeTab === "All" ||
+        (activeTab === "Active" && status !== "Completed") ||
+        (activeTab === "Completed" && status === "Completed");
+
+      return matchesSearch && matchesTab;
+    });
+  }, [myProjects, search, activeTab]);
+
+  const activeCount = myProjects.filter(
+    (project) =>
+      normalizeStatus(getValue(project, "status", "Status")) !==
+      "Completed"
+  ).length;
+
+  const completedCount = myProjects.filter(
+    (project) =>
+      normalizeStatus(getValue(project, "status", "Status")) ===
+      "Completed"
+  ).length;
+
   const closeDialog = () => {
     setOpenDialog(false);
-    setEditingProject(null);
     setForm(emptyProject);
   };
 
   const openAddDialog = () => {
     if (!currentLeaderId) {
-      showNotification(
-        "The current team leader could not be found.",
-        "error"
-      );
+      showNotification("Team leader information is missing.", "error");
       return;
     }
 
-    setEditingProject(null);
     setForm(emptyProject);
     setOpenDialog(true);
   };
 
-  const openEditDialog = () => {
-    if (!selectedProject) return;
-
-    setEditingProject(selectedProject);
-
-    setForm({
-      name: selectedProject.name || "",
-      description: selectedProject.description || "",
-      startDate: selectedProject.startDate || "",
-      endDate: selectedProject.endDate || "",
-      status: selectedProject.status || "Planning",
-    });
-
-    setMenuAnchor(null);
-    setOpenDialog(true);
-  };
-
-  const handleSaveProject = () => {
+  // Create project
+  const handleCreateProject = async () => {
     if (
       !form.name.trim() ||
       !form.startDate ||
       !form.endDate ||
       form.endDate < form.startDate
     ) {
-      showNotification("Please enter valid project information.", "error");
+      showNotification(
+        "Please enter valid project information.",
+        "error"
+      );
       return;
     }
 
@@ -193,92 +285,124 @@ function TeamLeaderProjects({ currentTeamLeader }) {
       return;
     }
 
-    if (editingProject) {
-      setProjects((prev) =>
-        prev.map((project) =>
-          project.id === editingProject.id &&
-          project.leaderId === currentLeaderId
-            ? {
-                ...project,
-                name: form.name.trim(),
-                description: form.description.trim(),
-                startDate: form.startDate,
-                endDate: form.endDate,
-                status: form.status,
-              }
-            : project
+    setSubmitting(true);
+
+    try {
+      await createProject({
+        name: form.name.trim(),
+        leaderId: currentLeaderId,
+        startDate: form.startDate,
+        expectedEndDate: form.endDate,
+      });
+
+      closeDialog();
+
+      showNotification("Project created successfully.");
+
+      await loadProjects();
+    } catch (error) {
+      showNotification(
+        error.message || "Failed to create project.",
+        "error"
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Update project status
+  const handleUpdateStatus = async () => {
+    if (!selectedProject) return;
+
+    const projectId = getValue(selectedProject, "id", "Id");
+
+    setSubmitting(true);
+
+    try {
+      await updateProjectStatus(projectId, newStatus);
+
+      setStatusDialog(false);
+      setMenuAnchor(null);
+      setSelectedProject(null);
+
+      showNotification("Project status updated successfully.");
+
+      await loadProjects();
+    } catch (error) {
+      showNotification(
+        error.message || "Failed to update project status.",
+        "error"
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Delete project
+  const handleDeleteProject = async () => {
+    if (!selectedProject) return;
+
+    const projectId = getValue(selectedProject, "id", "Id");
+
+    setSubmitting(true);
+
+    try {
+      await deleteProject(projectId);
+
+      setProjects((previous) =>
+        previous.filter(
+          (project) =>
+            String(getValue(project, "id", "Id")) !== String(projectId)
         )
       );
 
-      showNotification("Project updated successfully.");
-    } else {
-      const newProjectId = Date.now();
+      setProjectProgress((previous) => {
+        const updated = { ...previous };
+        delete updated[projectId];
+        return updated;
+      });
 
-      const newProject = {
-        id: newProjectId,
-        name: form.name.trim(),
-        description: form.description.trim(),
-        leaderId: currentLeaderId,
-        status: form.status,
-        startDate: form.startDate,
-        endDate: form.endDate,
-        memberIds: [currentLeaderId],
-        tasks: [],
-        activities: [
-          {
-            id: Date.now() + 1,
-            title: "Project created",
-            userId: currentLeaderId,
-            date: form.startDate,
-          },
-        ],
-      };
+      setDeleteDialog(false);
+      setMenuAnchor(null);
+      setSelectedProject(null);
 
-      setProjects((prev) => [newProject, ...prev]);
-
-      showNotification("Project created successfully.");
+      showNotification("Project deleted successfully.");
+    } catch (error) {
+      showNotification(
+        error.message || "Failed to delete project.",
+        "error"
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    closeDialog();
-  };
-
-  const handleDeleteProject = () => {
-    if (!selectedProject || !currentLeaderId) return;
-
-    setProjects((prev) =>
-      prev.filter(
-        (project) =>
-          project.id !== selectedProject.id ||
-          project.leaderId !== currentLeaderId
-      )
-    );
-
-    setDeleteDialog(false);
-    setMenuAnchor(null);
-    setSelectedProject(null);
-
-    showNotification("Project deleted successfully.");
   };
 
   const openProjectMenu = (event, project) => {
     event.stopPropagation();
 
-    if (project.leaderId !== currentLeaderId) return;
-
     setSelectedProject(project);
     setMenuAnchor(event.currentTarget);
   };
 
-  const getProjectLeaderName = (project) => {
-    const leader = employees.find(
-      (employee) => employee.id === project.leaderId
+  const openStatusDialog = () => {
+    if (!selectedProject) return;
+
+    setNewStatus(
+      normalizeStatus(getValue(selectedProject, "status", "Status"))
     );
 
-    return leader?.name || "Unknown";
+    setMenuAnchor(null);
+    setStatusDialog(true);
   };
 
   const getProjectProgress = (project) => {
-    return calculateProjectProgress(project.tasks || []);
+    const projectId = getValue(project, "id", "Id");
+
+    return projectProgress[projectId] ?? 0;
+  };
+
+  const getProjectLeaderName = (project) => {
+    return getValue(project, "leaderName", "LeaderName") || "Unknown";
   };
 
   return (
@@ -424,184 +548,214 @@ function TeamLeaderProjects({ currentTeamLeader }) {
           />
         </Box>
 
-        <TableContainer sx={{ overflowX: "auto" }}>
-          <Table sx={{ minWidth: 850 }}>
-            <TableHead>
-              <TableRow sx={{ backgroundColor: "#F8FAFC" }}>
-                {[
-                  "Project Name",
-                  "Team Leader",
-                  "Status",
-                  "Start Date",
-                  "End Date",
-                  "Progress",
-                  "",
-                ].map((heading) => (
-                  <TableCell
-                    key={heading}
-                    sx={{
-                      color: "#64748B",
-                      fontWeight: 600,
-                      fontSize: "12px",
-                      whiteSpace: "nowrap",
-                      py: 2,
-                    }}
-                  >
-                    {heading}
-                  </TableCell>
-                ))}
-              </TableRow>
-            </TableHead>
-
-            <TableBody>
-              {filteredProjects.map((project) => {
-                const progress = getProjectProgress(project);
-
-                return (
-                  <TableRow
-                    key={project.id}
-                    hover
-                    onClick={() => navigate(`/projects/${project.id}`)}
-                    sx={{
-                      cursor: "pointer",
-                      "&:last-child td": { borderBottom: 0 },
-                    }}
-                  >
-                    <TableCell sx={{ py: 2.2 }}>
-                      <Stack direction="row" alignItems="center" spacing={1.5}>
-                        <Box
-                          sx={{
-                            width: 38,
-                            height: 38,
-                            borderRadius: "10px",
-                            backgroundColor: "#EFF6FF",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "#2563EB",
-                          }}
-                        >
-                          <FolderOutlined />
-                        </Box>
-
-                        <Box>
-                          <Typography
-                            sx={{
-                              fontSize: "14px",
-                              fontWeight: 600,
-                              color: "#17365D",
-                            }}
-                          >
-                            {project.name}
-                          </Typography>
-
-                          <Typography variant="caption" color="text.secondary">
-                            {project.description}
-                          </Typography>
-                        </Box>
-                      </Stack>
-                    </TableCell>
-
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <Typography variant="body2" fontWeight={500}>
-                        {getProjectLeaderName(project)}
-                      </Typography>
-                    </TableCell>
-
-                    <TableCell>
-                      <Chip
-                        label={project.status}
-                        size="small"
+        {loading ? (
+          <Box sx={{ py: 7, display: "flex", justifyContent: "center" }}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <>
+            <TableContainer sx={{ overflowX: "auto" }}>
+              <Table sx={{ minWidth: 850 }}>
+                <TableHead>
+                  <TableRow sx={{ backgroundColor: "#F8FAFC" }}>
+                    {[
+                      "Project Name",
+                      "Team Leader",
+                      "Status",
+                      "Start Date",
+                      "End Date",
+                      "Progress",
+                      "",
+                    ].map((heading) => (
+                      <TableCell
+                        key={heading}
                         sx={{
+                          color: "#64748B",
                           fontWeight: 600,
-                          fontSize: "11px",
-                          borderRadius: "6px",
-                          color:
-                            statusStyles[project.status]?.color || "#64748B",
-                          backgroundColor:
-                            statusStyles[project.status]?.backgroundColor ||
-                            "#F1F5F9",
+                          fontSize: "12px",
+                          whiteSpace: "nowrap",
+                          py: 2,
                         }}
-                      />
-                    </TableCell>
-
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <Typography variant="body2">
-                        {formatDate(project.startDate)}
-                      </Typography>
-                    </TableCell>
-
-                    <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <Typography variant="body2">
-                        {formatDate(project.endDate)}
-                      </Typography>
-                    </TableCell>
-
-                    <TableCell sx={{ minWidth: 150 }}>
-                      <Stack spacing={0.8}>
-                        <Stack direction="row" justifyContent="space-between">
-                          <Typography variant="caption" color="text.secondary">
-                            Progress
-                          </Typography>
-
-                          <Typography
-                            variant="caption"
-                            fontWeight={700}
-                            color="#17365D"
-                          >
-                            {progress}%
-                          </Typography>
-                        </Stack>
-
-                        <LinearProgress
-                          variant="determinate"
-                          value={progress}
-                          sx={{
-                            height: 7,
-                            borderRadius: 5,
-                            backgroundColor: "#E2E8F0",
-                            "& .MuiLinearProgress-bar": {
-                              borderRadius: 5,
-                              backgroundColor:
-                                progress === 100 ? "#16A34A" : "#2563EB",
-                            },
-                          }}
-                        />
-                      </Stack>
-                    </TableCell>
-
-                    <TableCell align="right">
-                      <IconButton
-                        size="small"
-                        onClick={(event) => openProjectMenu(event, project)}
                       >
-                        <MoreHorizRounded />
-                      </IconButton>
-                    </TableCell>
+                        {heading}
+                      </TableCell>
+                    ))}
                   </TableRow>
-                );
-              })}
+                </TableHead>
 
-              {filteredProjects.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                    <Typography color="text.secondary">
-                      {myProjects.length === 0
-                        ? "You don't have any projects yet."
-                        : "No projects found."}
-                    </Typography>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                <TableBody>
+                  {filteredProjects.map((project) => {
+                    const projectId = getValue(project, "id", "Id");
+                    const projectName = getValue(project, "name", "Name");
+                    const rawStatus = normalizeStatus(
+                      getValue(project, "status", "Status")
+                    );
+                    const statusStyle = statusStyles[rawStatus];
+                    const progress = getProjectProgress(project);
 
-        <Box sx={{ px: 2.5, py: 2, borderTop: "1px solid #E2E8F0" }}>
-          <Typography variant="caption" color="text.secondary">
-            Showing {filteredProjects.length} of {myProjects.length} projects
-          </Typography>
-        </Box>
+                    return (
+                      <TableRow
+                        key={projectId}
+                        hover
+                        onClick={() => navigate(`/projects/${projectId}`)}
+                        sx={{
+                          cursor: "pointer",
+                          "&:last-child td": { borderBottom: 0 },
+                        }}
+                      >
+                        <TableCell sx={{ py: 2.2 }}>
+                          <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={1.5}
+                          >
+                            <Box
+                              sx={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: "10px",
+                                backgroundColor: "#EFF6FF",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#2563EB",
+                              }}
+                            >
+                              <FolderOutlined />
+                            </Box>
+
+                            <Typography
+                              sx={{
+                                fontSize: "14px",
+                                fontWeight: 600,
+                                color: "#17365D",
+                              }}
+                            >
+                              {projectName}
+                            </Typography>
+                          </Stack>
+                        </TableCell>
+
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          <Typography variant="body2" fontWeight={500}>
+                            {getProjectLeaderName(project)}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>
+                          <Chip
+                            label={statusStyle.label}
+                            size="small"
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: "11px",
+                              borderRadius: "6px",
+                              color: statusStyle.color,
+                              backgroundColor: statusStyle.backgroundColor,
+                            }}
+                          />
+                        </TableCell>
+
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          <Typography variant="body2">
+                            {formatDate(
+                              getValue(project, "startDate", "StartDate")
+                            )}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          <Typography variant="body2">
+                            {formatDate(
+                              getValue(
+                                project,
+                                "expectedEndDate",
+                                "ExpectedEndDate"
+                              )
+                            )}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell sx={{ minWidth: 150 }}>
+                          <Stack spacing={0.8}>
+                            <Stack
+                              direction="row"
+                              justifyContent="space-between"
+                            >
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                Progress
+                              </Typography>
+
+                              <Typography
+                                variant="caption"
+                                fontWeight={700}
+                                color="#17365D"
+                              >
+                                {progress}%
+                              </Typography>
+                            </Stack>
+
+                            <LinearProgress
+                              variant="determinate"
+                              value={progress}
+                              sx={{
+                                height: 7,
+                                borderRadius: 5,
+                                backgroundColor: "#E2E8F0",
+                                "& .MuiLinearProgress-bar": {
+                                  borderRadius: 5,
+                                  backgroundColor:
+                                    progress === 100 ? "#16A34A" : "#2563EB",
+                                },
+                              }}
+                            />
+                          </Stack>
+                        </TableCell>
+
+                        <TableCell align="right">
+                          <IconButton
+                            size="small"
+                            onClick={(event) => openProjectMenu(event, project)}
+                          >
+                            <MoreHorizRounded />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+
+                  {filteredProjects.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                        <Typography color="text.secondary">
+                          {myProjects.length === 0
+                            ? "You don't have any projects yet."
+                            : "No projects found."}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <Box
+              sx={{
+                px: 2.5,
+                py: 2,
+                borderTop: "1px solid #E2E8F0",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                Showing {filteredProjects.length} of {myProjects.length}{" "}
+                projects
+              </Typography>
+            </Box>
+          </>
+        )}
       </Paper>
 
       {/* Actions Menu */}
@@ -613,15 +767,19 @@ function TeamLeaderProjects({ currentTeamLeader }) {
         <MenuItem
           onClick={() => {
             if (selectedProject) {
-              navigate(`/projects/${selectedProject.id}`);
+              const projectId = getValue(selectedProject, "id", "Id");
+              navigate(`/projects/${projectId}`);
             }
+
             setMenuAnchor(null);
           }}
         >
           View Details
         </MenuItem>
 
-        <MenuItem onClick={openEditDialog}>Edit Project</MenuItem>
+        <MenuItem onClick={openStatusDialog}>
+          Update Status
+        </MenuItem>
 
         <MenuItem
           sx={{ color: "#DC2626" }}
@@ -634,7 +792,7 @@ function TeamLeaderProjects({ currentTeamLeader }) {
         </MenuItem>
       </Menu>
 
-      {/* Add / Edit Dialog */}
+      {/* Create Project Dialog */}
       <Dialog
         open={openDialog}
         onClose={closeDialog}
@@ -642,7 +800,7 @@ function TeamLeaderProjects({ currentTeamLeader }) {
         maxWidth="sm"
       >
         <DialogTitle sx={{ fontWeight: 700, color: "#17365D" }}>
-          {editingProject ? "Edit Project" : "Create New Project"}
+          Create New Project
         </DialogTitle>
 
         <DialogContent>
@@ -657,32 +815,6 @@ function TeamLeaderProjects({ currentTeamLeader }) {
             />
 
             <TextField
-              label="Description"
-              fullWidth
-              multiline
-              rows={3}
-              value={form.description}
-              onChange={(event) =>
-                setForm({ ...form, description: event.target.value })
-              }
-            />
-
-            <TextField
-              label="Status"
-              select
-              fullWidth
-              value={form.status}
-              onChange={(event) =>
-                setForm({ ...form, status: event.target.value })
-              }
-            >
-              <MenuItem value="Planning">Planning</MenuItem>
-              <MenuItem value="In Progress">In Progress</MenuItem>
-              <MenuItem value="On Hold">On Hold</MenuItem>
-              <MenuItem value="Completed">Completed</MenuItem>
-            </TextField>
-
-            <TextField
               label="Start Date"
               type="date"
               fullWidth
@@ -694,7 +826,7 @@ function TeamLeaderProjects({ currentTeamLeader }) {
             />
 
             <TextField
-              label="End Date"
+              label="Expected End Date"
               type="date"
               fullWidth
               value={form.endDate}
@@ -710,21 +842,67 @@ function TeamLeaderProjects({ currentTeamLeader }) {
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={closeDialog} color="inherit">
+          <Button onClick={closeDialog} color="inherit" disabled={submitting}>
             Cancel
           </Button>
 
           <Button
             variant="contained"
-            onClick={handleSaveProject}
+            onClick={handleCreateProject}
             disabled={
+              submitting ||
               !form.name.trim() ||
               !form.startDate ||
               !form.endDate ||
               form.endDate < form.startDate
             }
           >
-            {editingProject ? "Save Changes" : "Create Project"}
+            {submitting ? "Creating..." : "Create Project"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Update Status Dialog */}
+      <Dialog
+        open={statusDialog}
+        onClose={() => setStatusDialog(false)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>
+          Update Project Status
+        </DialogTitle>
+
+        <DialogContent>
+          <TextField
+            label="Status"
+            select
+            fullWidth
+            value={newStatus}
+            onChange={(event) => setNewStatus(event.target.value)}
+            sx={{ mt: 1 }}
+          >
+            <MenuItem value="NotStarted">Planning</MenuItem>
+            <MenuItem value="InProgress">In Progress</MenuItem>
+            <MenuItem value="Completed">Completed</MenuItem>
+          </TextField>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setStatusDialog(false)}
+            color="inherit"
+            disabled={submitting}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleUpdateStatus}
+            disabled={submitting}
+          >
+            {submitting ? "Saving..." : "Save Changes"}
           </Button>
         </DialogActions>
       </Dialog>
@@ -732,7 +910,7 @@ function TeamLeaderProjects({ currentTeamLeader }) {
       {/* Delete Confirmation */}
       <Dialog
         open={deleteDialog}
-        onClose={() => setDeleteDialog(false)}
+        onClose={() => !submitting && setDeleteDialog(false)}
         maxWidth="xs"
         fullWidth
       >
@@ -742,8 +920,9 @@ function TeamLeaderProjects({ currentTeamLeader }) {
 
         <DialogContent>
           <Typography color="text.secondary">
-            Are you sure you want to delete "{selectedProject?.name}"? This
-            action cannot be undone.
+            Are you sure you want to delete "
+            {getValue(selectedProject, "name", "Name")}"? This action cannot
+            be undone.
           </Typography>
         </DialogContent>
 
@@ -754,6 +933,7 @@ function TeamLeaderProjects({ currentTeamLeader }) {
               setSelectedProject(null);
             }}
             color="inherit"
+            disabled={submitting}
           >
             Cancel
           </Button>
@@ -762,8 +942,9 @@ function TeamLeaderProjects({ currentTeamLeader }) {
             color="error"
             variant="contained"
             onClick={handleDeleteProject}
+            disabled={submitting}
           >
-            Delete
+            {submitting ? "Deleting..." : "Delete"}
           </Button>
         </DialogActions>
       </Dialog>
@@ -773,7 +954,10 @@ function TeamLeaderProjects({ currentTeamLeader }) {
         open={notification.open}
         autoHideDuration={3000}
         onClose={() =>
-          setNotification((prev) => ({ ...prev, open: false }))
+          setNotification((previous) => ({
+            ...previous,
+            open: false,
+          }))
         }
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
@@ -781,7 +965,10 @@ function TeamLeaderProjects({ currentTeamLeader }) {
           severity={notification.severity}
           variant="filled"
           onClose={() =>
-            setNotification((prev) => ({ ...prev, open: false }))
+            setNotification((previous) => ({
+              ...previous,
+              open: false,
+            }))
           }
         >
           {notification.message}

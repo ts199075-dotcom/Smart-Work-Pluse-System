@@ -30,6 +30,7 @@ export const navigationConfig = {
     { label: "Overtime", path: "/overtime" },
     { label: "My Attendance", path: "/attendance" },
     { label: "Reports", path: "/reports" },
+    { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },
   ],
 
@@ -42,6 +43,7 @@ export const navigationConfig = {
     { label: "Leaves", path: "/leaves" },
     { label: "Fines & Rewards", path: "/fines-rewards" },
     { label: "Reports", path: "/reports" },
+    { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },
   ],
 
@@ -53,6 +55,7 @@ export const navigationConfig = {
     { label: "Company Analytics", path: "/analytics" },
     { label: "Company Settings", path: "/settings" },
     { label: "Audit Logs", path: "/audit-logs" },
+    { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },
   ],
 
@@ -62,6 +65,7 @@ export const navigationConfig = {
     { label: "Payroll", path: "/payroll" },
     { label: "Overtime", path: "/overtime" },
     { label: "Fines & Rewards", path: "/fines-rewards" },
+    { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },
   ],
 };

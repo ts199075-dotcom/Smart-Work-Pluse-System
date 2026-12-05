@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -10,24 +10,19 @@ import {
   LinearProgress,
   Stack,
   Avatar,
-  AvatarGroup,
   Divider,
   Table,
   TableHead,
   TableRow,
   TableCell,
   TableBody,
+  Snackbar,
+  Alert,
+  CircularProgress,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  FormControl,
-  Select,
-  MenuItem,
-  Checkbox,
-  ListItemText,
-  Snackbar,
-  Alert,
   IconButton,
   Tooltip,
 } from "@mui/material";
@@ -40,29 +35,97 @@ import {
   TaskAltRounded,
   AccessTimeRounded,
   PersonAddAlt1Rounded,
+  PersonRemoveRounded,
   CloseRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
-import { calculateProjectProgress } from "./projectsData";
+import { useAuth } from "../../../contexts/AuthContext";
+
+import { getProjectById } from "../../../services/projectService";
+import { getProjectTasks } from "../../../services/projectTaskService";
 
 const statusStyles = {
-  "In Progress": { color: "#2563EB", backgroundColor: "#DBEAFE" },
-  Planning: { color: "#B45309", backgroundColor: "#FEF3C7" },
-  Completed: { color: "#15803D", backgroundColor: "#DCFCE7" },
-  "On Hold": { color: "#64748B", backgroundColor: "#F1F5F9" },
+  NotStarted: {
+    label: "Planning",
+    color: "#B45309",
+    backgroundColor: "#FEF3C7",
+  },
+  InProgress: {
+    label: "In Progress",
+    color: "#2563EB",
+    backgroundColor: "#DBEAFE",
+  },
+  Completed: {
+    label: "Completed",
+    color: "#15803D",
+    backgroundColor: "#DCFCE7",
+  },
 };
 
 const taskStatusStyles = {
-  Completed: { color: "#15803D", backgroundColor: "#DCFCE7" },
-  "In Progress": { color: "#2563EB", backgroundColor: "#DBEAFE" },
-  "To Do": { color: "#B45309", backgroundColor: "#FEF3C7" },
+  Completed: {
+    label: "Completed",
+    color: "#15803D",
+    backgroundColor: "#DCFCE7",
+  },
+  InProgress: {
+    label: "In Progress",
+    color: "#2563EB",
+    backgroundColor: "#DBEAFE",
+  },
+  ToDo: {
+    label: "To Do",
+    color: "#B45309",
+    backgroundColor: "#FEF3C7",
+  },
+};
+
+const normalizeArray = (response) => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
+
+const getValue = (object, ...keys) => {
+  for (const key of keys) {
+    if (object?.[key] !== undefined && object?.[key] !== null) {
+      return object[key];
+    }
+  }
+
+  return null;
+};
+
+const normalizeProjectStatus = (status) => {
+  const normalized = String(status || "")
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
+
+  if (normalized === "completed") return "Completed";
+  if (normalized === "inprogress") return "InProgress";
+
+  return "NotStarted";
+};
+
+const normalizeTaskStatus = (status) => {
+  const normalized = String(status || "")
+    .toLowerCase()
+    .replace(/[\s_-]/g, "");
+
+  if (normalized === "completed") return "Completed";
+  if (normalized === "inprogress") return "InProgress";
+
+  return "ToDo";
 };
 
 const formatDate = (date) => {
   if (!date) return "-";
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "-";
+
+  return parsedDate.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -80,14 +143,33 @@ const getInitials = (name = "") => {
     .toUpperCase();
 };
 
-function TeamLeaderProjectDetails({ currentTeamLeader }) {
+const calculateProgress = (tasks) => {
+  if (!tasks.length) return 0;
+
+  const totalProgress = tasks.reduce((total, task) => {
+    const progress = Number(
+      getValue(task, "percentComplete", "PercentComplete") ?? 0
+    );
+
+    return total + Math.min(100, Math.max(0, progress));
+  }, 0);
+
+  return Math.round(totalProgress / tasks.length);
+};
+
+function TeamLeaderProjectDetails() {
   const { projectId } = useParams();
   const navigate = useNavigate();
 
-  const { projects, setProjects, employees } = useAppData();
+  const { user } = useAuth();
 
-  const [membersDialogOpen, setMembersDialogOpen] = useState(false);
-  const [selectedMemberIds, setSelectedMemberIds] = useState([]);
+  const [project, setProject] = useState(null);
+  const [projectTasks, setProjectTasks] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [manageTeamOpen, setManageTeamOpen] = useState(false);
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -95,19 +177,88 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
     severity: "success",
   });
 
-  const currentLeader = useMemo(
-    () => employees.find((employee) => employee.name === currentTeamLeader),
-    [employees, currentTeamLeader]
-  );
+  const showNotification = (message, severity = "success") => {
+    setSnackbar({
+      open: true,
+      message,
+      severity,
+    });
+  };
 
-  // Find the project only if it belongs to the current team leader
-  const project = projects.find(
-    (item) =>
-      String(item.id) === projectId &&
-      item.leaderId === currentLeader?.id
-  );
+  const loadProjectDetails = useCallback(async () => {
+    if (!projectId || !user?.id) {
+      setLoading(false);
+      return;
+    }
 
-  if (!project) {
+    try {
+      setError("");
+
+      const [projectResponse, tasksResponse] = await Promise.all([
+        getProjectById(projectId),
+        getProjectTasks(projectId),
+      ]);
+
+      if (!projectResponse) {
+        setProject(null);
+        setProjectTasks([]);
+        setError("Project not found.");
+        return;
+      }
+
+      const leaderId = getValue(
+        projectResponse,
+        "leaderId",
+        "LeaderId"
+      );
+
+      if (String(leaderId) !== String(user.id)) {
+        setProject(null);
+        setProjectTasks([]);
+        setError(
+          "This project does not exist or you don't have permission to view it."
+        );
+        return;
+      }
+
+      setProject(projectResponse);
+      setProjectTasks(normalizeArray(tasksResponse));
+    } catch (err) {
+      setError(err.message || "Failed to load project details.");
+
+      showNotification(
+        err.message || "Failed to load project details.",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [projectId, user?.id]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadProjectDetails();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadProjectDetails]);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          minHeight: 350,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  if (!project || error) {
     return (
       <Box>
         <Button
@@ -132,111 +283,75 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
           </Typography>
 
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            This project does not exist or you don't have permission to view it.
+            {error ||
+              "This project does not exist or you don't have permission to view it."}
           </Typography>
+
+          <Button
+            variant="contained"
+            onClick={loadProjectDetails}
+            sx={{ mt: 3 }}
+          >
+            Retry
+          </Button>
         </Paper>
       </Box>
     );
   }
 
-  const projectTasks = project.tasks || [];
-  const projectActivities = project.activities || [];
+  const projectName = getValue(project, "name", "Name") || "Untitled Project";
 
-  // Resolve project leader
-  const projectLeader = employees.find(
-    (employee) => employee.id === project.leaderId
+  const leaderName =
+    getValue(project, "leaderName", "LeaderName") || user?.name || "Unknown";
+
+  const startDate = getValue(project, "startDate", "StartDate");
+
+  const expectedEndDate = getValue(
+    project,
+    "expectedEndDate",
+    "ExpectedEndDate"
   );
 
-  // Resolve project members from employee IDs
-  const memberIds = project.memberIds || project.membersIds || [];
-
-  const projectMembers = memberIds
-    .map((memberId) =>
-      employees.find((employee) => employee.id === memberId)
-    )
-    .filter(Boolean);
-
-  const availableEmployees = employees.filter(
-    (employee) =>
-      employee.status === "Active" &&
-      employee.id !== project.leaderId
+  const projectStatus = normalizeProjectStatus(
+    getValue(project, "status", "Status")
   );
 
-  // Resolve activity users
-  const activitiesWithUsers = projectActivities.map((activity) => {
-    const activityUser = employees.find(
-      (employee) => employee.id === activity.userId
+  const statusStyle = statusStyles[projectStatus];
+
+  const completedTasksFromApi = Number(
+    getValue(project, "completedTasks", "CompletedTasks") ?? 0
+  );
+
+  const totalTasksFromApi = Number(
+    getValue(project, "totalTasks", "TotalTasks") ?? 0
+  );
+
+  const completedTasks = projectTasks.filter((task) => {
+    return (
+      normalizeTaskStatus(
+        getValue(task, "status", "Status")
+      ) === "Completed"
     );
+  }).length;
 
-    return {
-      ...activity,
-      userName: activityUser?.name || "Unknown Employee",
-    };
-  });
+  const totalTasks =
+    projectTasks.length > 0
+      ? projectTasks.length
+      : totalTasksFromApi;
 
-  const completedTasks = projectTasks.filter(
-    (task) => task.status === "Completed"
-  ).length;
+  const completedTasksCount =
+    projectTasks.length > 0
+      ? completedTasks
+      : completedTasksFromApi;
 
-  const projectProgress = calculateProjectProgress(projectTasks);
-
-  // Open members dialog
-  const openMembersDialog = () => {
-    setSelectedMemberIds(memberIds);
-    setMembersDialogOpen(true);
-  };
-
-  // Save project members
-  const handleSaveMembers = () => {
-    const updatedMemberIds = [
-      ...new Set([project.leaderId, ...selectedMemberIds]),
-    ];
-
-    setProjects((previousProjects) =>
-      previousProjects.map((item) =>
-        item.id === project.id
-          ? {
-              ...item,
-              memberIds: updatedMemberIds,
-              membersIds: undefined,
-            }
-          : item
-      )
-    );
-
-    setMembersDialogOpen(false);
-
-    setSnackbar({
-      open: true,
-      message: "Project team updated successfully.",
-      severity: "success",
-    });
-  };
-
-  // Remove a project member
-  const handleRemoveMember = (memberId) => {
-    if (memberId === project.leaderId) return;
-
-    const updatedMemberIds = memberIds.filter((id) => id !== memberId);
-
-    setProjects((previousProjects) =>
-      previousProjects.map((item) =>
-        item.id === project.id
-          ? {
-              ...item,
-              memberIds: updatedMemberIds,
-              membersIds: undefined,
-            }
-          : item
-      )
-    );
-
-    setSnackbar({
-      open: true,
-      message: "Team member removed successfully.",
-      severity: "success",
-    });
-  };
+  const projectProgress =
+    projectTasks.length > 0
+      ? calculateProgress(projectTasks)
+      : totalTasksFromApi > 0
+        ? Math.round(
+            (completedTasksFromApi / totalTasksFromApi) * 100
+          )
+        : 0;
 
   return (
     <Box>
@@ -264,7 +379,7 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
       >
         <Box>
           <Typography variant="h4" sx={{ color: "#17365D", mb: 1 }}>
-            {project.name}
+            {projectName}
           </Typography>
 
           <Typography color="text.secondary">
@@ -273,18 +388,17 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
         </Box>
 
         <Chip
-          label={project.status}
+          label={statusStyle.label}
           sx={{
             fontWeight: 700,
             px: 1,
-            color: statusStyles[project.status]?.color || "#64748B",
-            backgroundColor:
-              statusStyles[project.status]?.backgroundColor || "#F1F5F9",
+            color: statusStyle.color,
+            backgroundColor: statusStyle.backgroundColor,
           }}
         />
       </Stack>
 
-      {/* Overview */}
+      {/* Project Overview */}
       <Paper
         elevation={0}
         sx={{
@@ -302,7 +416,7 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
           color="text.secondary"
           sx={{ mt: 1.5, lineHeight: 1.8 }}
         >
-          {project.description || "No project description available."}
+          Project details are retrieved directly from the system.
         </Typography>
 
         <Divider sx={{ my: 3 }} />
@@ -322,22 +436,22 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
             {
               icon: <PersonOutlineRounded />,
               title: "Team Leader",
-              value: projectLeader?.name || "Unknown",
+              value: leaderName,
             },
             {
               icon: <CalendarMonthRounded />,
               title: "Start Date",
-              value: formatDate(project.startDate),
+              value: formatDate(startDate),
             },
             {
               icon: <AccessTimeRounded />,
               title: "Deadline",
-              value: formatDate(project.endDate),
+              value: formatDate(expectedEndDate),
             },
             {
               icon: <TaskAltRounded />,
               title: "Tasks Completed",
-              value: `${completedTasks} / ${projectTasks.length}`,
+              value: `${completedTasksCount} / ${totalTasks}`,
             },
           ].map((item) => (
             <Box key={item.title}>
@@ -359,7 +473,7 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
         </Box>
       </Paper>
 
-      {/* Progress and Team */}
+      {/* Progress and Project Team */}
       <Box
         sx={{
           display: "grid",
@@ -411,7 +525,7 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
           </Typography>
         </Paper>
 
-        {/* Team */}
+        {/* Project Team */}
         <Paper
           elevation={0}
           sx={{
@@ -424,6 +538,7 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
             direction="row"
             alignItems="center"
             justifyContent="space-between"
+            spacing={1}
           >
             <Stack direction="row" alignItems="center" spacing={1}>
               <GroupsRounded sx={{ color: "#2563EB" }} />
@@ -436,91 +551,66 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
             <Button
               size="small"
               variant="outlined"
-              startIcon={<PersonAddAlt1Rounded />}
-              onClick={openMembersDialog}
-              sx={{ textTransform: "none" }}
+              startIcon={<GroupsRounded />}
+              onClick={() => setManageTeamOpen(true)}
+              sx={{
+                textTransform: "none",
+                borderRadius: 2,
+                whiteSpace: "nowrap",
+              }}
             >
-              Manage
+              Manage Team
             </Button>
           </Stack>
 
           <Typography color="text.secondary" sx={{ mt: 2, mb: 2 }}>
-            {projectMembers.length} team members
+            Project members and team leader.
           </Typography>
 
-          <AvatarGroup max={6} sx={{ justifyContent: "flex-start" }}>
-            {projectMembers.map((member) => (
-              <Tooltip key={member.id} title={member.name}>
-                <Avatar
-                  alt={member.name}
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    bgcolor: "#DBEAFE",
-                    color: "#17365D",
-                    fontSize: 13,
-                  }}
-                >
-                  {getInitials(member.name)}
-                </Avatar>
-              </Tooltip>
-            ))}
-          </AvatarGroup>
+          {/* Project Leader */}
+          <Stack direction="row" alignItems="center" spacing={1.5}>
+            <Avatar
+              sx={{
+                width: 45,
+                height: 45,
+                bgcolor: "#DBEAFE",
+                color: "#17365D",
+              }}
+            >
+              {getInitials(leaderName)}
+            </Avatar>
 
-          <Stack spacing={1.5} sx={{ mt: 2 }}>
-            {projectMembers.map((member) => (
-              <Stack
-                key={member.id}
-                direction="row"
-                alignItems="center"
-                justifyContent="space-between"
-              >
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <Avatar
-                    sx={{
-                      width: 30,
-                      height: 30,
-                      bgcolor: "#EFF6FF",
-                      color: "#2563EB",
-                      fontSize: 11,
-                    }}
-                  >
-                    {getInitials(member.name)}
-                  </Avatar>
-
-                  <Box>
-                    <Typography variant="body2" fontWeight={600}>
-                      {member.name}
-                    </Typography>
-
-                    <Typography variant="caption" color="text.secondary">
-                      {member.id === project.leaderId
-                        ? "Project Leader"
-                        : member.position}
-                    </Typography>
-                  </Box>
-                </Stack>
-
-                {member.id !== project.leaderId && (
-                  <Tooltip title="Remove member">
-                    <IconButton
-                      size="small"
-                      color="error"
-                      onClick={() => handleRemoveMember(member.id)}
-                    >
-                      <CloseRounded fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Stack>
-            ))}
-
-            {projectMembers.length === 0 && (
-              <Typography color="text.secondary" variant="body2">
-                No team members assigned.
+            <Box>
+              <Typography fontWeight={600}>
+                {leaderName}
               </Typography>
-            )}
+
+              <Typography variant="caption" color="text.secondary">
+                Project Leader
+              </Typography>
+            </Box>
           </Stack>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* Members Placeholder */}
+          <Box
+            sx={{
+              minHeight: 75,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              border: "1px dashed #CBD5E1",
+              borderRadius: 2,
+              p: 2,
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              Project members will appear here when team management is
+              connected to the backend.
+            </Typography>
+          </Box>
         </Paper>
       </Box>
 
@@ -545,55 +635,113 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
         </Box>
 
         <Box sx={{ overflowX: "auto" }}>
-          <Table sx={{ minWidth: 550 }}>
+          <Table sx={{ minWidth: 650 }}>
             <TableHead>
               <TableRow sx={{ backgroundColor: "#F8FAFC" }}>
-                {["Task Name", "Priority", "Status"].map((heading) => (
-                  <TableCell
-                    key={heading}
-                    sx={{ color: "#64748B", fontWeight: 600 }}
-                  >
-                    {heading}
-                  </TableCell>
-                ))}
+                {["Task Name", "Priority", "Status", "Progress"].map(
+                  (heading) => (
+                    <TableCell
+                      key={heading}
+                      sx={{
+                        color: "#64748B",
+                        fontWeight: 600,
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {heading}
+                    </TableCell>
+                  )
+                )}
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {projectTasks.map((task) => (
-                <TableRow key={task.id}>
-                  <TableCell>
-                    <Typography fontWeight={600} color="#17365D">
-                      {task.title}
-                    </Typography>
-                  </TableCell>
+              {projectTasks.map((task, index) => {
+                const taskId = getValue(task, "id", "Id") ?? index;
 
-                  <TableCell>
-                    <Typography variant="body2">
-                      {task.priority || "-"}
-                    </Typography>
-                  </TableCell>
+                const taskName =
+                  getValue(
+                    task,
+                    "title",
+                    "Title",
+                    "taskName",
+                    "TaskName",
+                    "name",
+                    "Name"
+                  ) || "Untitled Task";
 
-                  <TableCell>
-                    <Chip
-                      size="small"
-                      label={task.status}
-                      sx={{
-                        fontWeight: 600,
-                        color:
-                          taskStatusStyles[task.status]?.color || "#64748B",
-                        backgroundColor:
-                          taskStatusStyles[task.status]?.backgroundColor ||
-                          "#F1F5F9",
-                      }}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
+                const taskStatus = normalizeTaskStatus(
+                  getValue(task, "status", "Status")
+                );
+
+                const taskStyle = taskStatusStyles[taskStatus];
+
+                const taskPriority =
+                  getValue(task, "priority", "Priority") || "-";
+
+                const taskProgress = Math.min(
+                  100,
+                  Math.max(
+                    0,
+                    Number(
+                      getValue(
+                        task,
+                        "percentComplete",
+                        "PercentComplete"
+                      ) ?? 0
+                    )
+                  )
+                );
+
+                return (
+                  <TableRow key={taskId}>
+                    <TableCell>
+                      <Typography fontWeight={600} color="#17365D">
+                        {taskName}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography variant="body2">
+                        {taskPriority}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        size="small"
+                        label={taskStyle.label}
+                        sx={{
+                          fontWeight: 600,
+                          color: taskStyle.color,
+                          backgroundColor: taskStyle.backgroundColor,
+                        }}
+                      />
+                    </TableCell>
+
+                    <TableCell sx={{ minWidth: 130 }}>
+                      <Stack spacing={0.5}>
+                        <Typography variant="caption" fontWeight={600}>
+                          {taskProgress}%
+                        </Typography>
+
+                        <LinearProgress
+                          variant="determinate"
+                          value={taskProgress}
+                          sx={{
+                            height: 6,
+                            borderRadius: 5,
+                          }}
+                        />
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
 
               {projectTasks.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
+                  <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">
                       No tasks have been added to this project yet.
                     </Typography>
@@ -618,114 +766,180 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
           Recent Activity
         </Typography>
 
-        <Stack spacing={2.5} sx={{ mt: 3 }}>
-          {activitiesWithUsers.map((activity) => (
-            <Stack
-              key={activity.id}
-              direction="row"
-              alignItems="flex-start"
-              spacing={2}
-            >
-              <Avatar
-                sx={{
-                  width: 36,
-                  height: 36,
-                  bgcolor: "#EFF6FF",
-                  color: "#2563EB",
-                  fontSize: 13,
-                }}
-              >
-                {getInitials(activity.userName)}
-              </Avatar>
-
-              <Box>
-                <Typography fontWeight={600} color="#17365D">
-                  {activity.title}
-                </Typography>
-
-                <Typography variant="body2" color="text.secondary">
-                  {activity.userName} · {formatDate(activity.date)}
-                </Typography>
-              </Box>
-            </Stack>
-          ))}
-
-          {projectActivities.length === 0 && (
-            <Typography color="text.secondary">
-              No recent activity available.
-            </Typography>
-          )}
-        </Stack>
+        <Typography color="text.secondary" sx={{ mt: 2 }}>
+          Recent project activity is not currently available through the
+          backend API.
+        </Typography>
       </Paper>
 
-      {/* Manage Project Members Dialog */}
+      {/* Manage Team Dialog */}
       <Dialog
-        open={membersDialogOpen}
-        onClose={() => setMembersDialogOpen(false)}
+        open={manageTeamOpen}
+        onClose={() => setManageTeamOpen(false)}
         fullWidth
         maxWidth="sm"
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+          },
+        }}
       >
-        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
-          Manage Project Members
+        <DialogTitle
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            color: "#17365D",
+            fontWeight: 700,
+          }}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <GroupsRounded color="primary" />
+            <span>Manage Project Team</span>
+          </Stack>
+
+          <IconButton
+            onClick={() => setManageTeamOpen(false)}
+            size="small"
+          >
+            <CloseRounded />
+          </IconButton>
         </DialogTitle>
 
-        <DialogContent>
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
-            Select employees to add to this project.
+        <Divider />
+
+        <DialogContent sx={{ pt: 3 }}>
+          <Typography fontWeight={700} color="#17365D" sx={{ mb: 1.5 }}>
+            Current Team Members
           </Typography>
 
-          <FormControl fullWidth>
-            <Select
-              multiple
-              value={selectedMemberIds}
-              onChange={(event) => setSelectedMemberIds(event.target.value)}
-              displayEmpty
-              renderValue={(selected) =>
-                selected.length === 0
-                  ? "Select team members"
-                  : `${selected.length} employees selected`
-              }
-            >
-              {availableEmployees.map((employee) => (
-                <MenuItem key={employee.id} value={employee.id}>
-                  <Checkbox
-                    checked={selectedMemberIds.includes(employee.id)}
-                  />
+          <Box
+            sx={{
+              minHeight: 120,
+              border: "1px dashed #CBD5E1",
+              borderRadius: 2,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              p: 3,
+            }}
+          >
+            <GroupsRounded
+              sx={{
+                fontSize: 35,
+                color: "#94A3B8",
+                mb: 1,
+              }}
+            />
 
-                  <ListItemText
-                    primary={employee.name}
-                    secondary={`${employee.position} · ${employee.department}`}
-                  />
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
+            <Typography color="text.secondary" fontWeight={600}>
+              No team members to display yet.
+            </Typography>
+
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Member information will be loaded from the backend when the
+              team management APIs are available.
+            </Typography>
+          </Box>
+
+          <Divider sx={{ my: 3 }} />
+
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            spacing={2}
+          >
+            <Box>
+              <Typography fontWeight={700} color="#17365D">
+                Add Team Member
+              </Typography>
+
+              <Typography variant="body2" color="text.secondary">
+                Assign an employee to this project.
+              </Typography>
+            </Box>
+
+            <Tooltip title="Waiting for backend API">
+              <span>
+                <Button
+                  variant="contained"
+                  startIcon={<PersonAddAlt1Rounded />}
+                  disabled
+                  sx={{
+                    textTransform: "none",
+                    borderRadius: 2,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Add Member
+                </Button>
+              </span>
+            </Tooltip>
+          </Stack>
+
+          <Box
+            sx={{
+              mt: 2,
+              p: 2,
+              borderRadius: 2,
+              backgroundColor: "#F8FAFC",
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              Employee selection and member removal will be enabled once the
+              backend endpoints are ready.
+            </Typography>
+          </Box>
+
+          {/* Reserved UI action for removing members once real member data is available */}
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            sx={{ mt: 2 }}
+          >
+            <Tooltip title="Waiting for backend API">
+              <span>
+                <Button
+                  color="error"
+                  variant="outlined"
+                  size="small"
+                  startIcon={<PersonRemoveRounded />}
+                  disabled
+                  sx={{ textTransform: "none" }}
+                >
+                  Remove Member
+                </Button>
+              </span>
+            </Tooltip>
+          </Stack>
         </DialogContent>
 
-        <DialogActions sx={{ p: 2 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button
-            onClick={() => setMembersDialogOpen(false)}
-            sx={{ textTransform: "none" }}
+            onClick={() => setManageTeamOpen(false)}
+            sx={{
+              textTransform: "none",
+              color: "#64748B",
+            }}
           >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleSaveMembers}
-            sx={{ textTransform: "none" }}
-          >
-            Save Changes
+            Close
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* Snackbar */}
+      {/* Notifications */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}
         onClose={() =>
-          setSnackbar((previous) => ({ ...previous, open: false }))
+          setSnackbar((previous) => ({
+            ...previous,
+            open: false,
+          }))
         }
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
@@ -733,7 +947,10 @@ function TeamLeaderProjectDetails({ currentTeamLeader }) {
           severity={snackbar.severity}
           variant="filled"
           onClose={() =>
-            setSnackbar((previous) => ({ ...previous, open: false }))
+            setSnackbar((previous) => ({
+              ...previous,
+              open: false,
+            }))
           }
         >
           {snackbar.message}
