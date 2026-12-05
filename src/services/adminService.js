@@ -54,7 +54,7 @@ const requestAdmin = async (path, options, { emptyOn404 = false } = {}) => {
     // ShowAllMembers answers 404 with a plain string body, so the shared
     // client can only report the status. An empty member list is a real
     // answer there, not a failure.
-    if (emptyOn404 && /404/.test(error?.message || "")) {
+    if (emptyOn404 && error?.status === 404) {
       return [];
     }
 
@@ -105,6 +105,25 @@ const adminService = {
     });
 
     return requestAdmin(`/ShowAllProjects${query}`, { method: "GET" });
+  },
+
+  // The list endpoint does not include tasks, so every project is read again
+  // through the details endpoint and its projectTasks are merged in.
+  getProjectsWithTasks: async (filters = {}) => {
+    const list = await adminService.getProjects(filters);
+    const projects = Array.isArray(list) ? list : [];
+
+    const details = await Promise.allSettled(
+      projects.map((project) => adminService.getProjectDetails(project.id))
+    );
+
+    return projects.map((project, index) => {
+      const result = details[index];
+      const tasks =
+        result.status === "fulfilled" ? result.value?.projectTasks : null;
+
+      return { ...project, projectTasks: Array.isArray(tasks) ? tasks : [] };
+    });
   },
 
   // { id, name, leaderId, leaderName, status, startDate, expectedEndDate,

@@ -24,6 +24,7 @@ import {
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
+import { formatCurrency } from "../../../utils/formatters";
 
 const statusStyles = {
   Unpaid: { color: "#B45309", background: "#FEF3C7" },
@@ -57,7 +58,7 @@ const formatDate = (date) => {
 
   if (Number.isNaN(parsedDate.getTime())) return "Not specified";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -195,8 +196,8 @@ function MemberFinesRewards() {
 
       {/* Preview notice */}
       <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
-        Preview only: the backend has no endpoint for a member&apos;s own fines
-        yet (/api/Fine/GetAllFine returns 404). The rows below are samples.
+        Preview only: your own fines are not available from the backend yet.
+        The rows below are samples.
       </Alert>
 
       {/* Information Alert */}
@@ -245,7 +246,7 @@ function MemberFinesRewards() {
       >
         <StatCard
           title="Unpaid fines"
-          value={`EGP ${unpaidTotal.toLocaleString("en-US")}`}
+          value={formatCurrency(unpaidTotal)}
           subtitle={`${unpaidFines.length} unpaid ${
             unpaidFines.length === 1 ? "fine" : "fines"
           }`}
@@ -258,9 +259,12 @@ function MemberFinesRewards() {
 
         <StatCard
           title="Paid fines"
-          value={`EGP ${paidFines
-            .reduce((total, fine) => total + Number(fine.amount || 0), 0)
-            .toLocaleString("en-US")}`}
+          value={formatCurrency(
+            paidFines.reduce(
+              (total, fine) => total + Number(fine.amount || 0),
+              0
+            )
+          )}
           subtitle={`${paidFines.length} paid ${
             paidFines.length === 1 ? "fine" : "fines"
           }`}
@@ -448,7 +452,7 @@ function MemberFinesRewards() {
                       </Box>
 
                       <Typography fontSize={12} fontWeight={600}>
-                        EGP {Number(amount || 0).toLocaleString("en-US")}
+                        {formatCurrency(amount)}
                       </Typography>
 
                       <Typography fontSize={11}>

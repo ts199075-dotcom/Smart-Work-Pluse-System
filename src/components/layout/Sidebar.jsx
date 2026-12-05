@@ -61,11 +61,11 @@ const iconMap = {
 };
 
 const roleLabels = {
-  [USER_ROLES.MEMBER]: "Member",
+  [USER_ROLES.MEMBER]: "Employee",
   [USER_ROLES.TEAM_LEADER]: "Team Leader",
   [USER_ROLES.HR]: "HR Officer",
   [USER_ROLES.ADMIN]: "Admin",
-  [USER_ROLES.FINANCE]: "Finance Officer",
+  [USER_ROLES.FINANCE]: "Finance",
 };
 
 function Sidebar({
@@ -130,7 +130,7 @@ function Sidebar({
         </Typography>
 
         <Typography fontSize={13} fontWeight={600}>
-          {roleLabels[role] || "Member"}
+          {roleLabels[role] || "Employee"}
         </Typography>
       </Box>
 

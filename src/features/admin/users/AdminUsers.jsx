@@ -44,7 +44,7 @@ import {
   RestartAlt,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
+import { useNavigate } from "react-router-dom";
 import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
 import adminService from "../../../services/adminService";
@@ -152,7 +152,6 @@ function UserDialog({
   onSave,
   editingUser,
   users,
-  isProjectLeader,
 }) {
   const [form, setForm] = useState(() => ({
     ...emptyForm,
@@ -210,14 +209,6 @@ function UserDialog({
 
     if (emailExists) {
       newErrors.email = "This email is already registered";
-    }
-
-    if (
-      isProjectLeader &&
-      form.role !== "team-leader"
-    ) {
-      newErrors.role =
-        "A project leader must have the Team Leader role";
     }
 
     setErrors(newErrors);
@@ -322,14 +313,8 @@ function UserDialog({
             value={form.role}
             onChange={handleChange}
             fullWidth
-            disabled={isProjectLeader}
             error={Boolean(errors.role)}
-            helperText={
-              errors.role ||
-              (isProjectLeader
-                ? "This employee is currently leading a project."
-                : "")
-            }
+            helperText={errors.role || ""}
           >
             {ROLES.map((role) => (
               <MenuItem
@@ -404,7 +389,7 @@ function UserDialog({
 // ==============================
 
 export default function AdminUsers() {
-  const { projects } = useAppData();
+  const navigate = useNavigate();
 
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -475,11 +460,6 @@ export default function AdminUsers() {
   // Project Leader Check
   // ==============================
 
-  const isProjectLeader = (userId) =>
-    projects.some(
-      (project) => project.leaderId === userId
-    );
-
   // ==============================
   // Search and Filters
   // ==============================
@@ -524,8 +504,8 @@ export default function AdminUsers() {
   // ==============================
 
   const handleOpenAdd = () => {
-    setEditingUser(null);
-    setDialogOpen(true);
+    // Users are created through the real registration form.
+    navigate("/register", { state: { from: { pathname: "/users" } } });
   };
 
   // ==============================
@@ -606,17 +586,6 @@ export default function AdminUsers() {
   // ==============================
 
   const handleOpenDelete = (user) => {
-    if (isProjectLeader(user.id)) {
-      setSnackbar({
-        open: true,
-        message:
-          "Reassign this employee's project leadership before deleting the account.",
-        severity: "warning",
-      });
-
-      return;
-    }
-
     setSelectedUser(user);
     setDeleteDialogOpen(true);
   };
@@ -934,9 +903,6 @@ export default function AdminUsers() {
                 </TableRow>
               ) : filteredUsers.length > 0 ? (
                 filteredUsers.map((user) => {
-                  const projectLeader =
-                    isProjectLeader(user.id);
-
                   return (
                     <TableRow
                       key={user.id}
@@ -1079,16 +1045,11 @@ export default function AdminUsers() {
                           </Tooltip>
 
                           <Tooltip
-                            title={
-                              projectLeader
-                                ? "Reassign project leadership before deleting"
-                                : "Delete User"
-                            }
+                            title="Delete User"
                           >
                             <span>
                               <IconButton
                                 size="small"
-                                disabled={projectLeader}
                                 onClick={() =>
                                   handleOpenDelete(user)
                                 }
@@ -1151,11 +1112,6 @@ export default function AdminUsers() {
         onSave={handleSaveUser}
         editingUser={editingUser}
         users={employees}
-        isProjectLeader={
-          editingUser
-            ? isProjectLeader(editingUser.id)
-            : false
-        }
       />
 
       {/* Delete Confirmation */}

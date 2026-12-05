@@ -2,20 +2,25 @@ import apiRequest from "./api";
 
 // Login
 export const loginUser = async (email, password, rememberMe = false) => {
-  const params = new URLSearchParams({
-    Email: email,
-    Password: password,
-    RememberMe: rememberMe,
-  });
+  let response;
 
-  const response = await apiRequest(
-    `/UserAuth/login?${params.toString()}`,
-    {
+  try {
+    response = await apiRequest("/UserAuth/login", {
       method: "POST",
+      body: JSON.stringify({
+        email,
+        password,
+        rememberMe: Boolean(rememberMe),
+      }),
+    });
+  } catch (error) {
+    if (error.status === 401) {
+      throw new Error("Invalid email or password", { cause: error });
     }
-  );
+    throw error;
+  }
 
-  if (response.status !== 0) {
+  if (!response || response.status !== 0) {
     throw new Error("Invalid email or password");
   }
 

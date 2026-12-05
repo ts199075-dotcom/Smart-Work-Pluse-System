@@ -21,5 +21,5 @@ export const formatCurrency = (value, currency = "EGP") =>
   new Intl.NumberFormat("en-EG", {
     style: "currency",
     currency,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(Number(value || 0));

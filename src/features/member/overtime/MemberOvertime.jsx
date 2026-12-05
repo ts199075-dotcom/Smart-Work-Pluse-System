@@ -27,6 +27,7 @@ import {
   getMyOvertimeSummary,
   createOvertimeSession,
 } from "../../../services/overtimeService";
+import { formatCurrency } from "../../../utils/formatters";
 
 const statusStyles = {
   Approved: {
@@ -71,7 +72,7 @@ function formatDate(date) {
 
   if (Number.isNaN(parsedDate.getTime())) return "—";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -79,10 +80,7 @@ function formatDate(date) {
 }
 
 function formatAmount(amount) {
-  return `EGP ${Number(amount || 0).toLocaleString("en-EG", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return formatCurrency(amount);
 }
 
 function getStatus(status) {
@@ -233,7 +231,7 @@ function MemberOvertime() {
       value: formatAmount(summary?.approvedAmount),
       description: `${formatDuration(
         summary?.totalDurationMinutes || 0
-      )} total recorded overtime`,
+      )} recorded in total (all statuses)`,
       icon: CheckCircleRounded,
       color: "#16A34A",
       background: "#DCFCE7",

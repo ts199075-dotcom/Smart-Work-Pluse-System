@@ -29,9 +29,12 @@ export async function apiRequest(endpoint, options = {}) {
     headers.set("Content-Type", "application/json");
   }
 
+  // Public endpoints (login/register) are called without a token on purpose.
+  const isPublicAuthCall = /^\/UserAuth\/(login|register)/i.test(endpoint);
+
   if (token) {
     headers.set("Authorization", `Bearer ${token.trim()}`);
-  } else {
+  } else if (!isPublicAuthCall) {
     console.warn("API Request: No authentication token found.");
   }
 
@@ -54,7 +57,35 @@ export async function apiRequest(endpoint, options = {}) {
 
   const data = parseBody(responseText);
 
+  if (response.status === 401 && token && !/^\/UserAuth\/login/i.test(endpoint)) {
+    // The token expired or was rejected: clear the session and go back to login.
+    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+
+    if (window.location.pathname !== "/login") {
+      window.location.assign("/login");
+    }
+
+    const expiredError = new Error(
+      "Your session has expired. Please sign in again."
+    );
+    expiredError.status = 401;
+    throw expiredError;
+  }
+
   if (!response.ok) {
+    // Some backend endpoints answer errors with a plain string, not JSON.
+    const plainTextError =
+      data === null && typeof responseText === "string"
+        ? responseText.trim().replace(/^"|"$/g, "")
+        : "";
+    const usablePlainText =
+      plainTextError &&
+      plainTextError.length <= 200 &&
+      !plainTextError.startsWith("<")
+        ? plainTextError
+        : "";
+
     const validationErrors = data?.errors
       ? Object.values(data.errors).flat()
       : [];
@@ -64,9 +95,12 @@ export async function apiRequest(endpoint, options = {}) {
         ? validationErrors.join(" ")
         : data?.message ||
           data?.title ||
+          usablePlainText ||
           `Request failed: ${response.status}`;
 
-    throw new Error(errorMessage);
+    const requestError = new Error(errorMessage);
+    requestError.status = response.status;
+    throw requestError;
   }
 
   return data;

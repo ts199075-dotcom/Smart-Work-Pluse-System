@@ -124,7 +124,7 @@ const formatDate = (date) => {
 
   if (Number.isNaN(parsedDate.getTime())) return "-";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -265,7 +265,9 @@ function TeamLeaderProjectDetails() {
           }}
         >
           <Typography variant="h5" fontWeight={700} color="#17365D">
-            Project Not Found
+            {!error || /not found/i.test(error)
+              ? "Project Not Found"
+              : "Could Not Load Project"}
           </Typography>
 
           <Typography color="text.secondary" sx={{ mt: 1 }}>

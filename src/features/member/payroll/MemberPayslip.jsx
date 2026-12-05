@@ -4,7 +4,6 @@ import {
   Box,
   Typography,
   Paper,
-  Button,
   Chip,
   MenuItem,
   TextField,
@@ -15,7 +14,6 @@ import {
 } from "@mui/material";
 
 import {
-  DownloadRounded,
   CalendarMonthRounded,
   AccountBalanceWalletRounded,
   AccessTimeRounded,
@@ -23,14 +21,9 @@ import {
 
 import { getMyProfile } from "../../../services/profileService";
 import { getMyOvertimeSessions } from "../../../services/overtimeService";
+import { formatCurrency } from "../../../utils/formatters";
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(amount || 0));
-
-const formatAmount = (amount) => `EGP ${formatMoney(amount)}`;
+const formatAmount = (amount) => formatCurrency(amount);
 
 function formatDuration(minutes = 0) {
   const hours = Math.floor(minutes / 60);
@@ -46,7 +39,7 @@ function formatDate(date) {
 
   if (Number.isNaN(parsedDate.getTime())) return "—";
 
-  return parsedDate.toLocaleDateString("en-GB", {
+  return parsedDate.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -218,10 +211,6 @@ function MemberPayslip() {
     );
   }, [selectedSessions]);
 
-  const handleDownload = () => {
-    window.print();
-  };
-
   if (loading) {
     return (
       <Box
@@ -294,14 +283,6 @@ function MemberPayslip() {
               </MenuItem>
             ))}
           </TextField>
-
-          <Button
-            variant="contained"
-            startIcon={<DownloadRounded />}
-            onClick={handleDownload}
-          >
-            Download PDF
-          </Button>
         </Stack>
       </Box>
 
@@ -415,7 +396,7 @@ function MemberPayslip() {
             />
             <Chip
               size="small"
-              label="Preview: rewards, fines and net salary"
+              label="Not available yet: rewards, fines and net salary"
               sx={{ bgcolor: "#F1F5F9", color: "#64748B", fontWeight: 700 }}
             />
           </Stack>

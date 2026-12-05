@@ -4,12 +4,6 @@ import { useAuth } from "../contexts/AuthContext";
 const RoleProtectedRoute = ({ allowedRoles = [] }) => {
   const { user, loading } = useAuth();
 
-  console.log("Role Check:", {
-    userRole: user?.role,
-    allowedRoles,
-    isAllowed: allowedRoles.includes(user?.role),
-  });
-
   if (loading) { 
     return <div>Loading...</div>;
   }
