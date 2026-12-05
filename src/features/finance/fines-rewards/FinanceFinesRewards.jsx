@@ -7,10 +7,6 @@ import {
   CardContent,
   Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControl,
   InputLabel,
   MenuItem,
@@ -29,7 +25,6 @@ import {
 } from "@mui/material";
 
 import {
-  Add,
   AccountBalanceWallet,
   CardGiftcard,
   Search,
@@ -39,7 +34,7 @@ import {
 } from "@mui/icons-material";
 
 import financeService from "../../../services/financeService";
-import { formatDate } from "../../../utils/formatters";
+import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const initialRewards = [
   {
@@ -76,13 +71,6 @@ const initialRewards = [
   },
 ];
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
-
 const FINE_TYPE_LABELS = {
   Blackcard: "Black card",
   Bluecard: "Blue card",
@@ -115,6 +103,7 @@ const summaryCards = [
   {
     title: "Total Fines",
     key: "totalFines",
+    live: true,
     icon: <TrendingDown />,
     color: "#DC2626",
     bgColor: "#FEE2E2",
@@ -122,6 +111,7 @@ const summaryCards = [
   {
     title: "Unpaid Fines",
     key: "pendingFines",
+    live: true,
     icon: <AccountBalanceWallet />,
     color: "#D97706",
     bgColor: "#FEF3C7",
@@ -129,6 +119,7 @@ const summaryCards = [
   {
     title: "Total Rewards",
     key: "totalRewards",
+    live: false,
     icon: <CardGiftcard />,
     color: "#2563EB",
     bgColor: "#DBEAFE",
@@ -136,6 +127,7 @@ const summaryCards = [
   {
     title: "Available Rewards",
     key: "remainingRewards",
+    live: false,
     icon: <TrendingUp />,
     color: "#16A34A",
     bgColor: "#DCFCE7",
@@ -155,14 +147,6 @@ export default function FinanceFinesRewards() {
   const [search, setSearch] = useState("");
   const [fineStatus, setFineStatus] = useState("All");
   const [activeTab, setActiveTab] = useState("fines");
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-
-  const [form, setForm] = useState({
-    employee: "",
-    amount: "",
-    type: "Late Arrival",
-  });
 
   const loadFines = async () => {
     setFinesLoading(true);
@@ -240,11 +224,14 @@ export default function FinanceFinesRewards() {
   );
 
   const summaryValues = {
-    totalFines: formatMoney(totalFines),
-    pendingFines: formatMoney(pendingFines),
-    totalRewards: formatMoney(totalRewards),
-    remainingRewards: formatMoney(remainingRewards),
+    totalFines: formatCurrency(totalFines),
+    pendingFines: formatCurrency(pendingFines),
+    totalRewards: formatCurrency(totalRewards),
+    remainingRewards: formatCurrency(remainingRewards),
   };
+
+  const isLoadingCard = (card) =>
+    card.live ? finesLoading : rewardsLoading;
 
   // Fine filtering
   const filteredFines = useMemo(
@@ -270,52 +257,6 @@ export default function FinanceFinesRewards() {
       ),
     [rewards, search]
   );
-
-  const handleOpenDialog = () => {
-    setForm({
-      employee: "",
-      amount: "",
-      type: "Late Arrival",
-    });
-    setDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  // Add Reward (fines are created by the backend, not from this page)
-  const handleAdd = () => {
-    const amount = Number(form.amount);
-
-    if (!form.employee.trim() || !Number.isFinite(amount) || amount <= 0) {
-      return;
-    }
-
-    const newItem = {
-      id: Date.now(),
-      employee: form.employee.trim(),
-      amount,
-      date: new Date().toISOString().slice(0, 10),
-    };
-
-    setRewards((previous) => [
-      ...previous,
-      {
-        ...newItem,
-        usedAmount: 0,
-        claimed: false,
-      },
-    ]);
-
-    setForm({
-      employee: "",
-      amount: "",
-      type: "Late Arrival",
-    });
-
-    setDialogOpen(false);
-  };
 
   // Toggle Reward claim status
   const toggleRewardStatus = (id) => {
@@ -365,21 +306,27 @@ export default function FinanceFinesRewards() {
         </Box>
 
         <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={handleOpenDialog}
+          variant="outlined"
+          startIcon={<RestartAlt />}
+          onClick={() => {
+            loadFines();
+            loadRewards();
+          }}
+          disabled={finesLoading || rewardsLoading}
           sx={{
-            bgcolor: "#17365D",
             borderRadius: 2,
             textTransform: "none",
             px: 2.5,
             py: 1,
+            color: "#17365D",
+            borderColor: "#CBD5E1",
             "&:hover": {
-              bgcolor: "#102A49",
+              borderColor: "#17365D",
+              bgcolor: "rgba(23, 54, 93, 0.04)",
             },
           }}
         >
-          Add {activeTab === "fines" ? "Fine" : "Reward"}
+          Refresh
         </Button>
       </Stack>
 
@@ -392,8 +339,8 @@ export default function FinanceFinesRewards() {
         }}
       >
         {activeTab === "fines"
-          ? "Fines are loaded from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
-          : "Rewards still use demo data: the backend has no rewards endpoint yet."}
+          ? "The fines table and its two summary cards are live data from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
+          : "Rewards are preview data: the backend has no rewards endpoint yet, so the rewards table and its two summary cards are sample values. Adding or claiming a reward is disabled."}
       </Alert>
 
       {/* Summary Cards */}
@@ -442,13 +389,28 @@ export default function FinanceFinesRewards() {
                 spacing={1}
                 sx={{ mb: 2 }}
               >
-                <Typography
-                  color="text.secondary"
-                  fontWeight={600}
-                  fontSize={13}
-                >
-                  {card.title}
-                </Typography>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    color="text.secondary"
+                    fontWeight={600}
+                    fontSize={13}
+                  >
+                    {card.title}
+                  </Typography>
+
+                  <Chip
+                    label={card.live ? "Live" : "Preview"}
+                    size="small"
+                    sx={{
+                      mt: 0.5,
+                      height: 20,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      bgcolor: card.live ? "#DCFCE7" : "#F1F5F9",
+                      color: card.live ? "#15803D" : "#64748B",
+                    }}
+                  />
+                </Box>
 
                 <Box
                   sx={{
@@ -476,7 +438,7 @@ export default function FinanceFinesRewards() {
                   overflowWrap: "anywhere",
                 }}
               >
-                {summaryValues[card.key]}
+                {isLoadingCard(card) ? "..." : summaryValues[card.key]}
               </Typography>
             </CardContent>
           </Card>
@@ -704,7 +666,7 @@ export default function FinanceFinesRewards() {
                         <TableCell
                           sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
                         >
-                          {formatMoney(item.amount)}
+                          {formatCurrency(item.amount)}
                         </TableCell>
 
                         <TableCell sx={{ whiteSpace: "nowrap" }}>
@@ -832,16 +794,16 @@ export default function FinanceFinesRewards() {
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatMoney(item.amount)}
+                        {formatCurrency(item.amount)}
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatMoney(item.usedAmount)}
+                        {formatCurrency(item.usedAmount)}
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
                         <Typography fontWeight={700} color="success.main">
-                          {formatMoney(item.amount - item.usedAmount)}
+                          {formatCurrency(item.amount - item.usedAmount)}
                         </Typography>
                       </TableCell>
 
@@ -891,111 +853,6 @@ export default function FinanceFinesRewards() {
         </Box>
       </Paper>
 
-      {/* Add Fine / Reward Dialog */}
-      <Dialog
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
-          Add {activeTab === "fines" ? "Fine" : "Reward"}
-        </DialogTitle>
-
-        <DialogContent dividers>
-          {activeTab === "fines" && (
-            <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
-              Not connected yet: the backend has no endpoint for creating a
-              fine from this page.
-            </Alert>
-          )}
-
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <TextField
-              label="Employee Name"
-              fullWidth
-              disabled={activeTab === "fines"}
-              value={form.employee}
-              onChange={(event) =>
-                setForm((previous) => ({
-                  ...previous,
-                  employee: event.target.value,
-                }))
-              }
-            />
-
-            <TextField
-              label="Amount (EGP)"
-              type="number"
-              fullWidth
-              disabled={activeTab === "fines"}
-              value={form.amount}
-              onChange={(event) =>
-                setForm((previous) => ({
-                  ...previous,
-                  amount: event.target.value,
-                }))
-              }
-              inputProps={{ min: 1 }}
-            />
-
-            {activeTab === "fines" && (
-              <FormControl fullWidth>
-                <InputLabel>Fine Type</InputLabel>
-
-                <Select
-                  value={form.type}
-                  label="Fine Type"
-                  disabled={activeTab === "fines"}
-                  onChange={(event) =>
-                    setForm((previous) => ({
-                      ...previous,
-                      type: event.target.value,
-                    }))
-                  }
-                >
-                  <MenuItem value="Late Arrival">Late Arrival</MenuItem>
-                  <MenuItem value="Absence">Absence</MenuItem>
-                  <MenuItem value="Policy Violation">
-                    Policy Violation
-                  </MenuItem>
-                  <MenuItem value="Other">Other</MenuItem>
-                </Select>
-              </FormControl>
-            )}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions sx={{ p: 2 }}>
-          <Button
-            onClick={handleCloseDialog}
-            sx={{ textTransform: "none" }}
-          >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleAdd}
-            disabled={
-              activeTab === "fines" ||
-              !form.employee.trim() ||
-              !form.amount ||
-              !Number.isFinite(Number(form.amount)) ||
-              Number(form.amount) <= 0
-            }
-            sx={{
-              bgcolor: "#17365D",
-              textTransform: "none",
-              "&:hover": {
-                bgcolor: "#102A49",
-              },
-            }}
-          >
-            Add {activeTab === "fines" ? "Fine" : "Reward"}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 }
