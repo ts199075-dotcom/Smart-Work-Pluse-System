@@ -197,7 +197,7 @@ const CompanyAnalytics = () => {
       const [membersResponse, projectsResponse, attendanceResponse] =
         await Promise.all([
           adminService.getMembers(),
-          adminService.getProjects(),
+          adminService.getProjectsWithTasks(),
           adminService.getAttendanceRecords(),
         ]);
 

@@ -45,3 +45,24 @@ export const getMyProjectDetails = async (projectId) => {
     { method: "GET" }
   );
 };
+
+// The list endpoint does not include tasks, so every project is read again
+// through the details endpoint and its projectTasks are merged in.
+export const getMyProjectsWithTasks = async (filters = {}) => {
+  const response = await getMyProjects(filters);
+  const projects = Array.isArray(response) ? response : [];
+
+  const details = await Promise.allSettled(
+    projects.map((project) => getMyProjectDetails(project.id ?? project.Id))
+  );
+
+  return projects.map((project, index) => {
+    const result = details[index];
+    const tasks =
+      result.status === "fulfilled"
+        ? result.value?.projectTasks ?? result.value?.ProjectTasks
+        : null;
+
+    return { ...project, projectTasks: Array.isArray(tasks) ? tasks : [] };
+  });
+};

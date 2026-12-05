@@ -318,7 +318,7 @@ export default function AdminDashboard() {
     try {
       const [membersResponse, projectsResponse] = await Promise.all([
         adminService.getMembers(),
-        adminService.getProjects(),
+        adminService.getProjectsWithTasks(),
       ]);
 
       setEmployees(

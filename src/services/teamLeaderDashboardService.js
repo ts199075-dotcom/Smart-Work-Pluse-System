@@ -1,4 +1,4 @@
-import { getMyProjects } from "./managerService";
+import { getMyProjectsWithTasks } from "./managerService";
 
 const getValue = (item, ...keys) => {
   for (const key of keys) {
@@ -88,9 +88,9 @@ export const getTeamLeaderDashboardData = async (managerId) => {
     throw new Error("Manager ID is not available.");
   }
 
-  // The backend already scopes this list to the signed-in manager, and it
-  // returns each project's tasks with it, so no extra per-project calls.
-  const projectsResponse = await getMyProjects();
+  // The backend scopes this list to the signed-in manager. The list itself has
+  // no tasks, so the details of each project are merged in.
+  const projectsResponse = await getMyProjectsWithTasks();
   const managerProjects = normalizeArray(projectsResponse);
 
   const projectsWithTasks = managerProjects.map((project) => {

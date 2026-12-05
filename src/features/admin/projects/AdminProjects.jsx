@@ -105,7 +105,7 @@ export default function AdminProjects() {
     setLoading(true);
 
     try {
-      const response = await adminService.getProjects();
+      const response = await adminService.getProjectsWithTasks();
 
       setProjects((Array.isArray(response) ? response : []).map(mapProject));
       setError("");

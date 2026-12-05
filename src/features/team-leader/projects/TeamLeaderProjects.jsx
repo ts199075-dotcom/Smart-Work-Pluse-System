@@ -45,7 +45,7 @@ import {
   updateProjectStatus,
   deleteProject,
 } from "../../../services/projectService";
-import { getMyProjects } from "../../../services/managerService";
+import { getMyProjectsWithTasks } from "../../../services/managerService";
 
 const statusStyles = {
   NotStarted: {
@@ -168,7 +168,7 @@ function TeamLeaderProjects() {
 
     try {
       // Scoped to this leader by the backend.
-      const response = await getMyProjects();
+      const response = await getMyProjectsWithTasks();
       const leaderProjects = normalizeArray(response);
 
       setProjects(leaderProjects);

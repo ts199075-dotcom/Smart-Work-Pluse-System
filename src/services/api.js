@@ -66,7 +66,11 @@ export async function apiRequest(endpoint, options = {}) {
       window.location.assign("/login");
     }
 
-    throw new Error("Your session has expired. Please sign in again.");
+    const expiredError = new Error(
+      "Your session has expired. Please sign in again."
+    );
+    expiredError.status = 401;
+    throw expiredError;
   }
 
   if (!response.ok) {
@@ -94,7 +98,9 @@ export async function apiRequest(endpoint, options = {}) {
           usablePlainText ||
           `Request failed: ${response.status}`;
 
-    throw new Error(errorMessage);
+    const requestError = new Error(errorMessage);
+    requestError.status = response.status;
+    throw requestError;
   }
 
   return data;

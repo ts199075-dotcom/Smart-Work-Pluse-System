@@ -395,14 +395,12 @@ function TeamLeaderTasks() {
   // Leader Projects
   // --------------------------------------------------
 
+  // The manager endpoint already returns only the projects this leader owns
+  // (the list has no leaderId field to filter on).
   const leaderProjects = useMemo(() => {
     if (!userId) return [];
 
-    return projects.filter((project) => {
-      const leaderId = getField(project, "leaderId", "LeaderId");
-
-      return String(leaderId) === String(userId);
-    });
+    return projects;
   }, [projects, userId]);
 
   // --------------------------------------------------
