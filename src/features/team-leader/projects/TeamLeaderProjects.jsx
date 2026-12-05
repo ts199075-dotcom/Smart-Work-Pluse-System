@@ -63,6 +63,16 @@ const statusStyles = {
     color: "#15803D",
     backgroundColor: "#DCFCE7",
   },
+  OnHold: {
+    label: "On Hold",
+    color: "#7C3AED",
+    backgroundColor: "#EDE9FE",
+  },
+  Cancelled: {
+    label: "Cancelled",
+    color: "#B91C1C",
+    backgroundColor: "#FEE2E2",
+  },
 };
 
 const emptyProject = {
@@ -88,6 +98,10 @@ const normalizeStatus = (status) => {
 
   if (normalized === "completed") return "Completed";
   if (normalized === "inprogress") return "InProgress";
+  if (normalized === "onhold") return "OnHold";
+  if (normalized === "cancelled" || normalized === "canceled") {
+    return "Cancelled";
+  }
 
   return "NotStarted";
 };
@@ -219,7 +233,9 @@ function TeamLeaderProjects() {
 
       const matchesTab =
         activeTab === "All" ||
-        (activeTab === "Active" && status !== "Completed") ||
+        (activeTab === "Active" &&
+          status !== "Completed" &&
+          status !== "Cancelled") ||
         (activeTab === "Completed" && status === "Completed");
 
       return matchesSearch && matchesTab;
@@ -227,9 +243,11 @@ function TeamLeaderProjects() {
   }, [myProjects, search, activeTab]);
 
   const activeCount = myProjects.filter(
-    (project) =>
-      normalizeStatus(getValue(project, "status", "Status")) !==
-      "Completed"
+    (project) => {
+      const status = normalizeStatus(getValue(project, "status", "Status"));
+
+      return status !== "Completed" && status !== "Cancelled";
+    }
   ).length;
 
   const completedCount = myProjects.filter(
@@ -873,6 +891,8 @@ function TeamLeaderProjects() {
             <MenuItem value="NotStarted">Planning</MenuItem>
             <MenuItem value="InProgress">In Progress</MenuItem>
             <MenuItem value="Completed">Completed</MenuItem>
+            <MenuItem value="OnHold">On Hold</MenuItem>
+            <MenuItem value="Cancelled">Cancelled</MenuItem>
           </TextField>
         </DialogContent>
 
