@@ -63,6 +63,7 @@ const roleLabels = {
   [USER_ROLES.TEAM_LEADER]: "Team Leader",
   [USER_ROLES.HR]: "HR Officer",
   [USER_ROLES.ADMIN]: "Admin",
+  [USER_ROLES.FINANCE]: "Finance Officer",
 };
 
 function Sidebar({
