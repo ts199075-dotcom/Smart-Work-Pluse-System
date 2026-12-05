@@ -294,7 +294,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
       {!notificationsSupported && (
         <Alert severity="info" sx={{ mb: 3 }}>
           Notifications are not available for this role yet. The backend only
-          exposes notifications for the Admin, HR and Finance roles.
+          exposes notifications for the Admin, HR, Finance and Team Leader roles.
         </Alert>
       )}
 

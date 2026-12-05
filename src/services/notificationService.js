@@ -4,6 +4,7 @@ const NOTIFICATION_ENDPOINTS = {
   admin: "/Admin",
   hr: "/HR",
   finance: "/Finance",
+  "team-leader": "/Manager",
 };
 
 const getEndpoint = (role) => {
@@ -11,8 +12,8 @@ const getEndpoint = (role) => {
   return endpoint || null;
 };
 
-// The backend only exposes notifications for the Admin, HR and Finance roles.
-// Member and Team Leader tokens get no endpoint, so callers must show an
+// The backend exposes notifications for the Admin, HR, Finance and Manager
+// (team leader) roles. Member tokens get no endpoint, so callers must show an
 // honest "not available yet" state instead of an empty list.
 export const supportsNotifications = (role) => Boolean(getEndpoint(role));
 
