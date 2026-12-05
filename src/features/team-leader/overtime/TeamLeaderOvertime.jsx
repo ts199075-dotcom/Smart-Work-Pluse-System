@@ -446,10 +446,11 @@ function TeamLeaderOvertime() {
                             <IconButton
                               size="small"
                               color="success"
+                              disabled
                               onClick={() =>
                                 updateRequestStatus(request.id, "Approved")
                               }
-                              title="Approve request"
+                              title="Preview only: approving is not available yet"
                             >
                               <CheckCircleRounded fontSize="small" />
                             </IconButton>
@@ -457,10 +458,11 @@ function TeamLeaderOvertime() {
                             <IconButton
                               size="small"
                               color="error"
+                              disabled
                               onClick={() =>
                                 updateRequestStatus(request.id, "Rejected")
                               }
-                              title="Reject request"
+                              title="Preview only: rejecting is not available yet"
                             >
                               <CancelRounded fontSize="small" />
                             </IconButton>
@@ -634,6 +636,7 @@ function TeamLeaderOvertime() {
                   <Button
                     color="error"
                     variant="outlined"
+                    disabled
                     onClick={() => {
                       updateRequestStatus(selectedRequest.id, "Rejected");
                     }}
@@ -644,6 +647,7 @@ function TeamLeaderOvertime() {
                   <Button
                     variant="contained"
                     color="success"
+                    disabled
                     onClick={() => {
                       updateRequestStatus(selectedRequest.id, "Approved");
                     }}

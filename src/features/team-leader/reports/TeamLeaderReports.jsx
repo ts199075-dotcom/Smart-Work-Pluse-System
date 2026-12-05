@@ -226,7 +226,7 @@ function TeamLeaderReports() {
 
   const exportCSV = () => {
     const rows = [
-      ["Team Leader Report"],
+      ["Team Leader Report (SAMPLE DATA, not real figures)"],
       ["Period", periods.find((item) => item.value === period)?.label],
       ["Generated At", new Date().toLocaleString()],
       [],
@@ -317,7 +317,7 @@ function TeamLeaderReports() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Team Leader Report</title>
+          <title>Team Leader Report (SAMPLE DATA)</title>
           <meta charset="UTF-8" />
           <style>
             body {
@@ -362,7 +362,7 @@ function TeamLeaderReports() {
           </style>
         </head>
         <body>
-          <h1>Team Leader Report</h1>
+          <h1>Team Leader Report (SAMPLE DATA, not real figures)</h1>
           <p class="muted">
             ${periodLabel} | Generated: ${new Date().toLocaleString()}
           </p>
