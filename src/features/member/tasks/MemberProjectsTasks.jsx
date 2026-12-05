@@ -197,69 +197,13 @@ function MemberProjectsTasks() {
     }
   }, []);
 
- useEffect(() => {
-  let ignore = false;
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 0);
 
-  const loadInitialData = async () => {
-    try {
-      const [projectsResponse, tasksResponse] = await Promise.all([
-        getProjects(),
-        getMyTasks(),
-      ]);
-
-      if (ignore) return;
-
-      const allProjects = getArray(projectsResponse);
-      const myTasks = getArray(tasksResponse);
-
-      const assignedProjectIds = [
-        ...new Set(myTasks.map((task) => task.projectId)),
-      ];
-
-      const assignedProjects = allProjects.filter((project) =>
-        assignedProjectIds.includes(project.id)
-      );
-
-      const projectTasksResponses = await Promise.all(
-        assignedProjects.map(async (project) => {
-          const response = await getProjectTasks(project.id);
-
-          return {
-            projectId: project.id,
-            tasks: getArray(response),
-          };
-        })
-      );
-
-      if (ignore) return;
-
-      const tasksMap = {};
-
-      projectTasksResponses.forEach((item) => {
-        tasksMap[item.projectId] = item.tasks;
-      });
-
-      setProjects(assignedProjects);
-      setMemberTasks(myTasks);
-      setProjectTasks(tasksMap);
-    } catch (err) {
-      if (!ignore) {
-        console.error("Failed to load projects and tasks:", err);
-        setError("Unable to load your projects and tasks. Please try again.");
-      }
-    } finally {
-      if (!ignore) {
-        setLoading(false);
-      }
-    }
-  };
-
-  loadInitialData();
-
-  return () => {
-    ignore = true;
-  };
-}, []);
+    return () => clearTimeout(timer);
+  }, [fetchData]);
 
   // Calculate summary
   const activeProjectsCount = projects.filter(
