@@ -7,6 +7,8 @@ import {
   Button,
   Card,
   CardActionArea,
+  Chip,
+  CircularProgress,
   Stack,
   Typography,
 } from "@mui/material";
@@ -26,6 +28,8 @@ import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import { formatCurrency } from "../../../utils/formatters";
 import financeService from "../../../services/financeService";
+import { getProjects } from "../../../services/projectService";
+import { formatDate } from "../../../utils/formatters";
 
 const financeModules = [
   {
@@ -66,6 +70,31 @@ function FinanceDashboard() {
   const navigate = useNavigate();
 
   const [finesLoading, setFinesLoading] = useState(true);
+  const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      setProjectsLoading(true);
+
+      try {
+        const response = await getProjects();
+        setProjects(Array.isArray(response) ? response : []);
+        setProjectsError("");
+      } catch (projectsLoadError) {
+        setProjects([]);
+        setProjectsError(
+          projectsLoadError.message || "Failed to load the project list."
+        );
+      } finally {
+        setProjectsLoading(false);
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const [finesError, setFinesError] = useState("");
 
   const [fineTotals, setFineTotals] = useState({
@@ -459,6 +488,95 @@ function FinanceDashboard() {
           </Box>
         </Card>
       </Box>
+
+      {/* Projects - GET /api/Project, open to any signed-in role */}
+      <Card elevation={0} sx={{ p: 2.5, borderRadius: 3, mt: 3 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={2}
+          mb={2}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <GroupsOutlined fontSize="small" color="primary" />
+
+            <Typography fontSize={16} fontWeight={700}>
+              Projects
+            </Typography>
+
+            <Chip
+              label="Read only"
+              size="small"
+              variant="outlined"
+              sx={{ height: 20, fontSize: 10 }}
+            />
+          </Stack>
+
+          <Typography fontSize={11} color="text.secondary">
+            From the project list endpoint
+          </Typography>
+        </Stack>
+
+        {projectsLoading ? (
+          <Box py={3} display="flex" justifyContent="center">
+            <CircularProgress size={24} />
+          </Box>
+        ) : projectsError ? (
+          <Alert severity="error" sx={{ borderRadius: 2 }}>
+            {projectsError}
+          </Alert>
+        ) : projects.length === 0 ? (
+          <Typography fontSize={12} color="text.secondary">
+            No projects have been created yet.
+          </Typography>
+        ) : (
+          <Stack spacing={1}>
+            {projects.slice(0, 6).map((project) => (
+              <Stack
+                key={project.id}
+                direction={{ xs: "column", sm: "row" }}
+                alignItems={{ xs: "flex-start", sm: "center" }}
+                justifyContent="space-between"
+                spacing={1}
+                sx={{
+                  p: 1.5,
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 2,
+                }}
+              >
+                <Box minWidth={0}>
+                  <Typography fontSize={13} fontWeight={600} noWrap>
+                    {project.name}
+                  </Typography>
+
+                  <Typography fontSize={11} color="text.secondary" noWrap>
+                    {project.leaderName || "No team leader"}
+                  </Typography>
+                </Box>
+
+                <Chip
+                  label={project.status || "Unknown"}
+                  size="small"
+                  sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
+                />
+
+                <Typography fontSize={11} color="text.secondary">
+                  {formatDate(project.startDate, "—")} →{" "}
+                  {formatDate(project.expectedEndDate, "—")}
+                </Typography>
+              </Stack>
+            ))}
+
+            {projects.length > 6 && (
+              <Typography fontSize={10} color="text.secondary">
+                Showing 6 of {projects.length} projects.
+              </Typography>
+            )}
+          </Stack>
+        )}
+      </Card>
 
       {/* Development Notice */}
       <Alert

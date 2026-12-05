@@ -11,6 +11,14 @@ export const getMyAttendance = async () => {
   );
 };
 
+// One of the caller's own records. The backend scopes this to the signed-in
+// user, so it can only return your own row.
+export const getAttendanceRecordById = async (id) => {
+  return apiRequest(`${ATTENDANCE_ENDPOINT}/GetAttendanceRecordById/${id}`, {
+    method: "GET",
+  });
+};
+
 export const checkIn = async () => {
   return apiRequest(
     `${ATTENDANCE_ENDPOINT}/Checkin`,

@@ -1,23 +1,43 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { Alert, Box, Button } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Stack,
+  Typography,
+} from "@mui/material";
 
 import {
   AccessTimeOutlined,
   EventAvailableOutlined,
   EventBusyOutlined,
   ScheduleOutlined,
+  VisibilityOutlined,
 } from "@mui/icons-material";
 
 import AttendanceCheckInPanel from "../../../components/attendance/AttendanceCheckInPanel";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
-import { getMyAttendance } from "../../../services/attendanceService";
+import {
+  getAttendanceRecordById,
+  getMyAttendance,
+} from "../../../services/attendanceService";
 import {
   formatHours,
+  formatTime,
   getValue,
   normalizeAttendanceRecord,
 } from "../../../utils/attendance";
+import { formatDate } from "../../../utils/formatters";
 
 // Finance had no attendance screen at all. Checkin and CheckOut on the
 // backend are open to any signed-in user, so the same panel the member uses
@@ -26,6 +46,11 @@ export default function FinanceAttendance() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsRecord, setDetailsRecord] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
@@ -57,6 +82,37 @@ export default function FinanceAttendance() {
 
     return () => clearTimeout(timer);
   }, [loadRecords]);
+
+  // GET AttendanceRecordAndCard/GetAttendanceRecordById/{id}
+  const openDetails = async (record) => {
+    setDetailsOpen(true);
+    setDetailsRecord(record);
+    setDetailsLoading(true);
+    setDetailsError("");
+
+    try {
+      const response = await getAttendanceRecordById(record.id);
+      const full = getValue(response, "data", "Data");
+
+      if (!full) {
+        throw new Error("Attendance record not found.");
+      }
+
+      setDetailsRecord({ ...record, ...normalizeAttendanceRecord(full) });
+    } catch (detailsLoadError) {
+      setDetailsError(
+        detailsLoadError.message || "Failed to load the record details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
+  const closeDetails = () => {
+    setDetailsOpen(false);
+    setDetailsRecord(null);
+    setDetailsError("");
+  };
 
   const summary = useMemo(() => {
     const present = records.filter(
@@ -167,6 +223,164 @@ export default function FinanceAttendance() {
           />
         </Box>
       )}
+
+      <Card
+        elevation={0}
+        sx={{
+          mt: 2.5,
+          p: 2.25,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2.5,
+          minWidth: 0,
+        }}
+      >
+        <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+          <AccessTimeOutlined color="primary" fontSize="small" />
+
+          <Typography fontSize={16} fontWeight={700}>
+            My attendance records
+          </Typography>
+        </Stack>
+
+        {records.length === 0 ? (
+          <Box textAlign="center" py={4}>
+            <Typography fontSize={13} fontWeight={600}>
+              No attendance records yet
+            </Typography>
+
+            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+              Records appear here after your first check-in.
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <Box
+              sx={{
+                display: { xs: "none", md: "grid" },
+                gridTemplateColumns: "1.2fr 1fr 1fr 1fr 60px",
+                gap: 1,
+                pb: 1.25,
+              }}
+            >
+              {["DATE", "CHECK IN", "CHECK OUT", "STATUS", ""].map((label) => (
+                <Typography
+                  key={label}
+                  fontSize={10}
+                  fontWeight={700}
+                  color="text.secondary"
+                >
+                  {label}
+                </Typography>
+              ))}
+            </Box>
+
+            {records.map((record) => (
+              <Box
+                key={record.id}
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr 1fr",
+                    md: "1.2fr 1fr 1fr 1fr 60px",
+                  },
+                  gap: 1,
+                  alignItems: "center",
+                  py: 1.4,
+                  borderTop: "1px solid",
+                  borderColor: "divider",
+                }}
+              >
+                <Typography fontSize={12}>
+                  {formatDate(record.date)}
+                </Typography>
+
+                <Typography fontSize={12}>
+                  {formatTime(record.checkInTime)}
+                </Typography>
+
+                <Typography fontSize={12}>
+                  {formatTime(record.checkOutTime)}
+                </Typography>
+
+                <Box>
+                  <Chip
+                    label={record.status}
+                    size="small"
+                    variant={record.status === "Not reported" ? "outlined" : "filled"}
+                    color={
+                      record.status === "Present"
+                        ? "success"
+                        : ["Absent", "Unpaid Absence"].includes(record.status)
+                          ? "error"
+                          : ["Late", "Very Late"].includes(record.status)
+                            ? "warning"
+                            : record.status === "On Leave"
+                              ? "info"
+                              : "default"
+                    }
+                    sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
+                  />
+                </Box>
+
+                <IconButton
+                  size="small"
+                  onClick={() => openDetails(record)}
+                  title="View record details"
+                >
+                  <VisibilityOutlined fontSize="small" />
+                </IconButton>
+              </Box>
+            ))}
+          </>
+        )}
+      </Card>
+
+      <Dialog open={detailsOpen} onClose={closeDetails} maxWidth="xs" fullWidth>
+        <DialogTitle>Attendance record</DialogTitle>
+
+        <DialogContent>
+          {detailsLoading ? (
+            <Box py={3} display="flex" justifyContent="center">
+              <CircularProgress size={24} />
+            </Box>
+          ) : detailsError ? (
+            <Alert severity="error" sx={{ borderRadius: 2 }}>
+              {detailsError}
+            </Alert>
+          ) : detailsRecord ? (
+            <Stack spacing={1.2}>
+              {[
+                ["Date", formatDate(detailsRecord.date)],
+                ["Check in", formatTime(detailsRecord.checkInTime)],
+                ["Check out", formatTime(detailsRecord.checkOutTime)],
+                ["Working hours", formatHours(detailsRecord.workingMinutes || 0)],
+                ["Status", detailsRecord.status],
+                ["Leave day", detailsRecord.isLeaveDay ? "Yes" : "No"],
+              ].map(([label, value]) => (
+                <Stack
+                  key={label}
+                  direction="row"
+                  justifyContent="space-between"
+                  spacing={2}
+                >
+                  <Typography fontSize={12} color="text.secondary">
+                    {label}
+                  </Typography>
+
+                  <Typography fontSize={12} fontWeight={600}>
+                    {value}
+                  </Typography>
+                </Stack>
+              ))}
+            </Stack>
+          ) : null}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={closeDetails}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
