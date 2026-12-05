@@ -122,8 +122,10 @@ export default function HRLeaves() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Preview only: the backend has no leave endpoints yet, so the rows
-        below are samples and the approve and reject actions are disabled.
+        Preview only: the backend has no leave endpoint yet, so the table
+        below is empty. It will show each request with the employee, dates,
+        days and status once that endpoint exists, and the approve and reject
+        actions will work with it.
       </Alert>
 
       {/* Statistics */}

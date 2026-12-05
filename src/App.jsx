@@ -67,8 +67,6 @@ import FinanceOvertime from "./features/finance/Overtime/FinanceOvertime";
 import FinanceFinesRewards from "./features/finance/fines-rewards/FinanceFinesRewards";
 
 // Shared Context
-import { AppDataProvider } from "./contexts/AppDataContext.jsx";
-import { useAppData } from "./hooks/useAppData";
 
 // Navigation
 import {
@@ -76,15 +74,10 @@ import {
   getNavigationByRole,
 } from "./config/navigation";
 
-const CURRENT_TEAM_LEADER = "Sara Ahmed";
-
 function getPageByRole(
   role,
   path,
-  label,
-  projects,
-  setProjects,
-  currentTeamLeader
+  label
 ) {
   if (role === USER_ROLES.MEMBER) {
     switch (path) {
@@ -105,13 +98,7 @@ function getPageByRole(
     switch (path) {
       case "/dashboard": return <TeamLeaderDashboard />;
       case "/projects":
-        return (
-          <TeamLeaderProjects
-            projects={projects}
-            setProjects={setProjects}
-            currentTeamLeader={currentTeamLeader}
-          />
-        );
+        return <TeamLeaderProjects />;
       case "/teams": return <TeamLeaderTeams />;
       case "/tasks": return <TeamLeaderTasks />;
       case "/performance": return <TeamLeaderPerformance />;
@@ -143,13 +130,13 @@ function getPageByRole(
 
   if (role === USER_ROLES.ADMIN) {
     switch (path) {
-      case "/dashboard": return <AdminDashboard projects={projects} />;
+      case "/dashboard": return <AdminDashboard />;
       case "/users": return <AdminUsers />;
       case "/attendance": return <AdminAttendance />;
       case "/disciplinary": return <AdminDisciplinary />;
       case "/roles": return <AdminRoles />;
-      case "/projects": return <AdminProjects projects={projects} />;
-      case "/analytics": return <CompanyAnalytics projects={projects} />;
+      case "/projects": return <AdminProjects />;
+      case "/analytics": return <CompanyAnalytics />;
       case "/settings": return <CompanySettings />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
@@ -177,7 +164,6 @@ function getPageByRole(
 
 // Main application content
 function AppContent() {
-  const { projects, setProjects } = useAppData();
   const { user, isAuthenticated } = useAuth();
 
   const currentRole = user?.role;
@@ -219,10 +205,7 @@ function AppContent() {
                 element={getPageByRole(
                   currentRole,
                   item.path,
-                  item.label,
-                  projects,
-                  setProjects,
-                  CURRENT_TEAM_LEADER
+                  item.label
                 )}
               />
             ))}
@@ -231,9 +214,7 @@ function AppContent() {
               <Route
                 path="projects/:projectId"
                 element={
-                  <TeamLeaderProjectDetails
-                    currentTeamLeader={CURRENT_TEAM_LEADER}
-                  />
+                  <TeamLeaderProjectDetails />
                 }
               />
             )}
@@ -264,9 +245,7 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <AppDataProvider>
-        <AppContent />
-      </AppDataProvider>
+      <AppContent />
     </AuthProvider>
   );
 }

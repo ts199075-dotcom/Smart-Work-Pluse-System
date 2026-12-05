@@ -588,7 +588,7 @@ function FinanceDashboard() {
         }}
       >
         Finance totals come from the backend. Salaries, payroll, overtime and
-        rewards still run on frontend preview data until those endpoints exist.
+        rewards have no endpoint yet, so those screens stay empty until they exist.
       </Alert>
     </Box>
   );

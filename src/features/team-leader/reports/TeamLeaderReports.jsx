@@ -1,162 +1,200 @@
-
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
   Box,
-  Typography,
+  Button,
   Card,
   CardContent,
-  Stack,
   Chip,
-  LinearProgress,
-  TextField,
-  MenuItem,
-  Button,
+  CircularProgress,
   Divider,
+  LinearProgress,
+  Stack,
+  Typography,
 } from "@mui/material";
 
 import {
   AssessmentRounded,
-  TaskAltRounded,
-  ScheduleRounded,
-  TrendingUpRounded,
   DownloadRounded,
+  GroupsRounded,
   LightbulbOutlined,
   PictureAsPdfRounded,
-  GroupsRounded,
+  ScheduleRounded,
+  TaskAltRounded,
+  TrendingUpRounded,
 } from "@mui/icons-material";
 
-// Temporary mock data.
-// All task totals are calculated from member records.
+import { getMyProjectsWithTasks } from "../../../services/managerService";
 
-const reportData = {
-  week: {
-    previousProductivity: 74,
-    previousCompleted: 25,
-    previousOverdue: 7,
+const getValue = (item, ...keys) => {
+  for (const key of keys) {
+    if (item?.[key] !== undefined && item?.[key] !== null) {
+      return item[key];
+    }
+  }
 
-    members: [
-      { name: "Ahmed Mohamed", completed: 8, inProgress: 2, overdue: 0, productivity: 94 },
-      { name: "Sara Ali", completed: 7, inProgress: 2, overdue: 0, productivity: 88 },
-      { name: "Mohamed Hassan", completed: 5, inProgress: 3, overdue: 1, productivity: 76 },
-      { name: "Omar Khaled", completed: 4, inProgress: 3, overdue: 2, productivity: 65 },
-      { name: "Mona Ahmed", completed: 6, inProgress: 2, overdue: 0, productivity: 90 },
-    ],
-
-    projects: [
-      { name: "Website Redesign", progress: 75, status: "In Progress" },
-      { name: "Mobile Application", progress: 45, status: "In Progress" },
-      { name: "HR System", progress: 100, status: "Completed" },
-      { name: "Internal Dashboard", progress: 60, status: "In Progress" },
-    ],
-  },
-
-  month: {
-    previousProductivity: 79,
-    previousCompleted: 91,
-    previousOverdue: 9,
-
-    members: [
-      { name: "Ahmed Mohamed", completed: 24, inProgress: 4, overdue: 1, productivity: 92 },
-      { name: "Sara Ali", completed: 20, inProgress: 3, overdue: 0, productivity: 88 },
-      { name: "Mohamed Hassan", completed: 18, inProgress: 6, overdue: 2, productivity: 76 },
-      { name: "Omar Khaled", completed: 15, inProgress: 5, overdue: 3, productivity: 68 },
-      { name: "Mona Ahmed", completed: 22, inProgress: 2, overdue: 1, productivity: 90 },
-    ],
-
-    projects: [
-      { name: "Website Redesign", progress: 65, status: "In Progress" },
-      { name: "Mobile Application", progress: 25, status: "In Progress" },
-      { name: "HR System", progress: 100, status: "Completed" },
-      { name: "Internal Dashboard", progress: 80, status: "In Progress" },
-    ],
-  },
-
-  quarter: {
-    previousProductivity: 78,
-    previousCompleted: 270,
-    previousOverdue: 22,
-
-    members: [
-      { name: "Ahmed Mohamed", completed: 68, inProgress: 10, overdue: 3, productivity: 90 },
-      { name: "Sara Ali", completed: 59, inProgress: 8, overdue: 2, productivity: 86 },
-      { name: "Mohamed Hassan", completed: 52, inProgress: 14, overdue: 5, productivity: 74 },
-      { name: "Omar Khaled", completed: 43, inProgress: 13, overdue: 7, productivity: 70 },
-      { name: "Mona Ahmed", completed: 64, inProgress: 7, overdue: 2, productivity: 91 },
-    ],
-
-    projects: [
-      { name: "Website Redesign", progress: 85, status: "In Progress" },
-      { name: "Mobile Application", progress: 70, status: "In Progress" },
-      { name: "HR System", progress: 100, status: "Completed" },
-      { name: "Internal Dashboard", progress: 100, status: "Completed" },
-    ],
-  },
+  return null;
 };
 
-const periods = [
-  { label: "This Week", value: "week" },
-  { label: "This Month", value: "month" },
-  { label: "Last 3 Months", value: "quarter" },
-];
+const getTaskProgress = (task) =>
+  Math.min(100, Math.max(0, Number(getValue(task, "percentComplete", "PercentComplete")) || 0));
 
-const formatChange = (current, previous) => {
-  if (!previous) return { text: "No previous data", positive: null };
+const isCompletedTask = (task) => {
+  const status = getValue(task, "status", "Status");
 
-  const difference = current - previous;
-  const percentage = Math.round((difference / previous) * 100);
+  return status === "Done" || status === "Completed" || getTaskProgress(task) >= 100;
+};
+
+const isOverdueTask = (task) => {
+  const dueDate = getValue(task, "dueDate", "DueDate");
+
+  if (!dueDate || isCompletedTask(task)) return false;
+
+  const due = new Date(dueDate);
+
+  if (Number.isNaN(due.getTime())) return false;
+
+  const today = new Date();
+
+  due.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  return due < today;
+};
+
+const formatProjectStatus = (status) => {
+  const statuses = {
+    NotStarted: "Not Started",
+    InProgress: "In Progress",
+    Completed: "Completed",
+  };
+
+  return statuses[status] || status || "Unknown";
+};
+
+const average = (values) => {
+  if (!values.length) return 0;
+
+  return Math.round(values.reduce((total, value) => total + value, 0) / values.length);
+};
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+// Everything on this page is calculated from the projects the signed-in
+// manager leads (GET /api/Manager/ShowMYAllProject plus
+// GET /api/Manager/ShowMYProjectWithDetails/{projectId}). The backend has no
+// historical or per-member report endpoint, so there is no previous-period
+// comparison and no period selector.
+const buildReport = (projects) => {
+  const allTasks = projects.flatMap((project) =>
+    (getValue(project, "projectTasks", "ProjectTasks") || []).map((task) => ({
+      task,
+      projectName: getValue(project, "name", "Name") || "Untitled Project",
+    }))
+  );
+
+  const memberMap = new Map();
+
+  allTasks.forEach(({ task }) => {
+    const name =
+      getValue(task, "assignedToName", "AssignedToName") ||
+      getValue(task, "assignedName", "AssignedName") ||
+      "Unassigned";
+
+    const entry = memberMap.get(name) || {
+      name,
+      completed: 0,
+      inProgress: 0,
+      overdue: 0,
+      progress: [],
+    };
+
+    entry.progress.push(getTaskProgress(task));
+
+    if (isCompletedTask(task)) {
+      entry.completed += 1;
+    } else {
+      entry.inProgress += 1;
+
+      if (isOverdueTask(task)) {
+        entry.overdue += 1;
+      }
+    }
+
+    memberMap.set(name, entry);
+  });
+
+  const members = [...memberMap.values()]
+    .map((member) => ({
+      name: member.name,
+      completed: member.completed,
+      inProgress: member.inProgress,
+      overdue: member.overdue,
+      productivity: average(member.progress),
+    }))
+    .sort((a, b) => b.productivity - a.productivity);
+
+  const reportProjects = projects.map((project) => {
+    const tasks = getValue(project, "projectTasks", "ProjectTasks") || [];
+
+    return {
+      name: getValue(project, "name", "Name") || "Untitled Project",
+      progress: average(tasks.map(getTaskProgress)),
+      status: formatProjectStatus(getValue(project, "status", "Status")),
+    };
+  });
+
+  const completed = members.reduce((sum, member) => sum + member.completed, 0);
+  const inProgress = members.reduce((sum, member) => sum + member.inProgress, 0);
+  const overdue = members.reduce((sum, member) => sum + member.overdue, 0);
 
   return {
-    text: `${difference > 0 ? "+" : ""}${percentage}%`,
-    positive: difference === 0 ? null : difference > 0,
+    members,
+    projects: reportProjects,
+    statistics: {
+      completed,
+      inProgress,
+      overdue,
+      totalTasks: completed + inProgress,
+      productivity: average(members.map((member) => member.productivity)),
+    },
   };
 };
 
-const getProductivityColor = (value) => {
+const getProgressColor = (value) => {
   if (value >= 85) return "success";
   if (value >= 70) return "info";
   return "warning";
 };
 
 function TeamLeaderReports() {
-  const [period, setPeriod] = useState("month");
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const data = reportData[period];
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      try {
+        const response = await getMyProjectsWithTasks();
 
-  const statistics = useMemo(() => {
-    const completed = data.members.reduce(
-      (sum, member) => sum + member.completed,
-      0
-    );
+        setProjects(Array.isArray(response) ? response : []);
+        setError("");
+      } catch (loadError) {
+        console.error("Failed to load team reports:", loadError);
 
-    const inProgress = data.members.reduce(
-      (sum, member) => sum + member.inProgress,
-      0
-    );
+        setProjects([]);
+        setError(loadError.message || "Failed to load your projects.");
+      } finally {
+        setLoading(false);
+      }
+    }, 0);
 
-    const overdue = data.members.reduce(
-      (sum, member) => sum + member.overdue,
-      0
-    );
+    return () => clearTimeout(timer);
+  }, []);
 
-    const productivity = data.members.length
-      ? Math.round(
-          data.members.reduce(
-            (sum, member) => sum + member.productivity,
-            0
-          ) / data.members.length
-        )
-      : 0;
-
-    return {
-      completed,
-      inProgress,
-      overdue,
-      productivity,
-      totalTasks: completed + inProgress + overdue,
-    };
-  }, [data]);
+  const data = useMemo(() => buildReport(projects), [projects]);
+  const statistics = data.statistics;
 
   const insights = useMemo(() => {
     const bestMember = [...data.members].sort(
@@ -167,14 +205,12 @@ function TeamLeaderReports() {
       (a, b) => b.progress - a.progress
     )[0];
 
-    const completedProjects = data.projects.filter(
-      (project) => project.status === "Completed"
-    ).length;
-
     return {
       bestMember,
       bestProject,
-      completedProjects,
+      completedProjects: data.projects.filter(
+        (project) => project.status === "Completed"
+      ).length,
       projectCount: data.projects.length,
     };
   }, [data]);
@@ -186,11 +222,6 @@ function TeamLeaderReports() {
       icon: <TaskAltRounded />,
       color: "#16A34A",
       background: "#DCFCE7",
-      change: formatChange(
-        statistics.completed,
-        data.previousCompleted
-      ),
-      lowerIsBetter: false,
     },
     {
       title: "In Progress",
@@ -205,36 +236,27 @@ function TeamLeaderReports() {
       icon: <ScheduleRounded />,
       color: "#DC2626",
       background: "#FEE2E2",
-      change: formatChange(
-        statistics.overdue,
-        data.previousOverdue
-      ),
-      lowerIsBetter: true,
     },
     {
-      title: "Team Productivity",
+      title: "Average Task Progress",
       value: `${statistics.productivity}%`,
       icon: <TrendingUpRounded />,
       color: "#9333EA",
       background: "#F3E8FF",
-      change: formatChange(
-        statistics.productivity,
-        data.previousProductivity
-      ),
     },
   ];
 
   const exportCSV = () => {
     const rows = [
-      ["Team Leader Report (SAMPLE DATA, not real figures)"],
-      ["Period", periods.find((item) => item.value === period)?.label],
+      ["Team Leader Report"],
+      ["Source", "GET /api/Manager/ShowMYAllProject and /ShowMYProjectWithDetails/{projectId}"],
       ["Generated At", new Date().toLocaleString()],
       [],
       ["Task Statistics"],
       ["Completed Tasks", statistics.completed],
       ["In Progress Tasks", statistics.inProgress],
       ["Overdue Tasks", statistics.overdue],
-      ["Team Productivity", `${statistics.productivity}%`],
+      ["Average Task Progress", `${statistics.productivity}%`],
       [],
       ["Project Name", "Progress", "Status"],
       ...data.projects.map((project) => [
@@ -243,7 +265,7 @@ function TeamLeaderReports() {
         project.status,
       ]),
       [],
-      ["Member Name", "Completed", "In Progress", "Overdue", "Productivity"],
+      ["Member Name", "Completed", "In Progress", "Overdue", "Avg Progress"],
       ...data.members.map((member) => [
         member.name,
         member.completed,
@@ -269,17 +291,13 @@ function TeamLeaderReports() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `team-report-${period}.csv`;
+    link.download = "team-report.csv";
     link.click();
 
     URL.revokeObjectURL(url);
   };
 
   const exportPDF = () => {
-    const periodLabel = periods.find(
-      (item) => item.value === period
-    )?.label;
-
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
@@ -317,7 +335,7 @@ function TeamLeaderReports() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Team Leader Report (SAMPLE DATA)</title>
+          <title>Team Leader Report</title>
           <meta charset="UTF-8" />
           <style>
             body {
@@ -362,16 +380,14 @@ function TeamLeaderReports() {
           </style>
         </head>
         <body>
-          <h1>Team Leader Report (SAMPLE DATA, not real figures)</h1>
-          <p class="muted">
-            ${periodLabel} | Generated: ${new Date().toLocaleString()}
-          </p>
+          <h1>Team Leader Report</h1>
+          <p class="muted">Generated: ${new Date().toLocaleString()}</p>
 
           <div class="stats">
             <div class="stat">Completed Tasks<strong>${statistics.completed}</strong></div>
             <div class="stat">In Progress<strong>${statistics.inProgress}</strong></div>
             <div class="stat">Overdue Tasks<strong>${statistics.overdue}</strong></div>
-            <div class="stat">Productivity<strong>${statistics.productivity}%</strong></div>
+            <div class="stat">Avg Progress<strong>${statistics.productivity}%</strong></div>
           </div>
 
           <h2>Project Progress</h2>
@@ -380,12 +396,12 @@ function TeamLeaderReports() {
             <tbody>${projectRows}</tbody>
           </table>
 
-          <h2>Team Productivity</h2>
+          <h2>Team Progress</h2>
           <table>
             <thead>
               <tr>
                 <th>Member</th><th>Completed</th>
-                <th>In Progress</th><th>Overdue</th><th>Productivity</th>
+                <th>In Progress</th><th>Overdue</th><th>Avg Progress</th>
               </tr>
             </thead>
             <tbody>${memberRows}</tbody>
@@ -402,16 +418,22 @@ function TeamLeaderReports() {
     };
   };
 
-  const periodLabel = periods.find(
-    (item) => item.value === period
-  )?.label;
-
   return (
     <Box>
-      {/* Preview notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: The backend has no endpoint for team reports yet, so the charts and tables below are samples.
+        Live data: this report is built from the projects you lead and their
+        tasks, through GET /api/Manager/ShowMYAllProject and
+        GET /api/Manager/ShowMYProjectWithDetails/&#123;projectId&#125;. The
+        backend has no historical report endpoint yet, so there is no period
+        filter and no previous-period comparison.
       </Alert>
+
+      {error ? (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {error}
+        </Alert>
+      ) : null}
+
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -428,7 +450,7 @@ function TeamLeaderReports() {
           </Typography>
 
           <Typography fontSize={14} color="text.secondary">
-            Analyze projects, tasks and team productivity.
+            Analyze projects, tasks and team progress.
           </Typography>
         </Box>
 
@@ -437,25 +459,11 @@ function TeamLeaderReports() {
           spacing={1.5}
           sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          <TextField
-            select
-            size="small"
-            label="Time Period"
-            value={period}
-            onChange={(event) => setPeriod(event.target.value)}
-            sx={{ minWidth: 160 }}
-          >
-            {periods.map((item) => (
-              <MenuItem key={item.value} value={item.value}>
-                {item.label}
-              </MenuItem>
-            ))}
-          </TextField>
-
           <Button
             variant="outlined"
             startIcon={<DownloadRounded />}
             onClick={exportCSV}
+            disabled={loading}
           >
             Export CSV
           </Button>
@@ -464,6 +472,7 @@ function TeamLeaderReports() {
             variant="contained"
             startIcon={<PictureAsPdfRounded />}
             onClick={exportPDF}
+            disabled={loading}
             sx={{
               backgroundColor: "#17365D",
               "&:hover": { backgroundColor: "#102945" },
@@ -473,6 +482,19 @@ function TeamLeaderReports() {
           </Button>
         </Stack>
       </Stack>
+
+      {loading ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+          <CircularProgress />
+        </Box>
+      ) : null}
+
+      {!loading && projects.length === 0 ? (
+        <Alert severity="info" sx={{ mb: 3 }}>
+          No projects are assigned to you yet. Once an admin makes you the
+          leader of a project, its tasks and your team progress appear here.
+        </Alert>
+      ) : null}
 
       {/* Overview Cards */}
       <Box
@@ -530,25 +552,6 @@ function TeamLeaderReports() {
               <Typography variant="h4" fontWeight={700} mb={0.5}>
                 {card.value}
               </Typography>
-
-              {card.change && (
-                <Typography
-                  fontSize={12}
-                  color={
-                    card.change.positive === null
-                      ? "text.secondary"
-                      : card.lowerIsBetter
-                        ? card.change.positive
-                          ? "error.main"
-                          : "success.main"
-                        : card.change.positive
-                          ? "success.main"
-                          : "error.main"
-                  }
-                >
-                  {card.change.text} vs previous period
-                </Typography>
-              )}
             </CardContent>
           </Card>
         ))}
@@ -584,13 +587,13 @@ function TeamLeaderReports() {
           >
             <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
               <Typography fontSize={12} color="text.secondary" mb={1}>
-                Top Performer
+                Highest Task Progress
               </Typography>
               <Typography fontWeight={700}>
                 {insights.bestMember?.name ?? "No data"}
               </Typography>
               <Typography fontSize={13} color="success.main">
-                {insights.bestMember?.productivity ?? 0}% productivity
+                {insights.bestMember?.productivity ?? 0}% average task progress
               </Typography>
             </Box>
 
@@ -614,7 +617,7 @@ function TeamLeaderReports() {
                 {insights.completedProjects} / {insights.projectCount}
               </Typography>
               <Typography fontSize={13} color="text.secondary">
-                During selected report period
+                Across the projects you lead
               </Typography>
             </Box>
           </Box>
@@ -629,14 +632,16 @@ function TeamLeaderReports() {
               }}
             >
               <Typography fontSize={13} color="error.main" fontWeight={600}>
-                Attention: {statistics.overdue} overdue tasks need follow-up.
+                Attention: {statistics.overdue} overdue{" "}
+                {statistics.overdue === 1 ? "task needs" : "tasks need"}{" "}
+                follow-up.
               </Typography>
             </Box>
           )}
         </CardContent>
       </Card>
 
-      {/* Task Distribution Chart */}
+      {/* Task Distribution */}
       <Card
         elevation={0}
         sx={{
@@ -652,7 +657,7 @@ function TeamLeaderReports() {
           </Typography>
 
           <Typography fontSize={13} color="text.secondary" mb={3}>
-            Breakdown of team tasks for {periodLabel}.
+            Breakdown of the current tasks in your projects.
           </Typography>
 
           {[
@@ -681,7 +686,7 @@ function TeamLeaderReports() {
                   {item.label}
                 </Typography>
                 <Typography fontSize={13} fontWeight={700}>
-                  {item.value} tasks
+                  {plural(item.value, "task")}
                 </Typography>
               </Stack>
 
@@ -728,7 +733,7 @@ function TeamLeaderReports() {
           </Typography>
 
           <Typography fontSize={13} color="text.secondary" mb={3}>
-            Current progress across team projects.
+            Current progress across the projects you lead.
           </Typography>
 
           <Stack spacing={3}>
@@ -750,9 +755,7 @@ function TeamLeaderReports() {
                   <Chip
                     label={project.status}
                     size="small"
-                    color={
-                      project.status === "Completed" ? "success" : "info"
-                    }
+                    color={project.status === "Completed" ? "success" : "info"}
                   />
                 </Stack>
 
@@ -784,7 +787,7 @@ function TeamLeaderReports() {
         </CardContent>
       </Card>
 
-      {/* Team Productivity */}
+      {/* Team Progress */}
       <Card
         elevation={0}
         sx={{
@@ -797,60 +800,59 @@ function TeamLeaderReports() {
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
             <GroupsRounded color="primary" />
             <Typography variant="h6" fontWeight={700}>
-              Team Productivity
+              Team Progress
             </Typography>
           </Stack>
 
           <Typography fontSize={13} color="text.secondary" mb={3}>
-            Individual performance during {periodLabel}.
+            Average task progress per member, from the tasks in your projects.
           </Typography>
 
           <Stack spacing={2.5}>
-            {[...data.members]
-              .sort((a, b) => b.productivity - a.productivity)
-              .map((member) => (
-                <Box key={member.name}>
-                  <Stack
-                    direction="row"
-                    sx={{
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      mb: 1,
-                    }}
-                  >
-                    <Box>
-                      <Typography fontSize={14} fontWeight={600}>
-                        {member.name}
-                      </Typography>
-                      <Typography fontSize={12} color="text.secondary">
-                        {member.completed} completed tasks
-                      </Typography>
-                    </Box>
-
-                    <Typography fontSize={14} fontWeight={700}>
-                      {member.productivity}%
+            {data.members.map((member) => (
+              <Box key={member.name}>
+                <Stack
+                  direction="row"
+                  sx={{
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 1,
+                  }}
+                >
+                  <Box>
+                    <Typography fontSize={14} fontWeight={600}>
+                      {member.name}
                     </Typography>
-                  </Stack>
+                    <Typography fontSize={12} color="text.secondary">
+                      {member.completed} completed · {member.inProgress} in
+                      progress · {member.overdue} overdue
+                    </Typography>
+                  </Box>
 
-                  <LinearProgress
-                    variant="determinate"
-                    value={member.productivity}
-                    color={getProductivityColor(member.productivity)}
-                    sx={{
-                      height: 9,
-                      borderRadius: 5,
-                      backgroundColor: "#E2E8F0",
-                    }}
-                  />
-                </Box>
-              ))}
+                  <Typography fontSize={14} fontWeight={700}>
+                    {member.productivity}%
+                  </Typography>
+                </Stack>
+
+                <LinearProgress
+                  variant="determinate"
+                  value={member.productivity}
+                  color={getProgressColor(member.productivity)}
+                  sx={{
+                    height: 9,
+                    borderRadius: 5,
+                    backgroundColor: "#E2E8F0",
+                  }}
+                />
+              </Box>
+            ))}
           </Stack>
 
           <Divider sx={{ my: 3 }} />
 
           <Typography fontSize={12} color="text.secondary">
-            Report period: {periodLabel} · {data.members.length} team members ·{" "}
-            {data.projects.length} projects
+            {data.members.length} team members · {data.projects.length} projects
+            · {plural(statistics.totalTasks, "task")}
           </Typography>
         </CardContent>
       </Card>

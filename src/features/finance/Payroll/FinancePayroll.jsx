@@ -274,7 +274,7 @@ function FinancePayroll() {
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
         Waiting on the backend: the payroll table exists in the backend but no
-        endpoint exposes it yet, so this page stays on preview data.
+        endpoint exposes it yet, so the table below is empty. It will show each employee month, overtime, rewards, fines and net pay once it does.
       </Alert>
 
      {/* Summary Statistics */}

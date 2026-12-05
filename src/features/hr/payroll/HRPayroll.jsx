@@ -143,8 +143,10 @@ export default function HRPayroll() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Preview only: the backend has no payroll endpoints yet, so the rows
-        below are samples and the pay actions are disabled.
+        Preview only: the backend has no payroll endpoint yet, so the table
+        below is empty. It will show each employee's month, basic salary,
+        overtime, rewards, fines and net pay once that endpoint exists, and the
+        pay actions will work with it.
       </Alert>
 
       {/* Statistics */}

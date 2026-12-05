@@ -177,7 +177,7 @@ function TeamLeaderPerformance() {
     <Box>
       {/* Preview notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: The backend has no endpoint for team performance data yet, so the numbers below are samples.
+        Preview only: the backend has no endpoint for team performance data yet, so the numbers below are empty. Scores, trends and per-member performance will fill once it exists.
       </Alert>
       {/* Page Header */}
       <Stack

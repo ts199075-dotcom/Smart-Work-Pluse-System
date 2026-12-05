@@ -143,7 +143,7 @@ export default function HROvertime() {
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
         Preview only: the backend has no HR endpoint to list overtime requests
-        yet, so the rows below are samples. The approve and reject buttons are
+        yet, so the table below is empty. The approve and reject buttons are
         wired to PUT /api/OvertimeSession/&#123;id&#125;/approve and /reject, but
         they need a real session id, which only a listing endpoint can give.
       </Alert>
