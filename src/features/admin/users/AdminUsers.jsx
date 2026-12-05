@@ -45,9 +45,9 @@ import {
   RestartAlt,
 } from "@mui/icons-material";
 
-import { useNavigate } from "react-router-dom";
 import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
+import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
 import adminService from "../../../services/adminService";
 import {
   ROLE_TO_APP,
@@ -390,7 +390,6 @@ function UserDialog({
 // ==============================
 
 export default function AdminUsers() {
-  const navigate = useNavigate();
 
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -504,9 +503,15 @@ export default function AdminUsers() {
   // Add User
   // ==============================
 
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+
   const handleOpenAdd = () => {
-    // Users are created through the real registration form.
-    navigate("/register", { state: { from: { pathname: "/users" } } });
+    // Users are created through the shared registration form, in place.
+    setAddDialogOpen(true);
+  };
+
+  const handleAddSuccess = () => {
+    loadMembers();
   };
 
   // ==============================
@@ -1185,6 +1190,25 @@ export default function AdminUsers() {
       />
 
       {/* Delete Confirmation */}
+
+      <Dialog
+        open={addDialogOpen}
+        onClose={() => setAddDialogOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
+          Add Employee
+        </DialogTitle>
+        <DialogContent dividers>
+          <EmployeeCreateForm onSuccess={handleAddSuccess} />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setAddDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
+
 
       <Dialog
 
