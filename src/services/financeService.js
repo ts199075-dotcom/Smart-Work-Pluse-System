@@ -43,6 +43,14 @@ const financeService = {
       method: "GET",
     });
   },
+
+  // Marks the unpaid fines of one user as paid. The fines list does not return
+  // the user id, so this is called with an id typed in by the Finance user.
+  payFine: (userId) => {
+    return apiRequest(`${FINANCE_ENDPOINT}/PaidFine/${userId}`, {
+      method: "PUT",
+    });
+  },
 };
 
 export default financeService;

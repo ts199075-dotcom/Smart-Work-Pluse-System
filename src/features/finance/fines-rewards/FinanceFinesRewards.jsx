@@ -282,6 +282,10 @@ export default function FinanceFinesRewards() {
   const [settling, setSettling] = useState(false);
   const [cardsMessage, setCardsMessage] = useState("");
 
+  const [paidUserId, setPaidUserId] = useState("");
+  const [payingFine, setPayingFine] = useState(false);
+  const [payFineMessage, setPayFineMessage] = useState("");
+
   useEffect(() => {
     const timer = setTimeout(async () => {
       setCardsLoading(true);
@@ -321,6 +325,38 @@ export default function FinanceFinesRewards() {
       );
     } finally {
       setSettling(false);
+    }
+  };
+
+  // Live: PUT /api/Finance/PaidFine/{userid}. The fines list does not return
+  // the user id, so the Finance user types it in.
+  const handlePayFine = async () => {
+    const userId = paidUserId.trim();
+
+    if (!userId) {
+      setPayFineMessage("Enter the employee user id.");
+      return;
+    }
+
+    setPayingFine(true);
+
+    try {
+      const response = await financeService.payFine(userId);
+
+      setPayFineMessage(
+        typeof response === "string" && response
+          ? response
+          : "The unpaid fines for that user were marked as paid."
+      );
+      setPaidUserId("");
+
+      await loadFines();
+    } catch (payError) {
+      setPayFineMessage(
+        payError.message || "Failed to mark the fines as paid."
+      );
+    } finally {
+      setPayingFine(false);
     }
   };
 
@@ -395,7 +431,7 @@ export default function FinanceFinesRewards() {
       >
         {activeTab === "fines"
           ? "The fines table and its two summary cards are live data from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
-          : "Rewards are preview data: the backend has no rewards endpoint yet, so the rewards table and its two summary cards are sample values. Claiming or unclaiming a reward only changes this screen and is not saved."}
+          : "Rewards are not available yet: the backend has no rewards endpoint, so the rewards table and its two summary cards are empty. Once it exists they will show each employee, the reward amount, the used amount and the remaining balance."}
       </Alert>
 
       {message && (
@@ -514,6 +550,68 @@ export default function FinanceFinesRewards() {
             })}
           </Stack>
         )}
+      </Card>
+
+      {/* Mark one user's unpaid fines as paid - PUT /api/Finance/PaidFine/{userid} */}
+      <Card elevation={0} sx={{ ...panelStyle, p: 2.25, mb: 3 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          mb={2}
+        >
+          <AccountBalanceWallet fontSize="small" color="primary" />
+
+          <Typography fontSize={16} fontWeight={700}>
+            Mark a user&apos;s fines as paid
+          </Typography>
+
+          <Chip
+            label="Live"
+            size="small"
+            color="success"
+            variant="outlined"
+            sx={{ height: 20, fontSize: 10 }}
+          />
+        </Stack>
+
+        <Typography fontSize={12} color="text.secondary" mb={2}>
+          The fines table does not return the employee user id, so enter it
+          here. This marks every unpaid fine on that user&apos;s record as paid.
+        </Typography>
+
+        {payFineMessage && (
+          <Alert
+            severity="info"
+            onClose={() => setPayFineMessage("")}
+            sx={{ mb: 2, borderRadius: 2 }}
+          >
+            {payFineMessage}
+          </Alert>
+        )}
+
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1.5}
+          alignItems={{ xs: "stretch", sm: "center" }}
+        >
+          <TextField
+            size="small"
+            label="Employee user id"
+            value={paidUserId}
+            onChange={(event) => setPaidUserId(event.target.value)}
+            sx={{ minWidth: 260 }}
+          />
+
+          <Button
+            variant="contained"
+            disabled={payingFine}
+            onClick={handlePayFine}
+            sx={{ borderRadius: 2, textTransform: "none" }}
+          >
+            {payingFine ? "Marking as paid..." : "Mark as paid"}
+          </Button>
+        </Stack>
       </Card>
 
       <Dialog open={settleOpen} onClose={() => setSettleOpen(false)}>
