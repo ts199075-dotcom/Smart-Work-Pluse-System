@@ -16,3 +16,10 @@ export const formatDate = (date, fallback = "—") => {
     day: "numeric",
   });
 };
+
+export const formatCurrency = (value, currency = "EGP") =>
+  new Intl.NumberFormat("en-EG", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
