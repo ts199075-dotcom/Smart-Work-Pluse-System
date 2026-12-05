@@ -195,8 +195,8 @@ function MemberFinesRewards() {
 
       {/* Preview notice */}
       <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
-        Preview only: the backend has no endpoint for a member&apos;s own fines
-        yet (/api/Fine/GetAllFine returns 404). The rows below are samples.
+        Preview only: your own fines are not available from the backend yet.
+        The rows below are samples.
       </Alert>
 
       {/* Information Alert */}

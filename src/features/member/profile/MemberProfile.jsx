@@ -39,7 +39,6 @@ import {
   PersonRounded,
   PhoneRounded,
   SecurityRounded,
-  SupervisorAccountRounded,
   VisibilityRounded,
   VisibilityOffRounded,
   WcRounded,
@@ -55,7 +54,9 @@ import {
 import { useAuth } from "../../../contexts/AuthContext";
 
 /* Backend URL */
-const API_ORIGIN = "https://localhost:7295";
+// Set VITE_API_ORIGIN when the backend is hosted somewhere else.
+const API_ORIGIN =
+  import.meta.env.VITE_API_ORIGIN || "https://localhost:7295";
 
 const COLORS = {
   primary: "#2563EB",
@@ -623,11 +624,6 @@ function MemberProfile() {
           ? `${Number(profile.basicSalary).toLocaleString("en-US")} EGP`
           : "Not available",
       icon: <PaymentsRounded fontSize="small" />,
-    },
-    {
-      label: "Manager ID",
-      value: profile?.managerId,
-      icon: <SupervisorAccountRounded fontSize="small" />,
     },
   ];
 
@@ -1202,6 +1198,12 @@ function MemberProfile() {
             </Alert>
           )}
 
+          <Alert severity="warning" sx={{ mb: 2.5, borderRadius: "9px" }}>
+            Saving profile changes is not working yet: the backend update
+            endpoint still requires a picture it cannot receive. This will work
+            once the backend is fixed.
+          </Alert>
+
           {/* PROFILE PICTURE */}
 
           <Box
@@ -1238,6 +1240,7 @@ function MemberProfile() {
               <IconButton
                 component="label"
                 htmlFor="profile-image-upload"
+                disabled
                 sx={{
                   position: "absolute",
                   bottom: -4,
@@ -1281,12 +1284,13 @@ function MemberProfile() {
                   mt: 0.5,
                 }}
               >
-                JPG, PNG or WEBP. Maximum size 5 MB.
+                Changing the picture is not available yet.
               </Typography>
 
               <Button
                 component="label"
                 htmlFor="profile-image-upload"
+                disabled
                 size="small"
                 sx={{
                   mt: 0.5,

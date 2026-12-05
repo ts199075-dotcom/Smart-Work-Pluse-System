@@ -233,7 +233,7 @@ function MemberOvertime() {
       value: formatAmount(summary?.approvedAmount),
       description: `${formatDuration(
         summary?.totalDurationMinutes || 0
-      )} total recorded overtime`,
+      )} recorded in total (all statuses)`,
       icon: CheckCircleRounded,
       color: "#16A34A",
       background: "#DCFCE7",

@@ -15,7 +15,6 @@ import {
 } from "@mui/material";
 
 import {
-  DownloadRounded,
   CalendarMonthRounded,
   AccountBalanceWalletRounded,
   AccessTimeRounded,
@@ -218,10 +217,6 @@ function MemberPayslip() {
     );
   }, [selectedSessions]);
 
-  const handleDownload = () => {
-    window.print();
-  };
-
   if (loading) {
     return (
       <Box
@@ -294,14 +289,6 @@ function MemberPayslip() {
               </MenuItem>
             ))}
           </TextField>
-
-          <Button
-            variant="contained"
-            startIcon={<DownloadRounded />}
-            onClick={handleDownload}
-          >
-            Download PDF
-          </Button>
         </Stack>
       </Box>
 
@@ -415,7 +402,7 @@ function MemberPayslip() {
             />
             <Chip
               size="small"
-              label="Preview: rewards, fines and net salary"
+              label="Not available yet: rewards, fines and net salary"
               sx={{ bgcolor: "#F1F5F9", color: "#64748B", fontWeight: 700 }}
             />
           </Stack>
