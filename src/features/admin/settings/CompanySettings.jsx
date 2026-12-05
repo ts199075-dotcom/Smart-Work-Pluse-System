@@ -171,7 +171,7 @@ export default function CompanySettings() {
 
       setSnackbar({
         open: true,
-        message: "Company settings saved successfully.",
+        message: "Company settings saved in this browser only.",
         severity: "success",
       });
     } catch (error) {
@@ -260,6 +260,12 @@ export default function CompanySettings() {
           </Typography>
         </Box>
       </Box>
+
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: the backend has no endpoint for these company settings
+        yet. Changes are kept in this browser and are not shared with other
+        users.
+      </Alert>
 
       <Stack spacing={3}>
         {/* Company Information */}

@@ -377,6 +377,11 @@ export default function AuditLogs() {
         }
       />
 
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: the backend has no audit log endpoint yet, so this page
+        only shows entries recorded in this browser and may be empty.
+      </Alert>
+
       {/* Statistics */}
       <Box
         sx={{

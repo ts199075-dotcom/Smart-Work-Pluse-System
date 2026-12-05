@@ -26,7 +26,8 @@ import {
   CheckCircleOutlineRounded,
 } from "@mui/icons-material";
 
-import { useAppData } from "../../../hooks/useAppData";
+import adminService from "../../../services/adminService";
+import { mapMember } from "../adminMappers";
 
 const STORAGE_KEY = "smart-workspace-role-permissions";
 
@@ -298,7 +299,26 @@ function RoleCard({ role, selected, onClick, usersCount }) {
 }
 
 export default function AdminRoles() {
-  const { employees } = useAppData();
+  // Real member list from the backend, used for the per-role user counts.
+  const [members, setMembers] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    adminService
+      .getMembers()
+      .then((response) => {
+        if (cancelled) return;
+        setMembers((Array.isArray(response) ? response : []).map(mapMember));
+      })
+      .catch(() => {
+        if (!cancelled) setMembers(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [selectedRole, setSelectedRole] = useState("member");
 
@@ -317,14 +337,16 @@ export default function AdminRoles() {
   const currentRole = roles.find((role) => role.id === selectedRole);
 
   const usersCountByRole = useMemo(() => {
+    if (!members) return {};
+
     return roles.reduce((result, role) => {
-      result[role.id] = employees.filter(
-        (employee) => employee.role === role.employeeRole
+      result[role.id] = members.filter(
+        (member) => member.role === role.id
       ).length;
 
       return result;
     }, {});
-  }, [employees]);
+  }, [members]);
 
   const enabledCount = Object.values(
     permissions[selectedRole]
@@ -364,7 +386,7 @@ export default function AdminRoles() {
 
       setNotification({
         open: true,
-        message: `${currentRole.name} permissions saved successfully.`,
+        message: `${currentRole.name} permissions saved in this browser only.`,
         severity: "success",
       });
     } catch {
@@ -453,6 +475,11 @@ export default function AdminRoles() {
         />
       </Stack>
 
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: the backend has no endpoint for role permissions yet.
+        Changes are kept in this browser and do not change what users can do.
+      </Alert>
+
       {/* Roles */}
       <Typography
         fontSize={17}
@@ -481,7 +508,7 @@ export default function AdminRoles() {
             role={role}
             selected={selectedRole === role.id}
             onClick={() => setSelectedRole(role.id)}
-            usersCount={usersCountByRole[role.id] || 0}
+            usersCount={members ? usersCountByRole[role.id] || 0 : "-"}
           />
         ))}
       </Box>

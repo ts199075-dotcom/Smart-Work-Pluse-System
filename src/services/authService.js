@@ -14,8 +14,8 @@ export const loginUser = async (email, password, rememberMe = false) => {
       }),
     });
   } catch (error) {
-    if (/401/.test(error.message)) {
-      throw new Error("Invalid email or password");
+    if (error.status === 401) {
+      throw new Error("Invalid email or password", { cause: error });
     }
     throw error;
   }

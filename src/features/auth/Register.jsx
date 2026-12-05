@@ -192,6 +192,14 @@ const Register = () => {
 
         const response = await registerUser(form, image);
 
+        // The backend answers 200 with `false` when the account was not created.
+        if (response === false) {
+          setError(
+            "Could not create the account. The email may already be registered."
+          );
+          return;
+        }
+
         setSuccess(
         response?.message || "Account created successfully!"
         );
