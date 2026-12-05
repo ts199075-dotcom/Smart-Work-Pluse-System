@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 
 import {
   Box,
-  Card,
-  CardContent,
+  Alert,
   Typography,
   Grid,
   TextField,
@@ -24,7 +23,6 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Avatar,
   Stack,
 } from "@mui/material";
 
@@ -201,6 +199,11 @@ export default function HRLeaves() {
         subtitle="Manage employee leave requests and approvals"
       />
 
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+        Preview only: the backend has no leave endpoints yet, so the rows
+        below are samples and the approve and reject actions are disabled.
+      </Alert>
+
       {/* Statistics */}
       <Box
         sx={{
@@ -260,7 +263,7 @@ export default function HRLeaves() {
         }}
       >
           <Grid container spacing={2}>
-            <Grid item xs={12} md={5}>
+            <Grid size={{ xs: 12, md: 5 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -277,7 +280,7 @@ export default function HRLeaves() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3.5}>
+            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
               <TextField
                 select
                 fullWidth
@@ -294,7 +297,7 @@ export default function HRLeaves() {
               </TextField>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3.5}>
+            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
               <TextField
                 select
                 fullWidth
@@ -406,7 +409,8 @@ export default function HRLeaves() {
                             <IconButton
                               size="small"
                               color="success"
-                              title="Approve"
+                              disabled
+                              title="Preview only: no backend endpoint to approve leave yet"
                               onClick={() =>
                                 updateStatus(leave.id, "Approved")
                               }
@@ -417,7 +421,8 @@ export default function HRLeaves() {
                             <IconButton
                               size="small"
                               color="error"
-                              title="Reject"
+                              disabled
+                              title="Preview only: no backend endpoint to reject leave yet"
                               onClick={() =>
                                 updateStatus(leave.id, "Rejected")
                               }
@@ -489,7 +494,7 @@ export default function HRLeaves() {
                 </Box>
 
                 <Grid container spacing={2}>
-                  <Grid item xs={6}>
+                  <Grid size={{ xs: 6 }}>
                     <Typography color="text.secondary" variant="body2">
                       Start Date
                     </Typography>
@@ -498,7 +503,7 @@ export default function HRLeaves() {
                     </Typography>
                   </Grid>
 
-                  <Grid item xs={6}>
+                  <Grid size={{ xs: 6 }}>
                     <Typography color="text.secondary" variant="body2">
                       End Date
                     </Typography>
@@ -541,6 +546,8 @@ export default function HRLeaves() {
                   <Button
                     color="error"
                     variant="outlined"
+                    disabled
+                    title="Preview only: no backend endpoint to reject leave yet"
                     onClick={() => {
                       updateStatus(selectedLeave.id, "Rejected");
                     }}
@@ -551,6 +558,8 @@ export default function HRLeaves() {
                   <Button
                     color="success"
                     variant="contained"
+                    disabled
+                    title="Preview only: no backend endpoint to approve leave yet"
                     onClick={() => {
                       updateStatus(selectedLeave.id, "Approved");
                     }}

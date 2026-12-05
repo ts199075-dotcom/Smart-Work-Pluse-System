@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import {
   Box,
   Typography,
+  Alert,
   Card,
   CardContent,
   Grid,
@@ -31,7 +32,6 @@ import CheckCircle from "@mui/icons-material/CheckCircle";
 import PendingActions from "@mui/icons-material/PendingActions";
 import ReceiptLong from "@mui/icons-material/ReceiptLong";
 
-import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
 
 const initialPayroll = [
@@ -221,16 +221,21 @@ export default function HRPayroll() {
   ];
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
         title="Payroll"
         subtitle="Manage employee salaries and payroll processing"
       />
 
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+        Preview only: the backend has no payroll endpoints yet, so the rows
+        below are samples and the pay actions are disabled.
+      </Alert>
+
       {/* Statistics */}
       <Grid container spacing={2} mb={3}>
         {cards.map((card) => (
-          <Grid item xs={12} sm={6} md={3} key={card.title}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.title}>
             <Card
               elevation={0}
               sx={{
@@ -275,7 +280,7 @@ export default function HRPayroll() {
 
       {/* Payment Summary */}
       <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -300,7 +305,7 @@ export default function HRPayroll() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -338,7 +343,7 @@ export default function HRPayroll() {
       >
         <CardContent>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -351,7 +356,7 @@ export default function HRPayroll() {
               />
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 select
                 fullWidth
@@ -372,7 +377,7 @@ export default function HRPayroll() {
               </TextField>
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 select
                 fullWidth
@@ -502,6 +507,8 @@ export default function HRPayroll() {
                           size="small"
                           color="success"
                           variant="contained"
+                          disabled
+                          title="Preview only: no backend endpoint to pay salaries yet"
                           onClick={() => markAsPaid(employee.id)}
                         >
                           Pay
@@ -610,6 +617,8 @@ export default function HRPayroll() {
                 <Button
                   variant="contained"
                   color="success"
+                  disabled
+                  title="Preview only: no backend endpoint to mark salaries as paid yet"
                   onClick={() => {
                     markAsPaid(selectedEmployee.id);
                     setSelectedEmployee(null);

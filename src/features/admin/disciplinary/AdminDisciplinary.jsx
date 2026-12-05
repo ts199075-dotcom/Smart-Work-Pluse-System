@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -6,9 +6,14 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   InputAdornment,
   MenuItem,
   Paper,
+  Snackbar,
   Stack,
   Tab,
   Table,
@@ -23,6 +28,8 @@ import {
 } from "@mui/material";
 
 import {
+  BlockOutlined,
+  CheckCircleOutlineOutlined,
   CardMembershipOutlined,
   PaidOutlined,
   RestartAlt,
@@ -86,7 +93,22 @@ const panelStyle = {
   borderRadius: 3,
 };
 
-export default function AdminDisciplinary() {
+export default function AdminDisciplinary({
+  title = "Disciplinary",
+  subtitle = "Review attendance cards and the fines issued from them.",
+  notice = "Cards and fines are read only here. Cards are issued automatically from attendance, and a fine is paid from the finance side.",
+  fetchCards = adminService.getCards,
+  showFines = true,
+  onCancelCard = null,
+}) {
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+
   const [cards, setCards] = useState([]);
   const [fines, setFines] = useState([]);
 
@@ -99,13 +121,13 @@ export default function AdminDisciplinary() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("");
 
-  const loadDisciplinary = async () => {
+  const loadDisciplinary = useCallback(async () => {
     setLoading(true);
 
     try {
       const [cardsResponse, finesResponse] = await Promise.all([
-        adminService.getCards(),
-        adminService.getFines(),
+        fetchCards(),
+        showFines ? adminService.getFines() : Promise.resolve([]),
       ]);
 
       setCards(
@@ -134,7 +156,7 @@ export default function AdminDisciplinary() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchCards, showFines]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -142,7 +164,7 @@ export default function AdminDisciplinary() {
     }, 0);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [loadDisciplinary]);
 
   const stats = useMemo(() => {
     const activeCards = cards.filter((card) => card.status === "Active").length;
@@ -155,6 +177,8 @@ export default function AdminDisciplinary() {
     return {
       totalCards: cards.length,
       activeCards,
+      cancelledCards: cards.filter((card) => card.status === "Cancelled").length,
+      settledCards: cards.filter((card) => card.status === "Settled").length,
       unpaidFines: unpaidFines.length,
       unpaidAmount,
     };
@@ -197,6 +221,39 @@ export default function AdminDisciplinary() {
     });
   }, [fines, searchTerm, typeFilter, statusFilter, dateFilter]);
 
+  const handleCancelCard = async () => {
+    if (!cancelTarget || !onCancelCard) return;
+
+    setCancelling(true);
+
+    try {
+      await onCancelCard(cancelTarget.id);
+
+      setCards((previous) =>
+        previous.map((card) =>
+          card.id === cancelTarget.id ? { ...card, status: "Cancelled" } : card
+        )
+      );
+
+      setSnackbar({
+        open: true,
+        message: `Card for ${cancelTarget.userName || "the employee"} was cancelled.`,
+        severity: "success",
+      });
+    } catch (cancelError) {
+      console.error("Failed to cancel the card:", cancelError);
+
+      setSnackbar({
+        open: true,
+        message: cancelError.message || "Failed to cancel the card.",
+        severity: "error",
+      });
+    } finally {
+      setCancelling(false);
+      setCancelTarget(null);
+    }
+  };
+
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setTypeFilter("All");
@@ -220,8 +277,8 @@ export default function AdminDisciplinary() {
   return (
     <Box sx={{ pb: 4 }}>
       <PageHeader
-        title="Disciplinary"
-        subtitle="Review attendance cards and the fines issued from them."
+        title={title}
+        subtitle={subtitle}
         action={
           <Button
             variant="outlined"
@@ -236,8 +293,7 @@ export default function AdminDisciplinary() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Cards and fines are read only here. Cards are issued automatically from
-        attendance, and a fine is paid from the finance side.
+        {notice}
       </Alert>
 
       <Box
@@ -270,26 +326,51 @@ export default function AdminDisciplinary() {
           bgColor="#FFFBEB"
         />
 
-        <StatCard
-          title="Unpaid Fines"
-          value={loading ? "..." : stats.unpaidFines}
-          subtitle="Fines waiting for payment"
-          icon={<TrendingDownOutlined />}
-          color="#DC2626"
-          bgColor="#FEF2F2"
-        />
+        {showFines ? (
+          <>
+            <StatCard
+              title="Unpaid Fines"
+              value={loading ? "..." : stats.unpaidFines}
+              subtitle="Fines waiting for payment"
+              icon={<TrendingDownOutlined />}
+              color="#DC2626"
+              bgColor="#FEF2F2"
+            />
 
-        <StatCard
-          title="Unpaid Amount"
-          value={loading ? "..." : formatCurrency(stats.unpaidAmount)}
-          subtitle="Total of the unpaid fines"
-          icon={<PaidOutlined />}
-          color="#16A34A"
-          bgColor="#F0FDF4"
-        />
+            <StatCard
+              title="Unpaid Amount"
+              value={loading ? "..." : formatCurrency(stats.unpaidAmount)}
+              subtitle="Total of the unpaid fines"
+              icon={<PaidOutlined />}
+              color="#16A34A"
+              bgColor="#F0FDF4"
+            />
+          </>
+        ) : (
+          <>
+            <StatCard
+              title="Cancelled Cards"
+              value={loading ? "..." : stats.cancelledCards}
+              subtitle="Cards cancelled by HR or Admin"
+              icon={<BlockOutlined />}
+              color="#DC2626"
+              bgColor="#FEF2F2"
+            />
+
+            <StatCard
+              title="Settled Cards"
+              value={loading ? "..." : stats.settledCards}
+              subtitle="Cards already settled"
+              icon={<CheckCircleOutlineOutlined />}
+              color="#16A34A"
+              bgColor="#F0FDF4"
+            />
+          </>
+        )}
       </Box>
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
+        {showFines && (
         <Tabs
           value={activeTab}
           onChange={(_, value) => handleTabChange(value)}
@@ -307,6 +388,7 @@ export default function AdminDisciplinary() {
             sx={{ textTransform: "none", fontWeight: 700, minHeight: 40 }}
           />
         </Tabs>
+        )}
 
         <Stack
           direction={{ xs: "column", md: "row" }}
@@ -409,7 +491,14 @@ export default function AdminDisciplinary() {
             <TableHead>
               <TableRow sx={{ bgcolor: "#F8FAFC" }}>
                 {(isCardsTab
-                  ? ["Employee", "Colour", "Source", "Status", "Issued"]
+                  ? [
+                      "Employee",
+                      "Colour",
+                      "Source",
+                      "Status",
+                      "Issued",
+                      ...(onCancelCard ? ["Actions"] : []),
+                    ]
                   : ["Employee", "Type", "Amount", "Status", "Issued", "Due"]
                 ).map((heading) => (
                   <TableCell
@@ -432,7 +521,7 @@ export default function AdminDisciplinary() {
               {loading ? (
                 <TableRow>
                   <TableCell
-                    colSpan={isCardsTab ? 5 : 6}
+                    colSpan={isCardsTab ? (onCancelCard ? 6 : 5) : 6}
                     align="center"
                     sx={{ py: 6 }}
                   >
@@ -450,7 +539,7 @@ export default function AdminDisciplinary() {
               ) : error ? (
                 <TableRow>
                   <TableCell
-                    colSpan={isCardsTab ? 5 : 6}
+                    colSpan={isCardsTab ? (onCancelCard ? 6 : 5) : 6}
                     align="center"
                     sx={{ py: 5 }}
                   >
@@ -528,11 +617,25 @@ export default function AdminDisciplinary() {
                           {formatDate(card.date, "—")}
                         </Typography>
                       </TableCell>
+
+                      {onCancelCard && (
+                        <TableCell>
+                          <Button
+                            size="small"
+                            color="error"
+                            disabled={card.status !== "Active"}
+                            onClick={() => setCancelTarget(card)}
+                            sx={{ textTransform: "none", fontWeight: 700 }}
+                          >
+                            Cancel card
+                          </Button>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                    <TableCell colSpan={onCancelCard ? 6 : 5} align="center" sx={{ py: 6 }}>
                       <CardMembershipOutlined
                         sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                       />
@@ -611,6 +714,60 @@ export default function AdminDisciplinary() {
           </Table>
         </TableContainer>
       </Paper>
+
+      <Dialog
+        open={Boolean(cancelTarget)}
+        onClose={() => setCancelTarget(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
+          Cancel this card?
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Typography fontSize={13} color="text.secondary">
+            The {cancelTarget?.color || ""} card for{" "}
+            {cancelTarget?.userName || "this employee"} will be cancelled in the
+            backend.
+          </Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => setCancelTarget(null)}
+            sx={{ textTransform: "none" }}
+          >
+            Keep card
+          </Button>
+
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleCancelCard}
+            disabled={cancelling}
+            sx={{ textTransform: "none", fontWeight: 700 }}
+          >
+            {cancelling ? "Cancelling..." : "Cancel card"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((previous) => ({ ...previous, open: false }))}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity={snackbar.severity}
+          onClose={() => setSnackbar((previous) => ({ ...previous, open: false }))}
+          sx={{ borderRadius: 2 }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

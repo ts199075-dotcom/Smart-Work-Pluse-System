@@ -1,402 +1,379 @@
-
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
+  Alert,
   Box,
+  Button,
+  Chip,
+  CircularProgress,
   Paper,
   Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Typography,
-  Avatar,
-  Chip,
-  Button,
-  Divider,
-  LinearProgress,
 } from "@mui/material";
 
 import {
-  GroupsOutlined,
-  PersonAddAltOutlined,
+  AccessTimeOutlined,
+  CardMembershipOutlined,
   EventAvailableOutlined,
-  BeachAccessOutlined,
-  TrendingUpRounded,
-  CheckCircleOutlineRounded,
+  NotificationsNoneOutlined,
+  PersonAddAltOutlined,
+  PersonOffOutlined,
+  RestartAlt,
 } from "@mui/icons-material";
 
-import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
+import StatCard from "../../../components/common/StatCard";
+import hrService from "../../../services/hrService";
+import { getAllNotifications } from "../../../services/notificationService";
+import { formatDate } from "../../../utils/formatters";
+import { mapAttendanceRecord } from "../../admin/adminMappers";
 
-
-const statistics = [
-  {
-    title: "Total Employees",
-    value: "156",
-    description: "Across all departments",
-    icon: <GroupsOutlined />,
-    color: "#2563EB",
-    bg: "#DBEAFE",
-  },
-  {
-    title: "Active Employees",
-    value: "142",
-    description: "Currently working",
-    icon: <PersonAddAltOutlined />,
-    color: "#16A34A",
-    bg: "#DCFCE7",
-  },
-  {
-    title: "Pending Leaves",
-    value: "12",
-    description: "Waiting for approval",
-    icon: <BeachAccessOutlined />,
-    color: "#D97706",
-    bg: "#FEF3C7",
-  },
-  {
-    title: "Attendance Rate",
-    value: "94.2%",
-    description: "Today's attendance",
-    icon: <EventAvailableOutlined />,
-    color: "#2563EB",
-    bg: "#EFF6FF",
-  },
-];
-
-const departments = [
-  { name: "Development", count: 48, progress: 85, color: "#2563EB" },
-  { name: "Marketing", count: 26, progress: 60, color: "#16A34A" },
-  { name: "Human Resources", count: 12, progress: 35, color: "#2563EB" },
-  { name: "Finance", count: 20, progress: 50, color: "#D97706" },
-  { name: "Operations", count: 50, progress: 90, color: "#0891B2" },
-];
-
-const employees = [
-  { name: "Ahmed Mohamed", id: "EMP-001", department: "Development", position: "Senior Developer", status: "Active" },
-  { name: "Sara Hassan", id: "EMP-002", department: "Marketing", position: "Marketing Specialist", status: "Active" },
-  { name: "Omar Ali", id: "EMP-003", department: "Finance", position: "Accountant", status: "On Leave" },
-  { name: "Mariam Adel", id: "EMP-004", department: "HR", position: "HR Specialist", status: "Active" },
-];
-
-const initialLeaves = [
-  { id: 1, name: "Ahmed Mohamed", type: "Annual Leave", duration: "3 days", dates: "Nov 23 - Nov 25, 2026", initials: "AM" },
-  { id: 2, name: "Sara Hassan", type: "Sick Leave", duration: "2 days", dates: "Nov 24 - Nov 25, 2026", initials: "SH" },
-  { id: 3, name: "Omar Ali", type: "Personal Leave", duration: "1 day", dates: "Nov 26, 2026", initials: "OA" },
-];
-
-const activities = [
-  { title: "New employee added", description: "Mariam Adel joined Human Resources", time: "10 minutes ago" },
-  { title: "Leave request submitted", description: "Ahmed Mohamed requested 3 days off", time: "45 minutes ago" },
-  { title: "Payroll updated", description: "November payroll information updated", time: "2 hours ago" },
-  { title: "Attendance report generated", description: "Daily attendance report is ready", time: "Yesterday" },
-];
-
-const cardStyle = {
-  p: 2.5,
-  border: "1px solid #E5E7EB",
+const panelStyle = {
+  border: "1px solid #E8EDF5",
   borderRadius: 3,
-  boxShadow: "0 2px 8px rgba(23,54,93,0.04)",
 };
 
-function SectionTitle({ title, subtitle }) {
-  return (
-    <Box mb={2.5}>
-      <Typography variant="h6" fontWeight={700}>{title}</Typography>
-      <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
-    </Box>
-  );
-}
+const getToday = () => {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
 
-function HRDashboard() {
-  const [leaves, setLeaves] = useState(initialLeaves);
+  return `${now.getFullYear()}-${month}-${day}`;
+};
 
-  const handleLeave = (id) => {
-    setLeaves((current) => current.filter((leave) => leave.id !== id));
+const statusColor = (status) => {
+  if (status === "Present") return "success";
+  if (["Late", "Verylate"].includes(status)) return "warning";
+  if (["Absent", "UnpaidAbsence"].includes(status)) return "error";
+  if (status === "OnLeave") return "info";
+
+  return "default";
+};
+
+export default function HRDashboard() {
+  const navigate = useNavigate();
+
+  const [records, setRecords] = useState([]);
+  const [cards, setCards] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadDashboard = async () => {
+    setLoading(true);
+
+    try {
+      const [recordsResponse, cardsResponse, notificationsResponse] =
+        await Promise.all([
+          hrService.getAttendanceRecords(),
+          hrService.getCards(),
+          getAllNotifications("hr"),
+        ]);
+
+      setRecords(
+        (Array.isArray(recordsResponse) ? recordsResponse : []).map(
+          mapAttendanceRecord
+        )
+      );
+      setCards(Array.isArray(cardsResponse) ? cardsResponse : []);
+      setNotifications(
+        Array.isArray(notificationsResponse) ? notificationsResponse : []
+      );
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load the HR dashboard:", loadError);
+
+      setRecords([]);
+      setCards([]);
+      setNotifications([]);
+      setError(loadError.message || "Failed to load the HR dashboard.");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadDashboard();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const stats = useMemo(() => {
+    const today = getToday();
+    const todayRecords = records.filter((record) => record.date === today);
+
+    return {
+      todayTotal: todayRecords.length,
+      present: todayRecords.filter(
+        (record) => record.statusLabel === "Present"
+      ).length,
+      lateOrAbsent: todayRecords.filter((record) =>
+        ["Late", "Verylate", "Absent", "UnpaidAbsence"].includes(
+          record.statusLabel
+        )
+      ).length,
+      activeCards: cards.filter((card) => card.status === "Active").length,
+      unread: notifications.filter(
+        (notification) => !(notification.isRead ?? notification.IsRead)
+      ).length,
+    };
+  }, [records, cards, notifications]);
+
+  const recentRecords = useMemo(
+    () =>
+      [...records]
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 6),
+    [records]
+  );
+
   return (
-    <Box sx={{ width: "100%" }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
-        title="Welcome back, HR Team"
-        subtitle="Here's what's happening across your organization today."
+        title="HR Dashboard"
+        subtitle="Attendance, cards and notifications at a glance."
+        action={
+          <Stack direction="row" spacing={1.5}>
+            <Button
+              variant="outlined"
+              startIcon={<RestartAlt />}
+              onClick={loadDashboard}
+              disabled={loading}
+              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            >
+              Refresh
+            </Button>
+
+            <Button
+              variant="contained"
+              startIcon={<PersonAddAltOutlined />}
+              onClick={() =>
+                navigate("/register", {
+                  state: { from: { pathname: "/dashboard" } },
+                })
+              }
+              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            >
+              Add Employee
+            </Button>
+          </Stack>
+        }
       />
 
-      {/* Statistics */}
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+        These numbers come from the backend. Employee counts, leaves, payroll
+        and overtime requests are not shown because the backend has no HR
+        endpoint for them yet.
+      </Alert>
+
+      {error && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3, borderRadius: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={loadDashboard}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: {
             xs: "1fr",
             sm: "repeat(2, 1fr)",
-            xl: "repeat(4, 1fr)",
+            lg: "repeat(4, 1fr)",
           },
           gap: 2,
           mb: 3,
         }}
       >
-        {statistics.map((item) => (
-          <Paper key={item.title} sx={cardStyle}>
-            <Stack direction="row" justifyContent="space-between" mb={2}>
-              <Avatar sx={{ bgcolor: item.bg, color: item.color }}>
-                {item.icon}
-              </Avatar>
-              <TrendingUpRounded sx={{ color: "#16A34A" }} />
-            </Stack>
-
-            <Typography color="text.secondary" fontSize={13}>
-              {item.title}
-            </Typography>
-
-            <Typography fontSize={28} fontWeight={700} my={0.5}>
-              {item.value}
-            </Typography>
-
-            <Typography color="text.secondary" fontSize={12}>
-              {item.description}
-            </Typography>
-          </Paper>
-        ))}
-      </Box>
-
-      {/* Departments and Attendance */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "1.2fr 1fr" },
-          gap: 2.5,
-          mb: 3,
-        }}
-      >
-        <Paper sx={cardStyle}>
-          <SectionTitle
-            title="Department Overview"
-            subtitle="Employee distribution across departments."
-          />
-
-          {departments.map((department) => (
-            <Box key={department.name} mb={2.5}>
-              <Stack direction="row" justifyContent="space-between" mb={1}>
-                <Typography fontSize={13} fontWeight={600}>
-                  {department.name}
-                </Typography>
-                <Typography fontSize={13} color="text.secondary">
-                  {department.count} employees
-                </Typography>
-              </Stack>
-
-              <LinearProgress
-                variant="determinate"
-                value={department.progress}
-                sx={{
-                  height: 8,
-                  borderRadius: 5,
-                  bgcolor: "#E5E7EB",
-                  "& .MuiLinearProgress-bar": {
-                    bgcolor: department.color,
-                    borderRadius: 5,
-                  },
-                }}
-              />
-            </Box>
-          ))}
-        </Paper>
-
-        <Paper sx={cardStyle}>
-          <SectionTitle
-            title="Today's Attendance"
-            subtitle="Employee attendance summary."
-          />
-
-          <Box bgcolor="#F5F7FB" borderRadius={2} p={2} mb={2}>
-            <Typography color="text.secondary" fontSize={13}>
-              Attendance Rate
-            </Typography>
-            <Typography fontSize={30} fontWeight={700}>
-              94.2%
-            </Typography>
-            <LinearProgress
-              variant="determinate"
-              value={94.2}
-              sx={{ height: 8, borderRadius: 5, mt: 1 }}
-            />
-          </Box>
-
-          {[
-            ["Present", "142", "#16A34A"],
-            ["Absent", "8", "#DC2626"],
-            ["On Leave", "4", "#D97706"],
-            ["Late", "2", "#2563EB"],
-          ].map(([label, value, color]) => (
-            <Stack
-              key={label}
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-              py={1.2}
-            >
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Box sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: color }} />
-                <Typography fontSize={13} color="text.secondary">{label}</Typography>
-              </Stack>
-              <Typography fontWeight={700}>{value}</Typography>
-            </Stack>
-          ))}
-        </Paper>
-      </Box>
-
-      {/* Employees */}
-      <Paper sx={{ ...cardStyle, mb: 3, overflowX: "auto" }}>
-        <SectionTitle
-          title="Recent Employees"
-          subtitle="Overview of recently added employees."
+        <StatCard
+          title="Records Today"
+          value={loading ? "..." : stats.todayTotal}
+          subtitle="Attendance records for today"
+          icon={<AccessTimeOutlined />}
+          color="#2563EB"
+          bgColor="#EFF6FF"
         />
 
-        <Box sx={{ minWidth: 650 }}>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "1.4fr 1fr 1fr 0.7fr",
-              bgcolor: "#F8FAFC",
-              p: 1.5,
-              borderRadius: 1,
-            }}
-          >
-            {["Employee", "Department", "Position", "Status"].map((heading) => (
-              <Typography key={heading} fontSize={12} fontWeight={700} color="text.secondary">
-                {heading}
-              </Typography>
-            ))}
+        <StatCard
+          title="Present Today"
+          value={loading ? "..." : stats.present}
+          subtitle="Checked in on time"
+          icon={<EventAvailableOutlined />}
+          color="#16A34A"
+          bgColor="#F0FDF4"
+        />
+
+        <StatCard
+          title="Late or Absent Today"
+          value={loading ? "..." : stats.lateOrAbsent}
+          subtitle="Late, very late or absent"
+          icon={<PersonOffOutlined />}
+          color="#D97706"
+          bgColor="#FFFBEB"
+        />
+
+        <StatCard
+          title="Active Cards"
+          value={loading ? "..." : stats.activeCards}
+          subtitle="Cards still counting"
+          icon={<CardMembershipOutlined />}
+          color="#7C3AED"
+          bgColor="#F5F3FF"
+        />
+      </Box>
+
+      <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          justifyContent="space-between"
+          alignItems={{ xs: "flex-start", sm: "center" }}
+          spacing={1.5}
+          sx={{ mb: 2 }}
+        >
+          <Box>
+            <Typography fontSize={16} fontWeight={800} color="#17365D">
+              Latest Attendance
+            </Typography>
+
+            <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.3 }}>
+              The most recent records returned by the backend.
+            </Typography>
           </Box>
 
-          {employees.map((employee) => (
-            <Stack
-              key={employee.id}
-              direction="row"
-              alignItems="center"
-              sx={{
-                display: "grid",
-                gridTemplateColumns: "1.4fr 1fr 1fr 0.7fr",
-                p: 1.5,
-                borderBottom: "1px solid #E5E7EB",
-              }}
-            >
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Avatar sx={{ width: 34, height: 34, bgcolor: "#DBEAFE", color: "#2563EB", fontSize: 11 }}>
-                  {employee.name.split(" ").map((part) => part[0]).join("")}
-                </Avatar>
-                <Box>
-                  <Typography fontSize={13} fontWeight={600}>{employee.name}</Typography>
-                  <Typography fontSize={11} color="text.secondary">{employee.id}</Typography>
-                </Box>
-              </Stack>
-
-              <Typography fontSize={13}>{employee.department}</Typography>
-              <Typography fontSize={13}>{employee.position}</Typography>
-
-              <Chip
-                size="small"
-                label={employee.status}
-                color={employee.status === "Active" ? "success" : "warning"}
-                variant="outlined"
-              />
-            </Stack>
-          ))}
-        </Box>
-      </Paper>
-
-      {/* Leave Requests and Activities */}
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "1.1fr 1fr" },
-          gap: 2.5,
-          mb: 2,
-        }}
-      >
-        <Paper sx={cardStyle}>
-          <Stack direction="row" justifyContent="space-between" mb={2}>
-            <SectionTitle
-              title="Pending Leave Requests"
-              subtitle="Review employee leave applications."
+          <Stack direction="row" spacing={1} alignItems="center">
+            <Chip
+              icon={<NotificationsNoneOutlined />}
+              label={`${loading ? "..." : stats.unread} unread notifications`}
+              size="small"
+              variant="outlined"
+              onClick={() => navigate("/notifications")}
+              sx={{ fontWeight: 600 }}
             />
-            <Chip label={`${leaves.length} Pending`} color="warning" size="small" />
+
+            <Button
+              size="small"
+              onClick={() => navigate("/attendance")}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              View all
+            </Button>
           </Stack>
+        </Stack>
 
-          {leaves.length === 0 ? (
-            <Box textAlign="center" py={3}>
-              <CheckCircleOutlineRounded color="success" sx={{ fontSize: 40 }} />
-              <Typography fontWeight={600}>All caught up!</Typography>
-              <Typography color="text.secondary" fontSize={13}>
-                No pending leave requests.
-              </Typography>
-            </Box>
-          ) : (
-            leaves.map((leave, index) => (
-              <Box key={leave.id}>
-                <Stack direction="row" spacing={1.5} py={2}>
-                  <Avatar sx={{ bgcolor: "#DBEAFE", color: "#2563EB" }}>
-                    {leave.initials}
-                  </Avatar>
+        <TableContainer sx={{ overflowX: "auto" }}>
+          <Table sx={{ minWidth: 640 }}>
+            <TableHead>
+              <TableRow sx={{ bgcolor: "#F8FAFC" }}>
+                {["Employee", "Date", "Check in", "Check out", "Status"].map(
+                  (heading) => (
+                    <TableCell
+                      key={heading}
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: 12,
+                        color: "#64748B",
+                        borderBottom: "none",
+                        py: 1.8,
+                      }}
+                    >
+                      {heading}
+                    </TableCell>
+                  )
+                )}
+              </TableRow>
+            </TableHead>
 
-                  <Box flex={1} minWidth={0}>
-                    <Typography fontWeight={600} fontSize={13}>
-                      {leave.name}
-                    </Typography>
-                    <Typography color="text.secondary" fontSize={12}>
-                      {leave.type} • {leave.duration}
-                    </Typography>
-                    <Typography color="text.secondary" fontSize={11} mb={1}>
-                      {leave.dates}
-                    </Typography>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                    <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
-                    <Stack direction="row" spacing={1}>
-                      <Button
+                    <Typography
+                      fontSize={13}
+                      color="text.secondary"
+                      sx={{ mt: 1.5 }}
+                    >
+                      Loading attendance...
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              ) : recentRecords.length > 0 ? (
+                recentRecords.map((record) => (
+                  <TableRow
+                    key={record.id}
+                    hover
+                    sx={{ "&:last-child td": { borderBottom: 0 } }}
+                  >
+                    <TableCell sx={{ py: 1.8 }}>
+                      <Typography fontSize={13} fontWeight={700} color="#17365D">
+                        {record.username}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography fontSize={12} color="text.secondary">
+                        {formatDate(record.date, "—")}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography fontSize={12} color="text.secondary">
+                        {record.checkIn}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography fontSize={12} color="text.secondary">
+                        {record.checkOut}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        label={record.statusLabel}
                         size="small"
-                        variant="contained"
-                        color="success"
-                        onClick={() => handleLeave(leave.id)}
-                      >
-                        Approve
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        color="error"
-                        onClick={() => handleLeave(leave.id)}
-                      >
-                        Reject
-                      </Button>
-                    </Stack>
-                  </Box>
-                </Stack>
-                {index !== leaves.length - 1 && <Divider />}
-              </Box>
-            ))
-          )}
-        </Paper>
-
-        <Paper sx={cardStyle}>
-          <SectionTitle
-            title="Recent HR Activities"
-            subtitle="Latest updates from your HR department."
-          />
-
-          {activities.map((activity, index) => (
-            <Box key={activity.title} py={1.8}>
-              <Typography fontWeight={600} fontSize={13}>
-                {activity.title}
-              </Typography>
-              <Typography color="text.secondary" fontSize={12} my={0.5}>
-                {activity.description}
-              </Typography>
-              <Typography color="text.secondary" fontSize={11}>
-                {activity.time}
-              </Typography>
-              {index !== activities.length - 1 && <Divider sx={{ mt: 1.5 }} />}
-            </Box>
-          ))}
-        </Paper>
-      </Box>
+                        color={statusColor(record.statusLabel)}
+                        sx={{ fontSize: 11, fontWeight: 600, minWidth: 78 }}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                    <Typography fontSize={13} color="text.secondary">
+                      No attendance records have been recorded yet.
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Paper>
     </Box>
   );
 }
-
-export default HRDashboard;
