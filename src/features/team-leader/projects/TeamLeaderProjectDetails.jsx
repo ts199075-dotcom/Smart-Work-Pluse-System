@@ -41,8 +41,7 @@ import {
 
 import { useAuth } from "../../../contexts/AuthContext";
 
-import { getProjectById } from "../../../services/projectService";
-import { getProjectTasks } from "../../../services/projectTaskService";
+import { getMyProjectDetails } from "../../../services/managerService";
 
 const statusStyles = {
   NotStarted: {
@@ -194,10 +193,11 @@ function TeamLeaderProjectDetails() {
     try {
       setError("");
 
-      const [projectResponse, tasksResponse] = await Promise.all([
-        getProjectById(projectId),
-        getProjectTasks(projectId),
-      ]);
+      const projectResponse = await getMyProjectDetails(projectId);
+
+      const tasksResponse = projectResponse
+        ? projectResponse.projectTasks || projectResponse.ProjectTasks || []
+        : [];
 
       if (!projectResponse) {
         setProject(null);
@@ -206,21 +206,7 @@ function TeamLeaderProjectDetails() {
         return;
       }
 
-      const leaderId = getValue(
-        projectResponse,
-        "leaderId",
-        "LeaderId"
-      );
-
-      if (String(leaderId) !== String(user.id)) {
-        setProject(null);
-        setProjectTasks([]);
-        setError(
-          "This project does not exist or you don't have permission to view it."
-        );
-        return;
-      }
-
+      // The manager endpoint already scopes this project to the caller.
       setProject(projectResponse);
       setProjectTasks(normalizeArray(tasksResponse));
     } catch (err) {

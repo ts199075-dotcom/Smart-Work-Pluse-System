@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 
 import {
+  Alert,
   Box,
   Typography,
   Card,
@@ -205,6 +206,10 @@ function TeamLeaderOvertime() {
 
   return (
     <Box>
+      {/* Preview notice */}
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: The backend has no endpoint that lists a manager's team overtime, so nothing here can be approved yet. Approve and reject endpoints exist (PUT /api/OvertimeSession/&#123;id&#125;/approve and /reject) but they need a session id that only a listing endpoint can provide.
+      </Alert>
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}

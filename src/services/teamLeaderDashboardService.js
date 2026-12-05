@@ -1,5 +1,4 @@
-import { getProjects } from "./projectService";
-import { getProjectTasks } from "./projectTaskService";
+import { getMyProjects } from "./managerService";
 
 const getValue = (item, ...keys) => {
   for (const key of keys) {
@@ -89,23 +88,17 @@ export const getTeamLeaderDashboardData = async (managerId) => {
     throw new Error("Manager ID is not available.");
   }
 
-  // Get projects and filter by the current Manager.
-  const projectsResponse = await getProjects();
-  const allProjects = normalizeArray(projectsResponse);
+  // The backend already scopes this list to the signed-in manager, and it
+  // returns each project's tasks with it, so no extra per-project calls.
+  const projectsResponse = await getMyProjects();
+  const managerProjects = normalizeArray(projectsResponse);
 
-  const managerProjects = allProjects.filter((project) => {
-    const leaderId = getValue(project, "leaderId", "LeaderId");
-
-    return String(leaderId) === String(managerId);
-  });
-
-  // Get tasks only for the current Manager's projects.
-  const projectsWithTasks = await Promise.all(
-    managerProjects.map(async (project) => {
+  const projectsWithTasks = managerProjects.map((project) => {
       const projectId = getValue(project, "id", "Id");
 
-      const tasksResponse = await getProjectTasks(projectId);
-      const projectTasks = normalizeArray(tasksResponse);
+      const projectTasks = normalizeArray(
+        getValue(project, "projectTasks", "ProjectTasks")
+      );
 
       return {
         id: projectId,
@@ -126,16 +119,20 @@ export const getTeamLeaderDashboardData = async (managerId) => {
             getValue(project, "name", "Name") ||
             "Untitled Project",
           assignee:
-            getValue(task, "assignedToName", "AssignedToName") ||
-            "Unassigned",
+            getValue(
+              task,
+              "assignedName",
+              "AssignedName",
+              "assignedToName",
+              "AssignedToName"
+            ) || "Unassigned",
           dueDate: getValue(task, "dueDate", "DueDate"),
           status: formatTaskStatus(task),
           isCompleted: isCompletedTask(task),
           isOverdue: isOverdueTask(task),
         })),
       };
-    })
-  );
+    });
 
   const allTasks = projectsWithTasks.flatMap((project) => project.tasks);
 

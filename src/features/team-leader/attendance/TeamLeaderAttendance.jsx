@@ -500,6 +500,11 @@ function TeamLeaderAttendance() {
 
   return (
     <Box>
+      {/* Scope notice */}
+      <Alert severity="info" sx={{ mb: 3 }}>
+        These are your own attendance records. The backend has no endpoint that
+        returns a team&apos;s attendance yet, so a team view is not available.
+      </Alert>
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}

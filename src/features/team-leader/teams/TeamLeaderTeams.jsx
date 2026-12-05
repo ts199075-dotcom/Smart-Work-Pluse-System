@@ -2,6 +2,7 @@
 import { useNavigate } from "react-router-dom";
 
 import {
+  Alert,
   Box,
   Typography,
   Card,
@@ -134,6 +135,10 @@ function TeamLeaderTeams() {
 
   return (
     <Box>
+      {/* Preview notice */}
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: The backend has no endpoint that returns a manager's team members yet, so the people below are samples.
+      </Alert>
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
