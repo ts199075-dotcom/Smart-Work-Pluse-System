@@ -32,63 +32,7 @@ import {
   rejectOvertimeSession,
 } from "../../../services/overtimeService";
 
-const initialRequests = [
-  {
-    id: 1,
-    name: "Ahmed Mohamed",
-    department: "IT",
-    date: "2026-11-21",
-    start: "05:00 PM",
-    end: "08:00 PM",
-    hours: 3,
-    reason: "System maintenance",
-    status: "Pending",
-  },
-  {
-    id: 2,
-    name: "Sara Hassan",
-    department: "Finance",
-    date: "2026-11-20",
-    start: "04:30 PM",
-    end: "06:30 PM",
-    hours: 2,
-    reason: "Monthly financial reports",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    name: "Omar Ali",
-    department: "HR",
-    date: "2026-11-19",
-    start: "05:00 PM",
-    end: "07:00 PM",
-    hours: 2,
-    reason: "Employee records update",
-    status: "Rejected",
-  },
-  {
-    id: 4,
-    name: "Youssef Ibrahim",
-    department: "IT",
-    date: "2026-11-21",
-    start: "06:00 PM",
-    end: "09:00 PM",
-    hours: 3,
-    reason: "Project deadline",
-    status: "Pending",
-  },
-  {
-    id: 5,
-    name: "Mariam Adel",
-    department: "Marketing",
-    date: "2026-11-18",
-    start: "04:00 PM",
-    end: "07:00 PM",
-    hours: 3,
-    reason: "Campaign preparation",
-    status: "Approved",
-  },
-];
+const initialRequests = [];
 
 const statusColor = {
   Pending: "warning",

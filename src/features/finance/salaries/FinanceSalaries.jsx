@@ -42,13 +42,7 @@ import StatCard from "../../../components/common/StatCard";
 import financeService from "../../../services/financeService";
 import { formatCurrency } from "../../../utils/formatters";
 
-const PREVIEW_SALARIES = [
-  { id: 1, name: "Ahmed Mohamed", department: "Development", salary: 12000 },
-  { id: 2, name: "Sara Ali", department: "HR", salary: 9500 },
-  { id: 3, name: "Omar Hassan", department: "Marketing", salary: 10000 },
-  { id: 4, name: "Mariam Samir", department: "Development", salary: 14000 },
-  { id: 5, name: "Youssef Adel", department: "Finance", salary: 11000 },
-];
+const PREVIEW_SALARIES = [];
 
 function FinanceSalaries() {
   const [employees, setEmployees] = useState([]);

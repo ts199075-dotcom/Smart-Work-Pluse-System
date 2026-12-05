@@ -51,74 +51,7 @@ import {
   PersonOutlined,
 } from "@mui/icons-material";
 
-const initialRequests = [
-  {
-    id: 1,
-    employee: "Ahmed Mohamed",
-    role: "Frontend Developer",
-    project: "Website Redesign",
-    date: "18 Nov 2026",
-    hours: 3,
-    reason: "Completing the homepage and responsive layout.",
-    status: "Pending",
-    avatar: "AM",
-  },
-  {
-    id: 2,
-    employee: "Sara Ali",
-    role: "UI/UX Designer",
-    project: "Mobile Application",
-    date: "17 Nov 2026",
-    hours: 2,
-    reason: "Finishing the application screens before the deadline.",
-    status: "Approved",
-    avatar: "SA",
-  },
-  {
-    id: 3,
-    employee: "Mohamed Hassan",
-    role: "Backend Developer",
-    project: "HR System",
-    date: "16 Nov 2026",
-    hours: 4,
-    reason: "Fixing critical API issues and completing pending tasks.",
-    status: "Pending",
-    avatar: "MH",
-  },
-  {
-    id: 4,
-    employee: "Mona Ahmed",
-    role: "Frontend Developer",
-    project: "Internal Dashboard",
-    date: "15 Nov 2026",
-    hours: 2,
-    reason: "Working on the dashboard integration.",
-    status: "Rejected",
-    avatar: "MA",
-  },
-  {
-    id: 5,
-    employee: "Omar Khaled",
-    role: "QA Engineer",
-    project: "Attendance System",
-    date: "14 Nov 2026",
-    hours: 3,
-    reason: "Running additional tests before delivery.",
-    status: "Approved",
-    avatar: "OK",
-  },
-  {
-    id: 6,
-    employee: "Youssef Adel",
-    role: "Backend Developer",
-    project: "Website Redesign",
-    date: "13 Nov 2026",
-    hours: 2,
-    reason: "Completing database integration.",
-    status: "Pending",
-    avatar: "YA",
-  },
-];
+const initialRequests = [];
 
 const statusStyles = {
   Pending: {

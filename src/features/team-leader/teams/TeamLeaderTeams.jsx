@@ -16,10 +16,7 @@ import {
 } from "@mui/material";
 
 import {
-  GroupsOutlined,
-  PersonOutlined,
   CheckCircleRounded,
-  RocketLaunchOutlined,
   ArrowForwardRounded,
   ScheduleOutlined,
   AssignmentOutlined,
@@ -27,81 +24,11 @@ import {
 
 import StatCard from "../../../components/common/StatCard";
 
-const summaryCards = [
-  {
-    title: "Total Teams",
-    value: "18",
-    subtitle: "Across the organization",
-    icon: <GroupsOutlined />,
-    color: "#2563EB",
-    background: "#DBEAFE",
-  },
-  {
-    title: "Team Members",
-    value: "14",
-    subtitle: "Under your supervision",
-    icon: <PersonOutlined />,
-    color: "#16A34A",
-    background: "#DCFCE7",
-  },
-  {
-    title: "Current Sprint",
-    value: "04",
-    subtitle: "Sprint currently running",
-    icon: <RocketLaunchOutlined />,
-    color: "#D97706",
-    background: "#FEF3C7",
-  },
-];
+const summaryCards = [];
 
-const activityData = [
-  {
-    title: "This Week",
-    percentage: 78,
-    color: "#2563EB",
-  },
-  {
-    title: "Last Week",
-    percentage: 62,
-    color: "#16A34A",
-  },
-  {
-    title: "Monthly Progress",
-    percentage: 88,
-    color: "#D97706",
-  },
-];
+const activityData = [];
 
-const recentRecords = [
-  {
-    name: "Ahmed Mohamed",
-    role: "Frontend Developer",
-    status: "Approved",
-    initials: "AM",
-    color: "#2563EB",
-  },
-  {
-    name: "Sara Ali",
-    role: "UI/UX Designer",
-    status: "Pending",
-    initials: "SA",
-    color: "#9333EA",
-  },
-  {
-    name: "Mohamed Hassan",
-    role: "Backend Developer",
-    status: "In Progress",
-    initials: "MH",
-    color: "#0891B2",
-  },
-  {
-    name: "Mona Ahmed",
-    role: "Software Tester",
-    status: "Needs Review",
-    initials: "MA",
-    color: "#D97706",
-  },
-];
+const recentRecords = [];
 
 function getStatusStyle(status) {
   switch (status) {
