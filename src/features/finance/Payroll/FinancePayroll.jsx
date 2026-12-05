@@ -48,19 +48,7 @@ const currentDate = new Date();
 const currentMonth = currentDate.getMonth() + 1;
 const currentYear = currentDate.getFullYear();
 
-const PREVIEW_PAYROLL = [
-  { id: 1, name: "Ahmed Mohamed", department: "Development", basicSalary: 12000, overtime: 1500, rewards: 500, fines: 200, status: "Paid" },
-  { id: 2, name: "Sara Ali", department: "Human Resources", basicSalary: 10000, overtime: 800, rewards: 700, fines: 0, status: "Pending" },
-  { id: 3, name: "Omar Hassan", department: "Finance", basicSalary: 14000, overtime: 1200, rewards: 1000, fines: 300, status: "Paid" },
-  { id: 4, name: "Mariam Samir", department: "Marketing", basicSalary: 9500, overtime: 500, rewards: 300, fines: 100, status: "Pending" },
-  { id: 5, name: "Youssef Adel", department: "Development", basicSalary: 15000, overtime: 2000, rewards: 1200, fines: 500, status: "Paid" },
-  { id: 6, name: "Nour Ahmed", department: "Sales", basicSalary: 11000, overtime: 900, rewards: 400, fines: 0, status: "Pending" },
-  { id: 7, name: "Karim Mostafa", department: "Operations", basicSalary: 12500, overtime: 700, rewards: 600, fines: 250, status: "Paid" },
-].map((employee) => ({
-  ...employee,
-  month: currentMonth,
-  year: currentYear,
-}));
+const PREVIEW_PAYROLL = [];
 
 const getNetSalary = (employee) =>
   employee.basicSalary + employee.overtime + employee.rewards - employee.fines;

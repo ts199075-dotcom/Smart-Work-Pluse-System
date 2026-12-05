@@ -35,72 +35,9 @@ import PersonOff from "@mui/icons-material/PersonOff";
 import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
 
-const departmentsData = [
-  {
-    name: "IT",
-    employees: 25,
-    present: 23,
-    absent: 1,
-    late: 1,
-    payroll: 125000,
-    leaveRequests: 8,
-  },
-  {
-    name: "HR",
-    employees: 12,
-    present: 11,
-    absent: 0,
-    late: 1,
-    payroll: 65000,
-    leaveRequests: 4,
-  },
-  {
-    name: "Finance",
-    employees: 18,
-    present: 17,
-    absent: 1,
-    late: 0,
-    payroll: 95000,
-    leaveRequests: 5,
-  },
-  {
-    name: "Marketing",
-    employees: 20,
-    present: 18,
-    absent: 1,
-    late: 1,
-    payroll: 88000,
-    leaveRequests: 6,
-  },
-  {
-    name: "Sales",
-    employees: 30,
-    present: 27,
-    absent: 2,
-    late: 1,
-    payroll: 110000,
-    leaveRequests: 9,
-  },
-  {
-    name: "Operations",
-    employees: 15,
-    present: 14,
-    absent: 1,
-    late: 0,
-    payroll: 72000,
-    leaveRequests: 3,
-  },
-];
+const departmentsData = [];
 
-const attendanceTrend = [
-  { day: "Sat", attendance: 92 },
-  { day: "Sun", attendance: 96 },
-  { day: "Mon", attendance: 88 },
-  { day: "Tue", attendance: 95 },
-  { day: "Wed", attendance: 90 },
-  { day: "Thu", attendance: 98 },
-  { day: "Fri", attendance: 85 },
-];
+const attendanceTrend = [];
 
 const formatCurrency = (value) =>
   `${value.toLocaleString("en-US")} EGP`;

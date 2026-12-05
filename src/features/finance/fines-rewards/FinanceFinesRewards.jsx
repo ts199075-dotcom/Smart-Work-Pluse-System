@@ -48,40 +48,7 @@ import {
 } from "../../../utils/cardStyles";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
-const initialRewards = [
-  {
-    id: 1,
-    employee: "Ahmed Mohamed",
-    amount: 1000,
-    usedAmount: 300,
-    claimed: false,
-    date: "2026-11-22",
-  },
-  {
-    id: 2,
-    employee: "Sara Ali",
-    amount: 750,
-    usedAmount: 750,
-    claimed: true,
-    date: "2026-11-19",
-  },
-  {
-    id: 3,
-    employee: "Omar Hassan",
-    amount: 500,
-    usedAmount: 0,
-    claimed: false,
-    date: "2026-11-16",
-  },
-  {
-    id: 4,
-    employee: "Youssef Adel",
-    amount: 1200,
-    usedAmount: 400,
-    claimed: false,
-    date: "2026-11-10",
-  },
-];
+const initialRewards = [];
 
 const FINE_TYPE_LABELS = {
   Blackcard: "Black card",

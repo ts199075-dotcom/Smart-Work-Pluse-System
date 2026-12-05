@@ -29,58 +29,7 @@ import {
 } from "@mui/icons-material";
 
 // Mock Data - Temporary until Backend Integration
-const teamMembers = [
-  {
-    id: 1,
-    name: "Ahmed Mohamed",
-    role: "Frontend Developer",
-    initials: "AM",
-    color: "#2563EB",
-    week: { completed: 7, pending: 2, overdue: 0, productivity: 94 },
-    month: { completed: 24, pending: 4, overdue: 1, productivity: 92 },
-    quarter: { completed: 68, pending: 10, overdue: 3, productivity: 90 },
-  },
-  {
-    id: 2,
-    name: "Sara Ali",
-    role: "UI/UX Designer",
-    initials: "SA",
-    color: "#9333EA",
-    week: { completed: 6, pending: 1, overdue: 0, productivity: 88 },
-    month: { completed: 20, pending: 3, overdue: 0, productivity: 88 },
-    quarter: { completed: 59, pending: 8, overdue: 2, productivity: 86 },
-  },
-  {
-    id: 3,
-    name: "Mohamed Hassan",
-    role: "Backend Developer",
-    initials: "MH",
-    color: "#0891B2",
-    week: { completed: 5, pending: 3, overdue: 1, productivity: 76 },
-    month: { completed: 18, pending: 6, overdue: 2, productivity: 76 },
-    quarter: { completed: 52, pending: 14, overdue: 5, productivity: 74 },
-  },
-  {
-    id: 4,
-    name: "Omar Khaled",
-    role: "Mobile Developer",
-    initials: "OK",
-    color: "#D97706",
-    week: { completed: 4, pending: 3, overdue: 2, productivity: 65 },
-    month: { completed: 15, pending: 5, overdue: 3, productivity: 68 },
-    quarter: { completed: 43, pending: 13, overdue: 7, productivity: 70 },
-  },
-  {
-    id: 5,
-    name: "Mona Ahmed",
-    role: "Software Tester",
-    initials: "MA",
-    color: "#16A34A",
-    week: { completed: 6, pending: 1, overdue: 0, productivity: 90 },
-    month: { completed: 22, pending: 2, overdue: 1, productivity: 90 },
-    quarter: { completed: 64, pending: 7, overdue: 2, productivity: 91 },
-  },
-];
+const teamMembers = [];
 
 const periodOptions = [
   { label: "This Week", value: "week" },
