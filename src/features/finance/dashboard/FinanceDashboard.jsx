@@ -24,6 +24,7 @@ import {
 
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
+import { formatCurrency } from "../../../utils/formatters";
 import financeService from "../../../services/financeService";
 
 const financeModules = [
@@ -59,22 +60,7 @@ const financeModules = [
     color: "#059669",
     background: "#ECFDF5",
   },
-  {
-    title: "Notifications",
-    description: "Stay updated with finance-related notifications.",
-    path: "/notifications",
-    icon: <NotificationsActiveOutlined />,
-    color: "#DB2777",
-    background: "#FDF2F8",
-  },
 ];
-
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
 
 function FinanceDashboard() {
   const navigate = useNavigate();
@@ -128,7 +114,7 @@ function FinanceDashboard() {
   const dashboardStats = [
     {
       title: "Finance Modules",
-      value: "05",
+      value: String(financeModules.length).padStart(2, "0"),
       subtitle: "Available sections",
       icon: <AccountBalanceWalletOutlined />,
       color: "#2563EB",
@@ -136,7 +122,7 @@ function FinanceDashboard() {
     },
     {
       title: "Total Fines",
-      value: finesLoading ? "..." : formatMoney(fineTotals.total),
+      value: finesLoading ? "..." : formatCurrency(fineTotals.total),
       subtitle: finesLoading
         ? "Loading from the backend"
         : `${fineTotals.count} fine record(s)`,
@@ -146,7 +132,7 @@ function FinanceDashboard() {
     },
     {
       title: "Unpaid Fines",
-      value: finesLoading ? "..." : formatMoney(fineTotals.unpaid),
+      value: finesLoading ? "..." : formatCurrency(fineTotals.unpaid),
       subtitle: finesLoading
         ? "Loading from the backend"
         : "Awaiting payment",

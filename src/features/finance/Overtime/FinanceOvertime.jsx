@@ -35,11 +35,14 @@ import {
   PendingActions,
   Payments,
   Visibility,
+  Refresh,
   Search,
   RestartAlt,
 } from "@mui/icons-material";
 
-const initialSessions = [
+import { formatCurrency, formatDate } from "../../../utils/formatters";
+
+const PREVIEW_OVERTIME = [
   {
     id: 1,
     employee: "Ahmed Mohamed",
@@ -119,21 +122,16 @@ const initialSessions = [
   },
 ];
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
+const formatHours = (hours) => (hours === 1 ? "hr" : "hrs");
 
 const formatDuration = (minutes) => {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
 
   if (!hours) return `${remainingMinutes} min`;
-  if (!remainingMinutes) return `${hours} hrs`;
+  if (!remainingMinutes) return `${hours} ${formatHours(hours)}`;
 
-  return `${hours} hrs ${remainingMinutes} min`;
+  return `${hours} ${formatHours(hours)} ${remainingMinutes} min`;
 };
 
 const getStatusColor = (status) => {
@@ -182,6 +180,7 @@ export default function FinanceOvertime() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [selectedSession, setSelectedSession] = useState(null);
+  const [message, setMessage] = useState("");
 
   // Same shape a backend call will have. Swap the mock for the finance
   // overtime endpoint when it exists.
@@ -189,7 +188,7 @@ export default function FinanceOvertime() {
     setLoading(true);
 
     try {
-      const response = await Promise.resolve(initialSessions);
+      const response = await Promise.resolve(PREVIEW_OVERTIME);
 
       setSessions(Array.isArray(response) ? response : []);
       setError("");
@@ -270,6 +269,10 @@ export default function FinanceOvertime() {
     setSelectedSession((previous) =>
       previous?.id === id ? { ...previous, status } : previous
     );
+
+    setMessage(
+      `Preview only: the request was marked ${status.toLowerCase()} on this screen and was not saved.`
+    );
   };
 
   const handleResetFilters = () => {
@@ -302,26 +305,26 @@ export default function FinanceOvertime() {
 
   const summaryCards = [
     {
-      title: "Approved Overtime",
-      value: formatMoney(totalAmount),
+      title: "Approved Amount",
+      value: loading ? "..." : formatCurrency(totalAmount),
       icon: <Payments />,
       colors: summaryColors.green,
     },
     {
       title: "Approved Sessions",
-      value: approvedCount,
+      value: loading ? "..." : approvedCount,
       icon: <CheckCircle />,
       colors: summaryColors.blue,
     },
     {
       title: "Pending Requests",
-      value: pendingCount,
+      value: loading ? "..." : pendingCount,
       icon: <PendingActions />,
       colors: summaryColors.orange,
     },
     {
       title: "Approved Hours",
-      value: formatDuration(totalHours),
+      value: loading ? "..." : Math.round(totalHours / 6) / 10,
       icon: <AccessTime />,
       colors: summaryColors.purple,
     },
@@ -330,20 +333,38 @@ export default function FinanceOvertime() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          variant="h4"
-          fontWeight={800}
-          color="#17365D"
-          sx={{ mb: 0.7 }}
-        >
-          Overtime Management
-        </Typography>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "stretch", sm: "center" }}
+        spacing={2}
+        sx={{ mb: 3 }}
+      >
+        <Box>
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            color="#17365D"
+            sx={{ mb: 0.7 }}
+          >
+            Overtime
+          </Typography>
 
-        <Typography color="text.secondary">
-          Review overtime sessions and monitor approved employee overtime.
-        </Typography>
-      </Box>
+          <Typography color="text.secondary">
+            Review overtime sessions and approved employee amounts.
+          </Typography>
+        </Box>
+
+        <Button
+          variant="outlined"
+          startIcon={<Refresh />}
+          onClick={loadSessions}
+          disabled={loading}
+          sx={{ textTransform: "none", borderRadius: 2, alignSelf: { xs: "flex-start", sm: "center" } }}
+        >
+          Refresh
+        </Button>
+      </Stack>
 
       <Alert
         severity="info"
@@ -356,6 +377,16 @@ export default function FinanceOvertime() {
         Waiting on the backend: Finance cannot read overtime sessions yet, so
         this page stays on preview data.
       </Alert>
+
+      {message && (
+        <Alert
+          severity="info"
+          onClose={() => setMessage("")}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {message}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -627,11 +658,11 @@ export default function FinanceOvertime() {
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: "nowrap", fontWeight: 600 }}>
-                    {formatMoney(session.amount)}
+                    {formatCurrency(session.amount)}
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: "nowrap" }}>
-                    {session.date}
+                    {formatDate(session.date, "—")}
                   </TableCell>
 
                   <TableCell>
@@ -759,7 +790,7 @@ export default function FinanceOvertime() {
 
                   <TableCell>
                     <Typography fontWeight={700} color="#16A34A">
-                      {formatMoney(employee.amount)}
+                      {formatCurrency(employee.amount)}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -814,7 +845,7 @@ export default function FinanceOvertime() {
               {[
                 ["Project", selectedSession.project],
                 ["Duration", formatDuration(selectedSession.duration)],
-                ["Amount", formatMoney(selectedSession.amount)],
+                ["Amount", formatCurrency(selectedSession.amount)],
                 ["Date", selectedSession.date],
                 ["Reason", selectedSession.reason],
               ].map(([label, value]) => (

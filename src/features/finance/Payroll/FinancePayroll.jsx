@@ -35,18 +35,20 @@ import {
   PaymentsOutlined,
   PendingActionsOutlined,
   AccountBalanceWalletOutlined,
+  Refresh,
   RestartAlt,
   Search,
 } from "@mui/icons-material";
 
 import PageHeader from "../../../components/common/PageHeader";
+import { formatCurrency } from "../../../utils/formatters";
 import StatCard from "../../../components/common/StatCard";
 
 const currentDate = new Date();
 const currentMonth = currentDate.getMonth() + 1;
 const currentYear = currentDate.getFullYear();
 
-const initialEmployees = [
+const PREVIEW_PAYROLL = [
   { id: 1, name: "Ahmed Mohamed", department: "Development", basicSalary: 12000, overtime: 1500, rewards: 500, fines: 200, status: "Paid" },
   { id: 2, name: "Sara Ali", department: "Human Resources", basicSalary: 10000, overtime: 800, rewards: 700, fines: 0, status: "Pending" },
   { id: 3, name: "Omar Hassan", department: "Finance", basicSalary: 14000, overtime: 1200, rewards: 1000, fines: 300, status: "Paid" },
@@ -59,13 +61,6 @@ const initialEmployees = [
   month: currentMonth,
   year: currentYear,
 }));
-
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
 
 const getNetSalary = (employee) =>
   employee.basicSalary + employee.overtime + employee.rewards - employee.fines;
@@ -94,7 +89,7 @@ function FinancePayroll() {
     setLoading(true);
 
     try {
-      const response = await Promise.resolve(initialEmployees);
+      const response = await Promise.resolve(PREVIEW_PAYROLL);
 
       setPayroll(Array.isArray(response) ? response : []);
       setError("");
@@ -165,7 +160,7 @@ function FinancePayroll() {
 
     setMessage({
       severity: "success",
-      text: `${employee.name}'s payment status was updated locally.`,
+      text: `Preview only: ${employee.name}'s payment was not saved.`,
     });
   };
 
@@ -214,32 +209,32 @@ function FinancePayroll() {
   const summaryCards = [
     {
       title: "Total Payroll",
-      value: formatMoney(totalPayroll),
-      subtitle: "Total net payroll amount",
+      value: loading ? "..." : formatCurrency(totalPayroll),
+      subtitle: loading ? "Loading from the backend" : "Total net payroll amount",
       icon: <AccountBalanceWalletOutlined />,
       color: "#2563EB",
       bgColor: "#EFF6FF",
     },
     {
-      title: "Paid Amount",
-      value: formatMoney(paidAmount),
-      subtitle: "Successfully paid salaries",
+      title: "Paid",
+      value: loading ? "..." : formatCurrency(paidAmount),
+      subtitle: loading ? "Loading from the backend" : "Salaries already paid",
       icon: <CheckCircle />,
       color: "#059669",
       bgColor: "#ECFDF5",
     },
     {
-      title: "Pending Amount",
-      value: formatMoney(pendingAmount),
-      subtitle: "Awaiting payment",
+      title: "Pending",
+      value: loading ? "..." : formatCurrency(pendingAmount),
+      subtitle: loading ? "Loading from the backend" : "Awaiting payment",
       icon: <PendingActionsOutlined />,
       color: "#D97706",
       bgColor: "#FFFBEB",
     },
     {
-      title: "Total Fines",
-      value: formatMoney(totalFines),
-      subtitle: "Total employee deductions",
+      title: "Fines",
+      value: loading ? "..." : formatCurrency(totalFines),
+      subtitle: loading ? "Loading from the backend" : "Employee deductions in this view",
       icon: <PaymentsOutlined />,
       color: "#DC2626",
       bgColor: "#FEF2F2",
@@ -249,25 +244,37 @@ function FinancePayroll() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       <PageHeader
-        title="Payroll Management"
-        subtitle="Manage employee salaries, review monthly payroll, and track payment status."
+        title="Payroll"
+        subtitle="Review monthly payroll and track payment status."
         action={
-          <Button
-            variant="contained"
-            startIcon={<Download />}
-            onClick={handleExport}
-            sx={{
-              bgcolor: "#17365D",
-              textTransform: "none",
-              borderRadius: 2,
-              px: 2.5,
-              py: 1.2,
-              fontWeight: 700,
-              "&:hover": { bgcolor: "#102A4C" },
-            }}
-          >
-            Export CSV
-          </Button>
+          <Stack direction="row" spacing={1.5}>
+            <Button
+              variant="outlined"
+              startIcon={<Refresh />}
+              onClick={loadPayroll}
+              disabled={loading}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              Refresh
+            </Button>
+
+            <Button
+              variant="contained"
+              startIcon={<Download />}
+              onClick={handleExport}
+              sx={{
+                bgcolor: "#17365D",
+                textTransform: "none",
+                borderRadius: 2,
+                px: 2.5,
+                py: 1.2,
+                fontWeight: 700,
+                "&:hover": { bgcolor: "#102A4C" },
+              }}
+            >
+              Export CSV
+            </Button>
+          </Stack>
         }
       />
 
@@ -489,11 +496,11 @@ function FinancePayroll() {
                     <Typography fontWeight={600} color="#17365D">{employee.name}</Typography>
                   </TableCell>
                   <TableCell><Typography variant="body2">{employee.department}</Typography></TableCell>
-                  <TableCell>{formatMoney(employee.basicSalary)}</TableCell>
-                  <TableCell>{formatMoney(employee.overtime)}</TableCell>
-                  <TableCell><Typography color="success.main" fontWeight={600}>{formatMoney(employee.rewards)}</Typography></TableCell>
-                  <TableCell><Typography color="error.main" fontWeight={600}>{formatMoney(employee.fines)}</Typography></TableCell>
-                  <TableCell><Typography fontWeight={800} color="#17365D">{formatMoney(getNetSalary(employee))}</Typography></TableCell>
+                  <TableCell>{formatCurrency(employee.basicSalary)}</TableCell>
+                  <TableCell>{formatCurrency(employee.overtime)}</TableCell>
+                  <TableCell><Typography color="success.main" fontWeight={600}>{formatCurrency(employee.rewards)}</Typography></TableCell>
+                  <TableCell><Typography color="error.main" fontWeight={600}>{formatCurrency(employee.fines)}</Typography></TableCell>
+                  <TableCell><Typography fontWeight={800} color="#17365D">{formatCurrency(getNetSalary(employee))}</Typography></TableCell>
                   <TableCell>
                     <Chip label={employee.status} size="small" color={employee.status === "Paid" ? "success" : "warning"} variant="outlined" sx={{ fontWeight: 600 }} />
                   </TableCell>
@@ -566,7 +573,7 @@ function FinancePayroll() {
                 <Stack key={label} direction="row" justifyContent="space-between" alignItems="center" sx={{ py: 1.3 }}>
                   <Typography color="text.secondary">{label}</Typography>
                   <Typography fontWeight={600} color={label === "Fines" ? "error.main" : "text.primary"}>
-                    {formatMoney(amount)}
+                    {formatCurrency(amount)}
                   </Typography>
                 </Stack>
               ))}
@@ -576,7 +583,7 @@ function FinancePayroll() {
               <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
                 <Typography fontWeight={800} color="#17365D">Net Salary</Typography>
                 <Typography variant="h5" fontWeight={800} color="#059669">
-                  {formatMoney(getNetSalary(selectedEmployee))}
+                  {formatCurrency(getNetSalary(selectedEmployee))}
                 </Typography>
               </Stack>
 

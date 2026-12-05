@@ -30,6 +30,7 @@ import {
 import {
   AccountBalanceWalletOutlined,
   EditOutlined,
+  Refresh,
   RestartAlt,
   Search,
   People,
@@ -38,17 +39,15 @@ import {
 
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
+import { formatCurrency } from "../../../utils/formatters";
 
-const initialEmployees = [
+const PREVIEW_SALARIES = [
   { id: 1, name: "Ahmed Mohamed", department: "Development", salary: 12000 },
   { id: 2, name: "Sara Ali", department: "HR", salary: 9500 },
   { id: 3, name: "Omar Hassan", department: "Marketing", salary: 10000 },
   { id: 4, name: "Mariam Samir", department: "Development", salary: 14000 },
   { id: 5, name: "Youssef Adel", department: "Finance", salary: 11000 },
 ];
-
-const formatCurrency = (amount) =>
-  `${Number(amount).toLocaleString("en-US")} EGP`;
 
 function FinanceSalaries() {
   const [employees, setEmployees] = useState([]);
@@ -70,7 +69,7 @@ function FinanceSalaries() {
     setLoading(true);
 
     try {
-      const response = await Promise.resolve(initialEmployees);
+      const response = await Promise.resolve(PREVIEW_SALARIES);
 
       setEmployees(Array.isArray(response) ? response : []);
       setError("");
@@ -153,7 +152,7 @@ function FinanceSalaries() {
 
     setMessage({
       severity: "success",
-      text: `${selectedEmployee.name}'s salary was updated successfully in the demo data.`,
+      text: `Preview only: ${selectedEmployee.name}'s salary was not saved.`,
     });
 
     closeEditDialog();
@@ -162,24 +161,30 @@ function FinanceSalaries() {
   const stats = [
     {
       title: "Total Employees",
-      value: employees.length,
-      subtitle: "Employees in the current list",
+      value: loading ? "..." : employees.length,
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Employees in the current list",
       icon: <People />,
       color: "#2563EB",
       bgColor: "#EFF6FF",
     },
     {
       title: "Total Basic Salaries",
-      value: formatCurrency(totalSalary),
-      subtitle: "Combined monthly basic salaries",
+      value: loading ? "..." : formatCurrency(totalSalary),
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Combined monthly basic salaries",
       icon: <AccountBalanceWalletOutlined />,
       color: "#059669",
       bgColor: "#ECFDF5",
     },
     {
       title: "Average Salary",
-      value: formatCurrency(averageSalary),
-      subtitle: "Average basic salary per employee",
+      value: loading ? "..." : formatCurrency(averageSalary),
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Average basic salary per employee",
       icon: <TrendingUpOutlined />,
       color: "#7C3AED",
       bgColor: "#F5F3FF",
@@ -190,8 +195,19 @@ function FinanceSalaries() {
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
       <PageHeader
-        title="Manage Salaries"
-        subtitle="View employee salaries and manage basic salary information."
+        title="Salaries"
+        subtitle="View and update employee basic salaries."
+        action={
+          <Button
+            variant="outlined"
+            startIcon={<Refresh />}
+            onClick={loadEmployees}
+            disabled={loading}
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            Refresh
+          </Button>
+        }
       />
 
       {/* Feedback Message */}
@@ -334,12 +350,6 @@ function FinanceSalaries() {
               </Typography>
             </Box>
 
-            <Chip
-              label="Demo Data"
-              color="warning"
-              size="small"
-              variant="outlined"
-            />
           </Stack>
         </Box>
 
@@ -409,13 +419,6 @@ function FinanceSalaries() {
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">
                       {employee.name}
-                    </Typography>
-
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      Employee #{employee.id}
                     </Typography>
                   </TableCell>
 
