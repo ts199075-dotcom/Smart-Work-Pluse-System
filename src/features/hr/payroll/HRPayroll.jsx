@@ -230,7 +230,7 @@ export default function HRPayroll() {
       {/* Statistics */}
       <Grid container spacing={2} mb={3}>
         {cards.map((card) => (
-          <Grid item xs={12} sm={6} md={3} key={card.title}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.title}>
             <Card
               elevation={0}
               sx={{
@@ -275,7 +275,7 @@ export default function HRPayroll() {
 
       {/* Payment Summary */}
       <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -300,7 +300,7 @@ export default function HRPayroll() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
             sx={{
@@ -338,7 +338,7 @@ export default function HRPayroll() {
       >
         <CardContent>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -351,7 +351,7 @@ export default function HRPayroll() {
               />
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 select
                 fullWidth
@@ -372,7 +372,7 @@ export default function HRPayroll() {
               </TextField>
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 select
                 fullWidth

@@ -260,7 +260,7 @@ export default function HRLeaves() {
         }}
       >
           <Grid container spacing={2}>
-            <Grid item xs={12} md={5}>
+            <Grid size={{ xs: 12, md: 5 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -277,7 +277,7 @@ export default function HRLeaves() {
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3.5}>
+            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
               <TextField
                 select
                 fullWidth
@@ -294,7 +294,7 @@ export default function HRLeaves() {
               </TextField>
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3.5}>
+            <Grid size={{ xs: 12, sm: 6, md: 3.5 }}>
               <TextField
                 select
                 fullWidth
@@ -489,7 +489,7 @@ export default function HRLeaves() {
                 </Box>
 
                 <Grid container spacing={2}>
-                  <Grid item xs={6}>
+                  <Grid size={{ xs: 6 }}>
                     <Typography color="text.secondary" variant="body2">
                       Start Date
                     </Typography>
@@ -498,7 +498,7 @@ export default function HRLeaves() {
                     </Typography>
                   </Grid>
 
-                  <Grid item xs={6}>
+                  <Grid size={{ xs: 6 }}>
                     <Typography color="text.secondary" variant="body2">
                       End Date
                     </Typography>

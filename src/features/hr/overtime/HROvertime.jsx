@@ -163,7 +163,7 @@ export default function HROvertime() {
       {/* Statistics */}
       <Grid container spacing={2} mb={3}>
         {cards.map((card) => (
-          <Grid item xs={12} sm={6} md={3} key={card.title}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.title}>
             <Card
               elevation={0}
               sx={{
@@ -217,7 +217,7 @@ export default function HROvertime() {
       >
         <CardContent>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={8}>
+            <Grid size={{ xs: 12, md: 8 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -232,7 +232,7 @@ export default function HROvertime() {
               />
             </Grid>
 
-            <Grid item xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <TextField
                 select
                 fullWidth

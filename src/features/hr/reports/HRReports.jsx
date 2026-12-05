@@ -220,7 +220,7 @@ export default function HRReports() {
       >
         <CardContent>
           <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 select
                 fullWidth
@@ -239,7 +239,7 @@ export default function HRReports() {
               </TextField>
             </Grid>
 
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 select
                 fullWidth
@@ -261,7 +261,7 @@ export default function HRReports() {
 
       {/* KPI Cards */}
       <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             title="Total Employees"
             value={totals.employees}
@@ -271,7 +271,7 @@ export default function HRReports() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             title="Attendance Rate"
             value={`${attendanceRate}%`}
@@ -281,7 +281,7 @@ export default function HRReports() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             title="Total Payroll"
             value={formatCurrency(totals.payroll)}
@@ -291,7 +291,7 @@ export default function HRReports() {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3}>
+        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             title="Leave Requests"
             value={totals.leaveRequests}
@@ -304,7 +304,7 @@ export default function HRReports() {
 
       {/* Attendance Overview */}
       <Grid container spacing={2} mb={3}>
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             sx={{
               height: "100%",
@@ -403,7 +403,7 @@ export default function HRReports() {
         </Grid>
 
         {/* Weekly Chart */}
-        <Grid item xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card
             sx={{
               height: "100%",
@@ -575,7 +575,7 @@ export default function HRReports() {
 
       {/* Quick Insights */}
       <Grid container spacing={2}>
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card
             sx={{
               borderRadius: 3,
@@ -604,7 +604,7 @@ export default function HRReports() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card
             sx={{
               borderRadius: 3,
@@ -633,7 +633,7 @@ export default function HRReports() {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
+        <Grid size={{ xs: 12, sm: 4 }}>
           <Card
             sx={{
               borderRadius: 3,

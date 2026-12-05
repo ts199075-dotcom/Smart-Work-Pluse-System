@@ -922,14 +922,14 @@ function MemberProfile() {
       <Grid container spacing={2.5}>
         {/* PERSONAL INFORMATION */}
 
-        <Grid item xs={12} md={7}>
+        <Grid size={{ xs: 12, md: 7 }}>
           <ProfileSection
             title="Personal Information"
             subtitle="Your personal and contact details"
             icon={<PersonRounded />}
           >
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<PersonRounded fontSize="small" />}
                   label="Full Name"
@@ -937,7 +937,7 @@ function MemberProfile() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<EmailRounded fontSize="small" />}
                   label="Email Address"
@@ -945,7 +945,7 @@ function MemberProfile() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<PhoneRounded fontSize="small" />}
                   label="Phone Number"
@@ -953,7 +953,7 @@ function MemberProfile() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<WcRounded fontSize="small" />}
                   label="Gender"
@@ -966,7 +966,7 @@ function MemberProfile() {
 
         {/* EMPLOYMENT INFORMATION */}
 
-        <Grid item xs={12} md={5}>
+        <Grid size={{ xs: 12, md: 5 }}>
           <ProfileSection
             title="Employment Details"
             subtitle="Your current work information"
@@ -987,14 +987,14 @@ function MemberProfile() {
 
         {/* LOCATION INFORMATION */}
 
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <ProfileSection
             title="Location Information"
             subtitle="Your registered address"
             icon={<LocationOnRounded />}
           >
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<LocationCityRounded fontSize="small" />}
                   label="Governorate"
@@ -1002,7 +1002,7 @@ function MemberProfile() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <InfoItem
                   icon={<LocationOnRounded fontSize="small" />}
                   label="City"
@@ -1015,7 +1015,7 @@ function MemberProfile() {
 
         {/* SECURITY SETTINGS */}
 
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Card sx={cardSx}>
             <CardContent sx={{ p: { xs: 2.3, md: 3 } }}>
               <SectionHeading
@@ -1342,7 +1342,7 @@ function MemberProfile() {
             </TextField>
 
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
                   label="Governorate"
@@ -1354,7 +1354,7 @@ function MemberProfile() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   fullWidth
                   label="City"
