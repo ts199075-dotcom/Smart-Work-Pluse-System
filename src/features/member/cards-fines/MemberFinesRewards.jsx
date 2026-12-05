@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   Alert,
@@ -24,7 +24,6 @@ import {
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
-import { getAllFines } from "../../../services/fineService";
 
 const statusStyles = {
   Unpaid: { color: "#B45309", background: "#FEF3C7" },
@@ -83,59 +82,54 @@ const getFineStatus = (status) => {
   return "Not available";
 };
 
+// The backend has no endpoint for a member's own fines yet: there is no
+// FineController, and /api/Fine/GetAllFine returns 404. Until one exists the
+// page shows sample rows and says so, instead of failing on every load.
+const PREVIEW_FINES = [
+  {
+    id: "preview-1",
+    type: 2,
+    amount: 100,
+    status: 1,
+    issuedAt: "2026-11-18",
+    dueDate: "2026-11-30",
+    method: "Cash",
+    blocksCheckIn: false,
+  },
+  {
+    id: "preview-2",
+    type: 1,
+    amount: 150,
+    status: 1,
+    issuedAt: "2026-11-24",
+    dueDate: "2026-12-08",
+    method: "Payroll",
+    blocksCheckIn: true,
+  },
+  {
+    id: "preview-3",
+    type: 2,
+    amount: 100,
+    status: 2,
+    issuedAt: "2026-10-30",
+    dueDate: "2026-11-10",
+    method: "Cash",
+    blocksCheckIn: false,
+  },
+];
+
 function MemberFinesRewards() {
-  const [fines, setFines] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [fines] = useState(PREVIEW_FINES);
+  const [loading] = useState(false);
+  const [error] = useState("");
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
   });
 
- const fetchFines = async () => {
-      setLoading(true);
-
-      try {
-        setError("");
-        const response = await getAllFines();
-        setFines(Array.isArray(response) ? response : []);
-      } catch (err) {
-        console.error("Failed to fetch fines:", err);
-        setError("Unable to load your fines. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    useEffect(() => {
-      let ignore = false;
-
-      const fetchInitialFines = async () => {
-        try {
-          const response = await getAllFines();
-
-          if (!ignore) {
-            setFines(Array.isArray(response) ? response : []);
-            setError("");
-          }
-        } catch (err) {
-          if (!ignore) {
-            console.error("Failed to fetch fines:", err);
-            setError("Unable to load your fines. Please try again.");
-          }
-        } finally {
-          if (!ignore) {
-            setLoading(false);
-          }
-        }
-      };
-
-      fetchInitialFines();
-
-      return () => {
-        ignore = true;
-      };
-    }, []);
+  const fetchFines = () => {
+    setSnackbar({ open: true, message: "Preview data only." });
+  };
 
   const unpaidFines = useMemo(
     () => fines.filter((fine) => Number(fine.status) === 1),
@@ -198,6 +192,12 @@ function MemberFinesRewards() {
           Refresh
         </Button>
       </Box>
+
+      {/* Preview notice */}
+      <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
+        Preview only: the backend has no endpoint for a member&apos;s own fines
+        yet (/api/Fine/GetAllFine returns 404). The rows below are samples.
+      </Alert>
 
       {/* Information Alert */}
       {!loading && !error && (

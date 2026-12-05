@@ -381,7 +381,10 @@ function MemberProfile() {
   };
 
   useEffect(() => {
-    loadProfile();
+    // Load after mount so the first paint is not blocked by the request.
+    const timeoutId = window.setTimeout(loadProfile, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   /* Clean up image preview */
@@ -475,7 +478,13 @@ function MemberProfile() {
     try {
       setSaving(true);
 
-      await updateMyProfile(formData);
+      await updateMyProfile({
+        fullName: formData.fullName,
+        phone: formData.phone,
+        gavernate: formData.gavernate,
+        city: formData.city,
+        gender: formData.gender,
+      });
 
       const response = await getMyProfile();
       const updatedProfile = normalizeProfile(response);

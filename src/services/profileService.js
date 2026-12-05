@@ -7,27 +7,23 @@ export const getMyProfile = async () => {
   });
 };
 
-// Update current user's profile
+// Update current user's profile.
+// The backend action binds [FromQuery] UpdateProfileResponse, so the fields go
+// in the query string. It also marks ImageUrl (IFormFile) as required, which a
+// query string can never satisfy; that is a backend fix, not a frontend one.
 export const updateMyProfile = async (profileData) => {
-  const formData = new FormData();
+  const params = new URLSearchParams({
+    FullName: profileData.fullName ?? "",
+    Phone: profileData.phone ?? "",
+    Gavernate: profileData.gavernate ?? "",
+    City: profileData.city ?? "",
+    gender: String(profileData.gender ?? ""),
+  });
 
-  formData.append("FullName", profileData.fullName);
-  formData.append("Phone", profileData.phone);
-  formData.append("Gavernate", profileData.gavernate);
-  formData.append("City", profileData.city);
-  formData.append("gender", profileData.gender);
-
-  if (profileData.image) {
-    formData.append("ImageUrl", profileData.image);
-  }
-
-  return apiRequest("/Profile/UpdateProfile", {
+  return apiRequest(`/Profile/UpdateProfile?${params.toString()}`, {
     method: "PUT",
-    body: formData,
   });
 };
-
-
 
 // Update current user's password
 export const updateMyPassword = async (passwordData) => {

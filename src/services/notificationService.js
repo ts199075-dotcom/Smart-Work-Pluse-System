@@ -11,6 +11,11 @@ const getEndpoint = (role) => {
   return endpoint || null;
 };
 
+// The backend only exposes notifications for the Admin, HR and Finance roles.
+// Member and Team Leader tokens get no endpoint, so callers must show an
+// honest "not available yet" state instead of an empty list.
+export const supportsNotifications = (role) => Boolean(getEndpoint(role));
+
 export const getAllNotifications = async (role) => {
   const endpoint = getEndpoint(role);
 
@@ -25,7 +30,8 @@ export const markNotificationAsRead = async (role, id) => {
   const endpoint = getEndpoint(role);
 
   if (!endpoint) {
-    throw new Error("Notifications are not supported for this role.");
+    // Nothing to mark: this role has no notifications endpoint.
+    return null;
   }
 
   return apiRequest(`${endpoint}/GetNotificationById/${id}`, {

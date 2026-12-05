@@ -138,6 +138,11 @@ function MemberSettings() {
         </Typography>
       </Box>
 
+      <Alert severity="info" sx={{ mb: 3 }}>
+        Preview only: these preferences are stored in this browser. The backend
+        has no endpoint for member notification settings yet.
+      </Alert>
+
       {/* Notifications */}
       <Card
         sx={{
