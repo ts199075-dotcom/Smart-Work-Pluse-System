@@ -34,7 +34,7 @@ const STORAGE_KEY = "smart-workspace-role-permissions";
 const roles = [
   {
     id: "member",
-    name: "Member",
+    name: "Employee",
     description: "Access personal information, tasks, and attendance.",
     icon: <PersonOutlineRounded />,
     color: "#2563EB",

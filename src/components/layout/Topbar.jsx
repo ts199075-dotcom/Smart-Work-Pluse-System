@@ -31,11 +31,11 @@ import { useAuth } from "../../contexts/AuthContext";
 import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 
 const ROLE_LABELS = {
-  member: "Member",
+  member: "Employee",
   "team-leader": "Team Leader",
   hr: "HR Officer",
   admin: "Admin",
-  finance: "Finance Officer",
+  finance: "Finance",
 };
 
 function Topbar({

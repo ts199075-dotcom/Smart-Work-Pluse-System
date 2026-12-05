@@ -18,7 +18,7 @@ function DashboardLayout({ role }) {
   const { user } = useAuth();
 
   const roleMapping = {
-    member: "Member",
+    member: "Employee",
     "team-leader": "Team Leader",
     hr: "HR",
     admin: "Admin",

@@ -135,8 +135,8 @@ function getRoleLabel(role) {
     .replace(/_/g, "-");
 
   const roles = {
-    admin: "Administrator",
-    administrator: "Administrator",
+    admin: "Admin",
+    administrator: "Admin",
     member: "Employee",
     employee: "Employee",
     "team-leader": "Team Leader",
