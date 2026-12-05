@@ -33,9 +33,9 @@ import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 const ROLE_LABELS = {
   member: "Member",
   "team-leader": "Team Leader",
-  hr: "HR",
+  hr: "HR Officer",
   admin: "Admin",
-  finance: "Finance",
+  finance: "Finance Officer",
 };
 
 function Topbar({

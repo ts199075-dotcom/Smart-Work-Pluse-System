@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -34,11 +35,14 @@ import {
   PendingActions,
   Payments,
   Visibility,
+  Refresh,
   Search,
   RestartAlt,
 } from "@mui/icons-material";
 
-const initialSessions = [
+import { formatCurrency, formatDate } from "../../../utils/formatters";
+
+const PREVIEW_OVERTIME = [
   {
     id: 1,
     employee: "Ahmed Mohamed",
@@ -118,21 +122,16 @@ const initialSessions = [
   },
 ];
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
+const formatHours = (hours) => (hours === 1 ? "hr" : "hrs");
 
 const formatDuration = (minutes) => {
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
 
   if (!hours) return `${remainingMinutes} min`;
-  if (!remainingMinutes) return `${hours} hrs`;
+  if (!remainingMinutes) return `${hours} ${formatHours(hours)}`;
 
-  return `${hours} hrs ${remainingMinutes} min`;
+  return `${hours} ${formatHours(hours)} ${remainingMinutes} min`;
 };
 
 const getStatusColor = (status) => {
@@ -172,11 +171,44 @@ const summaryColors = {
 };
 
 export default function FinanceOvertime() {
-  const [sessions, setSessions] = useState(initialSessions);
+  const [sessions, setSessions] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [selectedSession, setSelectedSession] = useState(null);
+  const [message, setMessage] = useState("");
+
+  // Same shape a backend call will have. Swap the mock for the finance
+  // overtime endpoint when it exists.
+  const loadSessions = async () => {
+    setLoading(true);
+
+    try {
+      const response = await Promise.resolve(PREVIEW_OVERTIME);
+
+      setSessions(Array.isArray(response) ? response : []);
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load overtime sessions:", loadError);
+
+      setSessions([]);
+      setError(loadError.message || "Failed to load overtime sessions.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadSessions();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const departments = useMemo(
     () => [
@@ -237,6 +269,10 @@ export default function FinanceOvertime() {
     setSelectedSession((previous) =>
       previous?.id === id ? { ...previous, status } : previous
     );
+
+    setMessage(
+      `Preview only: the request was marked ${status.toLowerCase()} on this screen and was not saved.`
+    );
   };
 
   const handleResetFilters = () => {
@@ -269,26 +305,26 @@ export default function FinanceOvertime() {
 
   const summaryCards = [
     {
-      title: "Approved Overtime",
-      value: formatMoney(totalAmount),
+      title: "Approved Amount",
+      value: loading ? "..." : formatCurrency(totalAmount),
       icon: <Payments />,
       colors: summaryColors.green,
     },
     {
       title: "Approved Sessions",
-      value: approvedCount,
+      value: loading ? "..." : approvedCount,
       icon: <CheckCircle />,
       colors: summaryColors.blue,
     },
     {
       title: "Pending Requests",
-      value: pendingCount,
+      value: loading ? "..." : pendingCount,
       icon: <PendingActions />,
       colors: summaryColors.orange,
     },
     {
       title: "Approved Hours",
-      value: formatDuration(totalHours),
+      value: loading ? "..." : Math.round(totalHours / 6) / 10,
       icon: <AccessTime />,
       colors: summaryColors.purple,
     },
@@ -297,20 +333,38 @@ export default function FinanceOvertime() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          variant="h4"
-          fontWeight={800}
-          color="#17365D"
-          sx={{ mb: 0.7 }}
-        >
-          Overtime Management
-        </Typography>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "stretch", sm: "center" }}
+        spacing={2}
+        sx={{ mb: 3 }}
+      >
+        <Box>
+          <Typography
+            variant="h4"
+            fontWeight={800}
+            color="#17365D"
+            sx={{ mb: 0.7 }}
+          >
+            Overtime
+          </Typography>
 
-        <Typography color="text.secondary">
-          Review overtime sessions and monitor approved employee overtime.
-        </Typography>
-      </Box>
+          <Typography color="text.secondary">
+            Review overtime sessions and approved employee amounts.
+          </Typography>
+        </Box>
+
+        <Button
+          variant="outlined"
+          startIcon={<Refresh />}
+          onClick={loadSessions}
+          disabled={loading}
+          sx={{ textTransform: "none", borderRadius: 2, alignSelf: { xs: "flex-start", sm: "center" } }}
+        >
+          Refresh
+        </Button>
+      </Stack>
 
       <Alert
         severity="info"
@@ -320,9 +374,19 @@ export default function FinanceOvertime() {
           alignItems: "center",
         }}
       >
-        Demo data only. Approving or rejecting a request changes its status
-        locally and does not update the backend.
+        Waiting on the backend: Finance cannot read overtime sessions yet, so
+        this page stays on preview data.
       </Alert>
+
+      {message && (
+        <Alert
+          severity="info"
+          onClose={() => setMessage("")}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {message}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -537,7 +601,45 @@ export default function FinanceOvertime() {
             </TableHead>
 
             <TableBody>
-              {filteredSessions.map((session) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                    <Stack alignItems="center" spacing={1.5}>
+                      <CircularProgress size={26} />
+
+                      <Typography color="text.secondary" variant="body2">
+                        Loading overtime sessions...
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && error && (
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                    >
+                      {error}
+                    </Alert>
+
+                    <Button
+                      size="small"
+                      startIcon={<RestartAlt />}
+                      onClick={loadSessions}
+                      sx={{ textTransform: "none" }}
+                    >
+                      Retry
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                !error &&
+                filteredSessions.map((session) => (
                 <TableRow key={session.id} hover>
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">
@@ -556,11 +658,11 @@ export default function FinanceOvertime() {
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: "nowrap", fontWeight: 600 }}>
-                    {formatMoney(session.amount)}
+                    {formatCurrency(session.amount)}
                   </TableCell>
 
                   <TableCell sx={{ whiteSpace: "nowrap" }}>
-                    {session.date}
+                    {formatDate(session.date, "—")}
                   </TableCell>
 
                   <TableCell>
@@ -621,11 +723,13 @@ export default function FinanceOvertime() {
                 </TableRow>
               ))}
 
-              {filteredSessions.length === 0 && (
+              {!loading && !error && filteredSessions.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
                     <Typography color="text.secondary">
-                      No overtime sessions found.
+                      {sessions.length === 0
+                        ? "No overtime sessions yet. They will appear here once the overtime endpoint is connected."
+                        : "No overtime sessions match your filters."}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -686,17 +790,19 @@ export default function FinanceOvertime() {
 
                   <TableCell>
                     <Typography fontWeight={700} color="#16A34A">
-                      {formatMoney(employee.amount)}
+                      {formatCurrency(employee.amount)}
                     </Typography>
                   </TableCell>
                 </TableRow>
               ))}
 
-              {employeeTotals.length === 0 && (
+              {!loading && !error && employeeTotals.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center" sx={{ py: 4 }}>
                     <Typography color="text.secondary">
-                      No approved overtime records.
+                      {sessions.length === 0
+                        ? "No approved overtime yet."
+                        : "No approved overtime records match your filters."}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -739,7 +845,7 @@ export default function FinanceOvertime() {
               {[
                 ["Project", selectedSession.project],
                 ["Duration", formatDuration(selectedSession.duration)],
-                ["Amount", formatMoney(selectedSession.amount)],
+                ["Amount", formatCurrency(selectedSession.amount)],
                 ["Date", selectedSession.date],
                 ["Reason", selectedSession.reason],
               ].map(([label, value]) => (

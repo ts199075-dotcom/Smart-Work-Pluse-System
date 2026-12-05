@@ -59,8 +59,8 @@ import AuditLogs from "./features/admin/audit-logs/AuditLogs";
 // Finance Pages
 import FinanceDashboard from "./features/finance/dashboard/FinanceDashboard";
 import FinanceSalaries from "./features/finance/salaries/FinanceSalaries";
-import FinancePayroll from "./features/finance/payroll/FinancePayroll";
-import FinanceOvertime from "./features/finance/overtime/FinanceOvertime";
+import FinancePayroll from "./features/finance/Payroll/FinancePayroll";
+import FinanceOvertime from "./features/finance/Overtime/FinanceOvertime";
 import FinanceFinesRewards from "./features/finance/fines-rewards/FinanceFinesRewards";
 
 // Shared Context

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -6,10 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
+  CircularProgress,
   FormControl,
   InputLabel,
   MenuItem,
@@ -23,11 +20,11 @@ import {
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 
 import {
-  Add,
   AccountBalanceWallet,
   CardGiftcard,
   Search,
@@ -36,40 +33,8 @@ import {
   RestartAlt,
 } from "@mui/icons-material";
 
-const initialFines = [
-  {
-    id: 1,
-    employee: "Ahmed Mohamed",
-    type: "Late Arrival",
-    amount: 250,
-    status: "Pending",
-    date: "2026-11-20",
-  },
-  {
-    id: 2,
-    employee: "Sara Ali",
-    type: "Absence",
-    amount: 500,
-    status: "Paid",
-    date: "2026-11-18",
-  },
-  {
-    id: 3,
-    employee: "Omar Hassan",
-    type: "Policy Violation",
-    amount: 150,
-    status: "Pending",
-    date: "2026-11-15",
-  },
-  {
-    id: 4,
-    employee: "Mariam Samir",
-    type: "Late Arrival",
-    amount: 100,
-    status: "Paid",
-    date: "2026-11-12",
-  },
-];
+import financeService from "../../../services/financeService";
+import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const initialRewards = [
   {
@@ -106,16 +71,28 @@ const initialRewards = [
   },
 ];
 
-const formatMoney = (amount) =>
-  new Intl.NumberFormat("en-EG", {
-    style: "currency",
-    currency: "EGP",
-    maximumFractionDigits: 0,
-  }).format(amount);
+const FINE_TYPE_LABELS = {
+  Blackcard: "Black card",
+  Bluecard: "Blue card",
+};
+
+const getFineTypeLabel = (type) => {
+  if (!type) return "—";
+
+  return FINE_TYPE_LABELS[type] || type;
+};
+
+const mapFine = (fine) => ({
+  id: fine.id,
+  employee: fine.userFullName || "—",
+  type: getFineTypeLabel(fine.type),
+  amount: Number(fine.amount || 0),
+  status: fine.status === "Paid" ? "Paid" : "Unpaid",
+  date: formatDate(fine.issuedAt, "—"),
+});
 
 const getFineStatusColor = (status) =>
   status === "Paid" ? "success" : "warning";
-
 const panelStyle = {
   border: "1px solid #E2E8F0",
   borderRadius: 3,
@@ -126,13 +103,15 @@ const summaryCards = [
   {
     title: "Total Fines",
     key: "totalFines",
+    live: true,
     icon: <TrendingDown />,
     color: "#DC2626",
     bgColor: "#FEE2E2",
   },
   {
-    title: "Pending Fines",
+    title: "Unpaid Fines",
     key: "pendingFines",
+    live: true,
     icon: <AccountBalanceWallet />,
     color: "#D97706",
     bgColor: "#FEF3C7",
@@ -140,6 +119,7 @@ const summaryCards = [
   {
     title: "Total Rewards",
     key: "totalRewards",
+    live: false,
     icon: <CardGiftcard />,
     color: "#2563EB",
     bgColor: "#DBEAFE",
@@ -147,6 +127,7 @@ const summaryCards = [
   {
     title: "Available Rewards",
     key: "remainingRewards",
+    live: false,
     icon: <TrendingUp />,
     color: "#16A34A",
     bgColor: "#DCFCE7",
@@ -154,20 +135,75 @@ const summaryCards = [
 ];
 
 export default function FinanceFinesRewards() {
-  const [fines, setFines] = useState(initialFines);
-  const [rewards, setRewards] = useState(initialRewards);
+  const [fines, setFines] = useState([]);
+  const [rewards, setRewards] = useState([]);
+
+  const [rewardsLoading, setRewardsLoading] = useState(true);
+  const [rewardsError, setRewardsError] = useState("");
+
+  const [finesLoading, setFinesLoading] = useState(true);
+  const [finesError, setFinesError] = useState("");
 
   const [search, setSearch] = useState("");
   const [fineStatus, setFineStatus] = useState("All");
   const [activeTab, setActiveTab] = useState("fines");
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const [form, setForm] = useState({
-    employee: "",
-    amount: "",
-    type: "Late Arrival",
-  });
+  const loadFines = async () => {
+    setFinesLoading(true);
+
+    try {
+      const response = await financeService.getFines();
+      const list = Array.isArray(response) ? response : [];
+
+      setFines(list.map(mapFine));
+      setFinesError("");
+    } catch (error) {
+      console.error("Failed to load fines:", error);
+
+      setFines([]);
+      setFinesError(error.message || "Failed to load fines.");
+    } finally {
+      setFinesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadFines();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Same shape a backend call will have. Swap the mock for the rewards
+  // endpoint when it exists.
+  const loadRewards = async () => {
+    setRewardsLoading(true);
+
+    try {
+      const response = await Promise.resolve(initialRewards);
+
+      setRewards(Array.isArray(response) ? response : []);
+      setRewardsError("");
+    } catch (loadError) {
+      console.error("Failed to load rewards:", loadError);
+
+      setRewards([]);
+      setRewardsError(loadError.message || "Failed to load rewards.");
+    } finally {
+      setRewardsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadRewards();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // Summary calculations
   const totalFines = fines.reduce(
@@ -176,7 +212,7 @@ export default function FinanceFinesRewards() {
   );
 
   const pendingFines = fines
-    .filter((item) => item.status === "Pending")
+    .filter((item) => item.status === "Unpaid")
     .reduce((sum, item) => sum + item.amount, 0);
 
   const totalRewards = rewards.reduce(
@@ -190,11 +226,14 @@ export default function FinanceFinesRewards() {
   );
 
   const summaryValues = {
-    totalFines: formatMoney(totalFines),
-    pendingFines: formatMoney(pendingFines),
-    totalRewards: formatMoney(totalRewards),
-    remainingRewards: formatMoney(remainingRewards),
+    totalFines: formatCurrency(totalFines),
+    pendingFines: formatCurrency(pendingFines),
+    totalRewards: formatCurrency(totalRewards),
+    remainingRewards: formatCurrency(remainingRewards),
   };
+
+  const isLoadingCard = (card) =>
+    card.live ? finesLoading : rewardsLoading;
 
   // Fine filtering
   const filteredFines = useMemo(
@@ -221,77 +260,6 @@ export default function FinanceFinesRewards() {
     [rewards, search]
   );
 
-  const handleOpenDialog = () => {
-    setForm({
-      employee: "",
-      amount: "",
-      type: "Late Arrival",
-    });
-    setDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    setDialogOpen(false);
-  };
-
-  // Add Fine or Reward
-  const handleAdd = () => {
-    const amount = Number(form.amount);
-
-    if (!form.employee.trim() || !Number.isFinite(amount) || amount <= 0) {
-      return;
-    }
-
-    const newItem = {
-      id: Date.now(),
-      employee: form.employee.trim(),
-      amount,
-      date: new Date().toISOString().slice(0, 10),
-    };
-
-    if (activeTab === "fines") {
-      setFines((previous) => [
-        ...previous,
-        {
-          ...newItem,
-          type: form.type,
-          status: "Pending",
-        },
-      ]);
-    } else {
-      setRewards((previous) => [
-        ...previous,
-        {
-          ...newItem,
-          usedAmount: 0,
-          claimed: false,
-        },
-      ]);
-    }
-
-    setForm({
-      employee: "",
-      amount: "",
-      type: "Late Arrival",
-    });
-
-    setDialogOpen(false);
-  };
-
-  // Toggle Fine payment status
-  const toggleFineStatus = (id) => {
-    setFines((previous) =>
-      previous.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: item.status === "Paid" ? "Pending" : "Paid",
-            }
-          : item
-      )
-    );
-  };
-
   // Toggle Reward claim status
   const toggleRewardStatus = (id) => {
     setRewards((previous) =>
@@ -300,6 +268,10 @@ export default function FinanceFinesRewards() {
           ? { ...item, claimed: !item.claimed }
           : item
       )
+    );
+
+    setMessage(
+      "Preview only: the reward status changed on this screen and was not saved."
     );
   };
 
@@ -340,21 +312,27 @@ export default function FinanceFinesRewards() {
         </Box>
 
         <Button
-          variant="contained"
-          startIcon={<Add />}
-          onClick={handleOpenDialog}
+          variant="outlined"
+          startIcon={<RestartAlt />}
+          onClick={() => {
+            loadFines();
+            loadRewards();
+          }}
+          disabled={finesLoading || rewardsLoading}
           sx={{
-            bgcolor: "#17365D",
             borderRadius: 2,
             textTransform: "none",
             px: 2.5,
             py: 1,
+            color: "#17365D",
+            borderColor: "#CBD5E1",
             "&:hover": {
-              bgcolor: "#102A49",
+              borderColor: "#17365D",
+              bgcolor: "rgba(23, 54, 93, 0.04)",
             },
           }}
         >
-          Add {activeTab === "fines" ? "Fine" : "Reward"}
+          Refresh
         </Button>
       </Stack>
 
@@ -366,9 +344,20 @@ export default function FinanceFinesRewards() {
           alignItems: "center",
         }}
       >
-        Demo data only. Changes on this page are temporary and are not saved to
-        the backend.
+        {activeTab === "fines"
+          ? "The fines table and its two summary cards are live data from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
+          : "Rewards are preview data: the backend has no rewards endpoint yet, so the rewards table and its two summary cards are sample values. Claiming or unclaiming a reward only changes this screen and is not saved."}
       </Alert>
+
+      {message && (
+        <Alert
+          severity="info"
+          onClose={() => setMessage("")}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {message}
+        </Alert>
+      )}
 
       {/* Summary Cards */}
       <Box
@@ -416,13 +405,28 @@ export default function FinanceFinesRewards() {
                 spacing={1}
                 sx={{ mb: 2 }}
               >
-                <Typography
-                  color="text.secondary"
-                  fontWeight={600}
-                  fontSize={13}
-                >
-                  {card.title}
-                </Typography>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    color="text.secondary"
+                    fontWeight={600}
+                    fontSize={13}
+                  >
+                    {card.title}
+                  </Typography>
+
+                  <Chip
+                    label={card.live ? "Live" : "Preview"}
+                    size="small"
+                    sx={{
+                      mt: 0.5,
+                      height: 20,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      bgcolor: card.live ? "#DCFCE7" : "#F1F5F9",
+                      color: card.live ? "#15803D" : "#64748B",
+                    }}
+                  />
+                </Box>
 
                 <Box
                   sx={{
@@ -450,7 +454,7 @@ export default function FinanceFinesRewards() {
                   overflowWrap: "anywhere",
                 }}
               >
-                {summaryValues[card.key]}
+                {isLoadingCard(card) ? "..." : summaryValues[card.key]}
               </Typography>
             </CardContent>
           </Card>
@@ -590,7 +594,7 @@ export default function FinanceFinesRewards() {
                   onChange={(event) => setFineStatus(event.target.value)}
                 >
                   <MenuItem value="All">All Statuses</MenuItem>
-                  <MenuItem value="Pending">Pending</MenuItem>
+                  <MenuItem value="Unpaid">Unpaid</MenuItem>
                   <MenuItem value="Paid">Paid</MenuItem>
                 </Select>
               </FormControl>
@@ -627,54 +631,100 @@ export default function FinanceFinesRewards() {
                 </TableHead>
 
                 <TableBody>
-                  {filteredFines.map((item) => (
-                    <TableRow key={item.id} hover>
-                      <TableCell>
-                        <Typography fontWeight={600} color="#17365D">
-                          {item.employee}
-                        </Typography>
+                  {finesLoading && (
+                    <TableRow>
+                      <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                        <Stack alignItems="center" spacing={1.5}>
+                          <CircularProgress size={26} />
+
+                          <Typography color="text.secondary" variant="body2">
+                            Loading fines...
+                          </Typography>
+                        </Stack>
                       </TableCell>
+                    </TableRow>
+                  )}
 
-                      <TableCell>{item.type}</TableCell>
+                  {!finesLoading && finesError && (
+                    <TableRow>
+                      <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                        <Alert
+                          severity="error"
+                          sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                        >
+                          {finesError}
+                        </Alert>
 
-                      <TableCell sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                        {formatMoney(item.amount)}
-                      </TableCell>
-
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {item.date}
-                      </TableCell>
-
-                      <TableCell>
-                        <Chip
-                          size="small"
-                          label={item.status}
-                          color={getFineStatusColor(item.status)}
-                          variant="outlined"
-                        />
-                      </TableCell>
-
-                      <TableCell align="right">
                         <Button
                           size="small"
-                          color={item.status === "Paid" ? "warning" : "success"}
-                          onClick={() => toggleFineStatus(item.id)}
-                          sx={{
-                            textTransform: "none",
-                            whiteSpace: "nowrap",
-                          }}
+                          startIcon={<RestartAlt />}
+                          onClick={loadFines}
+                          sx={{ textTransform: "none" }}
                         >
-                          Mark as {item.status === "Paid" ? "Pending" : "Paid"}
+                          Retry
                         </Button>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )}
 
-                  {filteredFines.length === 0 && (
+                  {!finesLoading &&
+                    !finesError &&
+                    filteredFines.map((item) => (
+                      <TableRow key={item.id} hover>
+                        <TableCell>
+                          <Typography fontWeight={600} color="#17365D">
+                            {item.employee}
+                          </Typography>
+                        </TableCell>
+
+                        <TableCell>{item.type}</TableCell>
+
+                        <TableCell
+                          sx={{ fontWeight: 600, whiteSpace: "nowrap" }}
+                        >
+                          {formatCurrency(item.amount)}
+                        </TableCell>
+
+                        <TableCell sx={{ whiteSpace: "nowrap" }}>
+                          {item.date}
+                        </TableCell>
+
+                        <TableCell>
+                          <Chip
+                            size="small"
+                            label={item.status}
+                            color={getFineStatusColor(item.status)}
+                            variant="outlined"
+                          />
+                        </TableCell>
+
+                        <TableCell align="right">
+                          <Tooltip title="Not connected yet: the backend does not return the employee id with each fine.">
+                            <span>
+                              <Button
+                                size="small"
+                                color="success"
+                                disabled
+                                sx={{
+                                  textTransform: "none",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                Pay
+                              </Button>
+                            </span>
+                          </Tooltip>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+
+                  {!finesLoading && !finesError && filteredFines.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
                         <Typography color="text.secondary">
-                          No fines found.
+                          {fines.length === 0
+                            ? "No fines recorded for this company yet."
+                            : "No fines match your search or status filter."}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -713,7 +763,45 @@ export default function FinanceFinesRewards() {
                 </TableHead>
 
                 <TableBody>
-                  {filteredRewards.map((item) => (
+                  {rewardsLoading && (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                        <Stack alignItems="center" spacing={1.5}>
+                          <CircularProgress size={26} />
+
+                          <Typography color="text.secondary" variant="body2">
+                            Loading rewards...
+                          </Typography>
+                        </Stack>
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {!rewardsLoading && rewardsError && (
+                    <TableRow>
+                      <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                        <Alert
+                          severity="error"
+                          sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                        >
+                          {rewardsError}
+                        </Alert>
+
+                        <Button
+                          size="small"
+                          startIcon={<RestartAlt />}
+                          onClick={loadRewards}
+                          sx={{ textTransform: "none" }}
+                        >
+                          Retry
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {!rewardsLoading &&
+                    !rewardsError &&
+                    filteredRewards.map((item) => (
                     <TableRow key={item.id} hover>
                       <TableCell>
                         <Typography fontWeight={600} color="#17365D">
@@ -722,21 +810,21 @@ export default function FinanceFinesRewards() {
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatMoney(item.amount)}
+                        {formatCurrency(item.amount)}
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatMoney(item.usedAmount)}
+                        {formatCurrency(item.usedAmount)}
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
                         <Typography fontWeight={700} color="success.main">
-                          {formatMoney(item.amount - item.usedAmount)}
+                          {formatCurrency(item.amount - item.usedAmount)}
                         </Typography>
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {item.date}
+                        {formatDate(item.date, "—")}
                       </TableCell>
 
                       <TableCell>
@@ -761,11 +849,15 @@ export default function FinanceFinesRewards() {
                     </TableRow>
                   ))}
 
-                  {filteredRewards.length === 0 && (
+                  {!rewardsLoading &&
+                    !rewardsError &&
+                    filteredRewards.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
                         <Typography color="text.secondary">
-                          No rewards found.
+                          {rewards.length === 0
+                            ? "No reward records yet. They will appear here once the rewards endpoint is connected."
+                            : "No rewards match your search."}
                         </Typography>
                       </TableCell>
                     </TableRow>
@@ -777,100 +869,6 @@ export default function FinanceFinesRewards() {
         </Box>
       </Paper>
 
-      {/* Add Fine / Reward Dialog */}
-      <Dialog
-        open={dialogOpen}
-        onClose={handleCloseDialog}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
-          Add {activeTab === "fines" ? "Fine" : "Reward"}
-        </DialogTitle>
-
-        <DialogContent dividers>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <TextField
-              label="Employee Name"
-              fullWidth
-              value={form.employee}
-              onChange={(event) =>
-                setForm((previous) => ({
-                  ...previous,
-                  employee: event.target.value,
-                }))
-              }
-            />
-
-            <TextField
-              label="Amount (EGP)"
-              type="number"
-              fullWidth
-              value={form.amount}
-              onChange={(event) =>
-                setForm((previous) => ({
-                  ...previous,
-                  amount: event.target.value,
-                }))
-              }
-              inputProps={{ min: 1 }}
-            />
-
-            {activeTab === "fines" && (
-              <FormControl fullWidth>
-                <InputLabel>Fine Type</InputLabel>
-
-                <Select
-                  value={form.type}
-                  label="Fine Type"
-                  onChange={(event) =>
-                    setForm((previous) => ({
-                      ...previous,
-                      type: event.target.value,
-                    }))
-                  }
-                >
-                  <MenuItem value="Late Arrival">Late Arrival</MenuItem>
-                  <MenuItem value="Absence">Absence</MenuItem>
-                  <MenuItem value="Policy Violation">
-                    Policy Violation
-                  </MenuItem>
-                  <MenuItem value="Other">Other</MenuItem>
-                </Select>
-              </FormControl>
-            )}
-          </Stack>
-        </DialogContent>
-
-        <DialogActions sx={{ p: 2 }}>
-          <Button
-            onClick={handleCloseDialog}
-            sx={{ textTransform: "none" }}
-          >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleAdd}
-            disabled={
-              !form.employee.trim() ||
-              !form.amount ||
-              !Number.isFinite(Number(form.amount)) ||
-              Number(form.amount) <= 0
-            }
-            sx={{
-              bgcolor: "#17365D",
-              textTransform: "none",
-              "&:hover": {
-                bgcolor: "#102A49",
-              },
-            }}
-          >
-            Add {activeTab === "fines" ? "Fine" : "Reward"}
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 }

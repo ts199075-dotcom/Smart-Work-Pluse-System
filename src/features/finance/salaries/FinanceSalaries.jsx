@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
   Box,
   Button,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -29,6 +30,8 @@ import {
 import {
   AccountBalanceWalletOutlined,
   EditOutlined,
+  Refresh,
+  RestartAlt,
   Search,
   People,
   TrendingUpOutlined,
@@ -36,8 +39,9 @@ import {
 
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
+import { formatCurrency } from "../../../utils/formatters";
 
-const initialEmployees = [
+const PREVIEW_SALARIES = [
   { id: 1, name: "Ahmed Mohamed", department: "Development", salary: 12000 },
   { id: 2, name: "Sara Ali", department: "HR", salary: 9500 },
   { id: 3, name: "Omar Hassan", department: "Marketing", salary: 10000 },
@@ -45,11 +49,11 @@ const initialEmployees = [
   { id: 5, name: "Youssef Adel", department: "Finance", salary: 11000 },
 ];
 
-const formatCurrency = (amount) =>
-  `${Number(amount).toLocaleString("en-US")} EGP`;
-
 function FinanceSalaries() {
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees, setEmployees] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All");
@@ -58,6 +62,34 @@ function FinanceSalaries() {
   const [editedSalary, setEditedSalary] = useState("");
 
   const [message, setMessage] = useState(null);
+
+  // Same shape a backend call will have. Swap the mock for
+  // financeService.getEmployees() when the endpoint exists.
+  const loadEmployees = async () => {
+    setLoading(true);
+
+    try {
+      const response = await Promise.resolve(PREVIEW_SALARIES);
+
+      setEmployees(Array.isArray(response) ? response : []);
+      setError("");
+    } catch (loadError) {
+      console.error("Failed to load salaries:", loadError);
+
+      setEmployees([]);
+      setError(loadError.message || "Failed to load salaries.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadEmployees();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   const departments = useMemo(
     () => [
@@ -120,7 +152,7 @@ function FinanceSalaries() {
 
     setMessage({
       severity: "success",
-      text: `${selectedEmployee.name}'s salary was updated successfully in the demo data.`,
+      text: `Preview only: ${selectedEmployee.name}'s salary was not saved.`,
     });
 
     closeEditDialog();
@@ -129,24 +161,30 @@ function FinanceSalaries() {
   const stats = [
     {
       title: "Total Employees",
-      value: employees.length,
-      subtitle: "Employees in the current list",
+      value: loading ? "..." : employees.length,
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Employees in the current list",
       icon: <People />,
       color: "#2563EB",
       bgColor: "#EFF6FF",
     },
     {
       title: "Total Basic Salaries",
-      value: formatCurrency(totalSalary),
-      subtitle: "Combined monthly basic salaries",
+      value: loading ? "..." : formatCurrency(totalSalary),
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Combined monthly basic salaries",
       icon: <AccountBalanceWalletOutlined />,
       color: "#059669",
       bgColor: "#ECFDF5",
     },
     {
       title: "Average Salary",
-      value: formatCurrency(averageSalary),
-      subtitle: "Average basic salary per employee",
+      value: loading ? "..." : formatCurrency(averageSalary),
+      subtitle: loading
+        ? "Loading from the backend"
+        : "Average basic salary per employee",
       icon: <TrendingUpOutlined />,
       color: "#7C3AED",
       bgColor: "#F5F3FF",
@@ -157,8 +195,19 @@ function FinanceSalaries() {
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
       <PageHeader
-        title="Manage Salaries"
-        subtitle="View employee salaries and manage basic salary information."
+        title="Salaries"
+        subtitle="View and update employee basic salaries."
+        action={
+          <Button
+            variant="outlined"
+            startIcon={<Refresh />}
+            onClick={loadEmployees}
+            disabled={loading}
+            sx={{ textTransform: "none", borderRadius: 2 }}
+          >
+            Refresh
+          </Button>
+        }
       />
 
       {/* Feedback Message */}
@@ -171,6 +220,12 @@ function FinanceSalaries() {
           {message.text}
         </Alert>
       )}
+
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+        Waiting on the backend: there is no Finance endpoint for the employee
+        list or for saving a basic salary per employee yet, so this page stays
+        on preview data.
+      </Alert>
 
       {/* Statistics */}
       <Box
@@ -295,12 +350,6 @@ function FinanceSalaries() {
               </Typography>
             </Box>
 
-            <Chip
-              label="Demo Data"
-              color="warning"
-              size="small"
-              variant="outlined"
-            />
           </Stack>
         </Box>
 
@@ -327,18 +376,49 @@ function FinanceSalaries() {
             </TableHead>
 
             <TableBody>
-              {filteredEmployees.map((employee) => (
+              {loading && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
+                    <Stack alignItems="center" spacing={1.5}>
+                      <CircularProgress size={26} />
+
+                      <Typography color="text.secondary" variant="body2">
+                        Loading salaries...
+                      </Typography>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && error && (
+                <TableRow>
+                  <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
+                    <Alert
+                      severity="error"
+                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                    >
+                      {error}
+                    </Alert>
+
+                    <Button
+                      size="small"
+                      startIcon={<RestartAlt />}
+                      onClick={loadEmployees}
+                      sx={{ textTransform: "none" }}
+                    >
+                      Retry
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                !error &&
+                filteredEmployees.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
                     <Typography fontWeight={600} color="#17365D">
                       {employee.name}
-                    </Typography>
-
-                    <Typography
-                      variant="caption"
-                      color="text.secondary"
-                    >
-                      Employee #{employee.id}
                     </Typography>
                   </TableCell>
 
@@ -377,7 +457,7 @@ function FinanceSalaries() {
                 </TableRow>
               ))}
 
-              {filteredEmployees.length === 0 && (
+              {!loading && !error && filteredEmployees.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} align="center">
                     <Box sx={{ py: 5 }}>
@@ -390,7 +470,9 @@ function FinanceSalaries() {
                       />
 
                       <Typography fontWeight={600} color="#475569">
-                        No employees found
+                        {employees.length === 0
+                          ? "No salary records yet"
+                          : "No employees match your filters"}
                       </Typography>
 
                       <Typography
@@ -398,7 +480,9 @@ function FinanceSalaries() {
                         color="text.secondary"
                         sx={{ mt: 0.5 }}
                       >
-                        Try changing your search or department filter.
+                        {employees.length === 0
+                          ? "Employee salaries will appear here once the employee list is connected."
+                          : "Try changing your search or department filter."}
                       </Typography>
                     </Box>
                   </TableCell>
