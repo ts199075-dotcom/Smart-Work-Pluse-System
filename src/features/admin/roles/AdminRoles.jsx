@@ -123,8 +123,7 @@ function AdminRoles() {
         Read only: the backend has no endpoint that creates or edits roles or
         permissions, so nothing on this page can be changed. The five roles
         below are the ones the backend enforces today, and each card shows how
-        many active and inactive users hold it, from
-        GET /api/Admin/ShowAllMembers.
+        many users hold it, from GET /api/Admin/ShowAllMembers.
       </Alert>
 
       {error ? (
@@ -188,15 +187,17 @@ function AdminRoles() {
                   <Typography fontSize={16} fontWeight={800} color="#17365D">
                     {role.name}
                   </Typography>
-
-                  <Typography fontSize={12} color="text.secondary">
-                    Backend role: {role.name === "Manager" ? "Manager" : role.name}
-                  </Typography>
                 </Box>
 
                 <Chip
                   label={
-                    members ? `${usersCountByRole[role.id] || 0} users` : "—"
+                    members
+                      ? `${usersCountByRole[role.id] || 0} ${
+                          (usersCountByRole[role.id] || 0) === 1
+                            ? "user"
+                            : "users"
+                        }`
+                      : "—"
                   }
                   size="small"
                   sx={{ ml: "auto", fontWeight: 600 }}

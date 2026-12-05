@@ -430,7 +430,7 @@ export default function FinanceFinesRewards() {
         }}
       >
         {activeTab === "fines"
-          ? "The fines table and its two summary cards are live data from the backend. Paying a fine is disabled until the backend returns the employee id with each fine record."
+          ? "The fines table and its two summary cards are live data from the backend. The fines list does not return the employee id, so a fine is paid through the user id form above."
           : "Rewards are not available yet: the backend has no rewards endpoint, so the rewards table and its two summary cards are empty. Once it exists they will show each employee, the reward amount, the used amount and the remaining balance."}
       </Alert>
 
@@ -694,7 +694,7 @@ export default function FinanceFinesRewards() {
                   </Typography>
 
                   <Chip
-                    label={card.live ? "Live" : "Preview"}
+                    label={card.live ? "Live" : "No endpoint"}
                     size="small"
                     sx={{
                       mt: 0.5,
@@ -988,7 +988,7 @@ export default function FinanceFinesRewards() {
                             </IconButton>
                           </Tooltip>
 
-                          <Tooltip title="Not connected yet: the backend does not return the employee id with each fine.">
+                          <Tooltip title="The fines list does not return the employee id. Use 'Mark a user's fines as paid' above with that employee's user id.">
                             <span>
                               <Button
                                 size="small"

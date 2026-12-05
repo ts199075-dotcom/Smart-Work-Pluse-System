@@ -79,6 +79,8 @@ const average = (values) => {
   return Math.round(values.reduce((total, value) => total + value, 0) / values.length);
 };
 
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
 // Everything on this page is calculated from the projects the signed-in
 // manager leads (GET /api/Manager/ShowMYAllProject plus
 // GET /api/Manager/ShowMYProjectWithDetails/{projectId}). The backend has no
@@ -630,7 +632,9 @@ function TeamLeaderReports() {
               }}
             >
               <Typography fontSize={13} color="error.main" fontWeight={600}>
-                Attention: {statistics.overdue} overdue tasks need follow-up.
+                Attention: {statistics.overdue} overdue{" "}
+                {statistics.overdue === 1 ? "task needs" : "tasks need"}{" "}
+                follow-up.
               </Typography>
             </Box>
           )}
@@ -682,7 +686,7 @@ function TeamLeaderReports() {
                   {item.label}
                 </Typography>
                 <Typography fontSize={13} fontWeight={700}>
-                  {item.value} tasks
+                  {plural(item.value, "task")}
                 </Typography>
               </Stack>
 
@@ -848,7 +852,7 @@ function TeamLeaderReports() {
 
           <Typography fontSize={12} color="text.secondary">
             {data.members.length} team members · {data.projects.length} projects
-            · {statistics.totalTasks} tasks
+            · {plural(statistics.totalTasks, "task")}
           </Typography>
         </CardContent>
       </Card>
