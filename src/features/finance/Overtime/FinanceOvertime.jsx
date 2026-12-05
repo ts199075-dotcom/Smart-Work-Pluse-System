@@ -320,8 +320,8 @@ export default function FinanceOvertime() {
           alignItems: "center",
         }}
       >
-        Demo data only. Approving or rejecting a request changes its status
-        locally and does not update the backend.
+        Waiting on the backend: Finance cannot read overtime sessions yet, so
+        this page stays on preview data.
       </Alert>
 
       {/* Summary Cards */}

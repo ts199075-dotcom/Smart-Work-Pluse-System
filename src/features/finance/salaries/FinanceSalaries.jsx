@@ -172,6 +172,12 @@ function FinanceSalaries() {
         </Alert>
       )}
 
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+        Waiting on the backend: there is no Finance endpoint for the employee
+        list or for saving a basic salary per employee yet, so this page stays
+        on preview data.
+      </Alert>
+
       {/* Statistics */}
       <Box
         sx={{

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -23,6 +24,7 @@ import {
 
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
+import financeService from "../../../services/financeService";
 
 const financeModules = [
   {
@@ -67,35 +69,92 @@ const financeModules = [
   },
 ];
 
-const dashboardStats = [
-  {
-    title: "Finance Modules",
-    value: "05",
-    subtitle: "Available sections",
-    icon: <AccountBalanceWalletOutlined />,
-    color: "#2563EB",
-    bgColor: "#EFF6FF",
-  },
-  {
-    title: "Workspace",
-    value: "Ready",
-    subtitle: "Finance dashboard",
-    icon: <TrendingUpRounded />,
-    color: "#059669",
-    bgColor: "#ECFDF5",
-  },
-  {
-    title: "Integration",
-    value: "Pending",
-    subtitle: "Backend connection",
-    icon: <ReceiptLongOutlined />,
-    color: "#D97706",
-    bgColor: "#FFFBEB",
-  },
-];
+const formatMoney = (amount) =>
+  new Intl.NumberFormat("en-EG", {
+    style: "currency",
+    currency: "EGP",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 function FinanceDashboard() {
   const navigate = useNavigate();
+
+  const [finesLoading, setFinesLoading] = useState(true);
+  const [finesError, setFinesError] = useState("");
+
+  const [fineTotals, setFineTotals] = useState({
+    count: 0,
+    total: 0,
+    unpaid: 0,
+  });
+
+  const loadFineTotals = async () => {
+    setFinesLoading(true);
+
+    try {
+      const response = await financeService.getFines();
+      const list = Array.isArray(response) ? response : [];
+
+      setFineTotals({
+        count: list.length,
+        total: list.reduce(
+          (sum, fine) => sum + Number(fine.amount || 0),
+          0
+        ),
+        unpaid: list
+          .filter((fine) => fine.status !== "Paid")
+          .reduce((sum, fine) => sum + Number(fine.amount || 0), 0),
+      });
+
+      setFinesError("");
+    } catch (error) {
+      console.error("Failed to load finance totals:", error);
+
+      setFineTotals({ count: 0, total: 0, unpaid: 0 });
+      setFinesError(error.message || "Failed to load finance totals.");
+    } finally {
+      setFinesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadFineTotals();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const dashboardStats = [
+    {
+      title: "Finance Modules",
+      value: "05",
+      subtitle: "Available sections",
+      icon: <AccountBalanceWalletOutlined />,
+      color: "#2563EB",
+      bgColor: "#EFF6FF",
+    },
+    {
+      title: "Total Fines",
+      value: finesLoading ? "..." : formatMoney(fineTotals.total),
+      subtitle: finesLoading
+        ? "Loading from the backend"
+        : `${fineTotals.count} fine record(s)`,
+      icon: <ReceiptLongOutlined />,
+      color: "#7C3AED",
+      bgColor: "#F5F3FF",
+    },
+    {
+      title: "Unpaid Fines",
+      value: finesLoading ? "..." : formatMoney(fineTotals.unpaid),
+      subtitle: finesLoading
+        ? "Loading from the backend"
+        : "Awaiting payment",
+      icon: <TrendingUpRounded />,
+      color: "#D97706",
+      bgColor: "#FFFBEB",
+    },
+  ];
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -104,6 +163,25 @@ function FinanceDashboard() {
         title="Finance Dashboard"
         subtitle="Your central workspace for financial operations and employee payments."
       />
+
+      {finesError && (
+        <Alert
+          severity="error"
+          sx={{ mb: 3, borderRadius: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={loadFineTotals}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          }
+        >
+          {finesError}
+        </Alert>
+      )}
 
       {/* Dashboard Statistics */}
       <Box
@@ -405,8 +483,8 @@ function FinanceDashboard() {
           alignItems: "center",
         }}
       >
-        Finance dashboard is currently running in frontend preview mode.
-        Backend integration will be added separately.
+        Finance totals come from the backend. Salaries, payroll, overtime and
+        rewards still run on frontend preview data until those endpoints exist.
       </Alert>
     </Box>
   );

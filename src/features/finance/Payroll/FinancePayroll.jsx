@@ -245,7 +245,8 @@ function FinancePayroll() {
       )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        This page currently uses demonstration data. Payment status changes and other operations are local only and are not saved to the database.
+        Waiting on the backend: the payroll table exists in the backend but no
+        endpoint exposes it yet, so this page stays on preview data.
       </Alert>
 
      {/* Summary Statistics */}
