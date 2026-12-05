@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   Box,
   Typography,
+  Alert,
   Card,
   CardContent,
   Grid,
@@ -25,7 +26,6 @@ import CheckCircle from "@mui/icons-material/CheckCircle";
 import PendingActions from "@mui/icons-material/PendingActions";
 import Search from "@mui/icons-material/Search";
 
-import StatCard from "../../../components/common/StatCard";
 import PageHeader from "../../../components/common/PageHeader";
 
 const initialRequests = [
@@ -154,11 +154,16 @@ export default function HROvertime() {
   ];
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
         title="Overtime"
         subtitle="Review and manage overtime requests"
       />
+
+      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+        Preview only: the backend has no HR endpoint to list overtime requests
+        yet, so the rows below are samples and the actions are disabled.
+      </Alert>
 
       {/* Statistics */}
       <Grid container spacing={2} mb={3}>
@@ -343,6 +348,8 @@ export default function HROvertime() {
                           size="small"
                           color="success"
                           variant="contained"
+                          disabled
+                          title="Preview only: no backend endpoint to approve overtime yet"
                           onClick={() =>
                             updateStatus(request.id, "Approved")
                           }
@@ -354,6 +361,8 @@ export default function HROvertime() {
                           size="small"
                           color="error"
                           variant="outlined"
+                          disabled
+                          title="Preview only: no backend endpoint to reject overtime yet"
                           onClick={() =>
                             updateStatus(request.id, "Rejected")
                           }

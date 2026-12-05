@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -29,7 +29,7 @@ import {
 
 import {
   BlockOutlined,
-  CheckCircleOutline,
+  CheckCircleOutlineOutlined,
   CardMembershipOutlined,
   PaidOutlined,
   RestartAlt,
@@ -121,7 +121,7 @@ export default function AdminDisciplinary({
   const [statusFilter, setStatusFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("");
 
-  const loadDisciplinary = async () => {
+  const loadDisciplinary = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -156,7 +156,7 @@ export default function AdminDisciplinary({
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchCards, showFines]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -164,7 +164,7 @@ export default function AdminDisciplinary({
     }, 0);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [loadDisciplinary]);
 
   const stats = useMemo(() => {
     const activeCards = cards.filter((card) => card.status === "Active").length;
@@ -361,7 +361,7 @@ export default function AdminDisciplinary({
               title="Settled Cards"
               value={loading ? "..." : stats.settledCards}
               subtitle="Cards already settled"
-              icon={<CheckCircleOutline />}
+              icon={<CheckCircleOutlineOutlined />}
               color="#16A34A"
               bgColor="#F0FDF4"
             />

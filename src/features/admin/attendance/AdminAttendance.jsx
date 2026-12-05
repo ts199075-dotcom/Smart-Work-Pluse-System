@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -104,7 +104,7 @@ export default function AdminAttendance({
     severity: "success",
   });
 
-  const loadRecords = async () => {
+  const loadRecords = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -120,7 +120,7 @@ export default function AdminAttendance({
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchRecords]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -128,7 +128,7 @@ export default function AdminAttendance({
     }, 0);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [loadRecords]);
 
   const stats = useMemo(() => {
     const present = records.filter(
