@@ -116,6 +116,7 @@ function getPageByRole(
       case "/overtime": return <TeamLeaderOvertime />;
       case "/attendance": return <TeamLeaderAttendance />;
       case "/sprints": return <TeamLeaderSprints />;
+      case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }
@@ -131,6 +132,7 @@ function getPageByRole(
       case "/leaves": return <HRLeaves />;
       case "/fines-rewards": return <HRFinesRewards />;
       case "/reports": return <HRReports />;
+      case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }
@@ -144,6 +146,7 @@ function getPageByRole(
       case "/projects": return <AdminProjects projects={projects} />;
       case "/analytics": return <CompanyAnalytics projects={projects} />;
       case "/settings": return <CompanySettings />;
+      case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       case "/audit-logs": return <AuditLogs />;
       default: return <PlaceholderPage title={label} />;
@@ -157,6 +160,7 @@ function getPageByRole(
       case "/payroll": return <FinancePayroll />;
       case "/overtime": return <FinanceOvertime />;
       case "/fines-rewards": return <FinanceFinesRewards />;
+      case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }

@@ -27,10 +27,16 @@ export const updateMyProfile = async (profileData) => {
   });
 };
 
+
+
 // Update current user's password
 export const updateMyPassword = async (passwordData) => {
   return apiRequest("/Profile/UpdatePassword", {
     method: "PUT",
-    body: JSON.stringify(passwordData),
+    body: JSON.stringify({
+      currentPassword: passwordData.currentPassword,
+      newPassword: passwordData.newPassword,
+      confirmPassword: passwordData.confirmPassword,
+    }),
   });
 };
