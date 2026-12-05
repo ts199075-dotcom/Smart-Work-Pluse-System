@@ -7,6 +7,10 @@ import {
   Button,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Paper,
   Stack,
   Table,
@@ -29,6 +33,7 @@ import {
 } from "@mui/icons-material";
 
 import PageHeader from "../../../components/common/PageHeader";
+import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
 import StatCard from "../../../components/common/StatCard";
 import hrService from "../../../services/hrService";
 import { getAllNotifications } from "../../../services/notificationService";
@@ -66,6 +71,7 @@ export default function HRDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -157,11 +163,7 @@ export default function HRDashboard() {
             <Button
               variant="contained"
               startIcon={<PersonAddAltOutlined />}
-              onClick={() =>
-                navigate("/register", {
-                  state: { from: { pathname: "/dashboard" } },
-                })
-              }
+              onClick={() => setAddDialogOpen(true)}
               sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
             >
               Add Employee
@@ -374,6 +376,25 @@ export default function HRDashboard() {
           </Table>
         </TableContainer>
       </Paper>
+      <Dialog
+        open={addDialogOpen}
+        onClose={() => setAddDialogOpen(false)}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
+          Add Employee
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <EmployeeCreateForm onSuccess={loadDashboard} />
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setAddDialogOpen(false)}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

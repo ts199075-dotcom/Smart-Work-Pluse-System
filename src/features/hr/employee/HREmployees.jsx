@@ -1,9 +1,13 @@
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 import {
   Alert,
   Box,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Paper,
   Stack,
   Table,
@@ -20,6 +24,7 @@ import {
   PersonAddAltOutlined,
 } from "@mui/icons-material";
 
+import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
 import PageHeader from "../../../components/common/PageHeader";
 
 const panelStyle = {
@@ -31,10 +36,14 @@ const panelStyle = {
 // list belongs to the Admin controller. The one thing HR can do for real is
 // create an account through the registration form.
 export default function HREmployees() {
-  const navigate = useNavigate();
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   const handleAdd = () => {
-    navigate("/register", { state: { from: { pathname: "/employees" } } });
+    setAddDialogOpen(true);
+  };
+
+  const handleCloseAdd = () => {
+    setAddDialogOpen(false);
   };
 
   return (
@@ -56,8 +65,8 @@ export default function HREmployees() {
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
         Preview only: the backend has no endpoint that lets HR list, edit or
-        delete employees yet. Adding an employee works and uses the real
-        registration form.
+        delete employees yet. Adding an employee works: it opens the same
+        account form as Register and creates the account for real.
       </Alert>
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
@@ -109,6 +118,25 @@ export default function HREmployees() {
           </Table>
         </TableContainer>
       </Paper>
+      <Dialog
+        open={addDialogOpen}
+        onClose={handleCloseAdd}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3 } }}
+      >
+        <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
+          Add Employee
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <EmployeeCreateForm />
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={handleCloseAdd}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
