@@ -41,13 +41,20 @@ const unwrap = (response) => {
 const isEmptyAnswer = (message) =>
   /^No .+ found\.$/i.test(message || "");
 
-const requestAdmin = async (path, options) => {
+const requestAdmin = async (path, options, { emptyOn404 = false } = {}) => {
   try {
     const response = await apiRequest(`${ADMIN_ENDPOINT}${path}`, options);
 
     return unwrap(response);
   } catch (error) {
     if (isEmptyAnswer(error?.message)) {
+      return [];
+    }
+
+    // ShowAllMembers answers 404 with a plain string body, so the shared
+    // client can only report the status. An empty member list is a real
+    // answer there, not a failure.
+    if (emptyOn404 && /404/.test(error?.message || "")) {
       return [];
     }
 
@@ -70,7 +77,9 @@ const adminService = {
   getMembers: ({ fullName, role, isActive } = {}) => {
     const query = buildQueryString({ FullName: fullName, Role: role, isActive });
 
-    return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" });
+    return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" }, {
+      emptyOn404: true,
+    });
   },
 
   // Only users whose role is HR or Finance can be given a basic salary here.

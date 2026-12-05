@@ -55,6 +55,8 @@ import AdminProjects from "./features/admin/projects/AdminProjects";
 import CompanyAnalytics from "./features/admin/analytics/CompanyAnalytics";
 import CompanySettings from "./features/admin/settings/CompanySettings";
 import AuditLogs from "./features/admin/audit-logs/AuditLogs";
+import AdminAttendance from "./features/admin/attendance/AdminAttendance";
+import AdminDisciplinary from "./features/admin/disciplinary/AdminDisciplinary";
 
 // Finance Pages
 import FinanceDashboard from "./features/finance/dashboard/FinanceDashboard";
@@ -142,6 +144,8 @@ function getPageByRole(
     switch (path) {
       case "/dashboard": return <AdminDashboard projects={projects} />;
       case "/users": return <AdminUsers />;
+      case "/attendance": return <AdminAttendance />;
+      case "/disciplinary": return <AdminDisciplinary />;
       case "/roles": return <AdminRoles />;
       case "/projects": return <AdminProjects projects={projects} />;
       case "/analytics": return <CompanyAnalytics projects={projects} />;

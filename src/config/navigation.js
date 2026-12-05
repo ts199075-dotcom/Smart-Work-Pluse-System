@@ -50,6 +50,8 @@ export const navigationConfig = {
   [USER_ROLES.ADMIN]: [
     { label: "Dashboard", path: "/dashboard" },
     { label: "Users", path: "/users" },
+    { label: "Attendance", path: "/attendance" },
+    { label: "Disciplinary", path: "/disciplinary" },
     { label: "Roles & Permissions", path: "/roles" },
     { label: "Projects Overview", path: "/projects" },
     { label: "Company Analytics", path: "/analytics" },
