@@ -79,7 +79,13 @@ const panelStyle = {
   borderRadius: 3,
 };
 
-export default function AdminAttendance() {
+export default function AdminAttendance({
+  title = "Attendance Records",
+  subtitle = "Review employee attendance and remove records that were logged by mistake.",
+  notice = "Records come from the backend. Deleting a record is permanent and asks for confirmation first.",
+  fetchRecords = adminService.getAttendanceRecords,
+  allowDelete = true,
+}) {
   const [records, setRecords] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -102,7 +108,7 @@ export default function AdminAttendance() {
     setLoading(true);
 
     try {
-      const response = await adminService.getAttendanceRecords();
+      const response = await fetchRecords();
 
       setRecords((Array.isArray(response) ? response : []).map(mapAttendanceRecord));
       setError("");
@@ -202,8 +208,8 @@ export default function AdminAttendance() {
   return (
     <Box sx={{ pb: 4 }}>
       <PageHeader
-        title="Attendance Records"
-        subtitle="Review employee attendance and remove records that were logged by mistake."
+        title={title}
+        subtitle={subtitle}
         action={
           <Button
             variant="outlined"
@@ -218,8 +224,7 @@ export default function AdminAttendance() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Records come from the backend. Deleting a record is permanent and asks
-        for confirmation first.
+        {notice}
       </Alert>
 
       <Box
@@ -353,7 +358,7 @@ export default function AdminAttendance() {
           <Table sx={{ minWidth: 820 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: "#F8FAFC" }}>
-                {["Employee", "Date", "Check in", "Check out", "Status", "Actions"].map(
+                {["Employee", "Date", "Check in", "Check out", "Status", ...(allowDelete ? ["Actions"] : [])].map(
                   (heading) => (
                     <TableCell
                       key={heading}
@@ -375,7 +380,7 @@ export default function AdminAttendance() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
@@ -389,7 +394,7 @@ export default function AdminAttendance() {
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
+                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 5 }}>
                     <Alert
                       severity="error"
                       sx={{ textAlign: "left" }}
@@ -459,6 +464,7 @@ export default function AdminAttendance() {
                       </Stack>
                     </TableCell>
 
+                    {allowDelete && (
                     <TableCell>
                       <Tooltip title="Delete record">
                         <IconButton
@@ -470,11 +476,12 @@ export default function AdminAttendance() {
                         </IconButton>
                       </Tooltip>
                     </TableCell>
+                    )}
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 6 }}>
                     <EventBusyOutlined
                       sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                     />
