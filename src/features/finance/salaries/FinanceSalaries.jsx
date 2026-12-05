@@ -39,6 +39,7 @@ import {
 
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
+import financeService from "../../../services/financeService";
 import { formatCurrency } from "../../../utils/formatters";
 
 const PREVIEW_SALARIES = [
@@ -60,6 +61,49 @@ function FinanceSalaries() {
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [editedSalary, setEditedSalary] = useState("");
+
+  const [salaryUserId, setSalaryUserId] = useState("");
+  const [salaryAmount, setSalaryAmount] = useState("");
+  const [salarySaving, setSalarySaving] = useState(false);
+
+  // Live: GET /api/Finance/AddBasicSalaryToUser?userId&basicSalary. Finance
+  // has no endpoint to list employees, so the user id is entered by hand.
+  const handleSaveSalary = async () => {
+    const amount = Number(salaryAmount);
+
+    if (!salaryUserId.trim()) {
+      setMessage({ severity: "warning", text: "Enter the employee user id." });
+      return;
+    }
+
+    if (!salaryAmount.trim() || !Number.isFinite(amount) || amount < 0) {
+      setMessage({
+        severity: "warning",
+        text: "Enter a valid salary amount.",
+      });
+      return;
+    }
+
+    setSalarySaving(true);
+
+    try {
+      await financeService.updateBasicSalary(salaryUserId.trim(), amount);
+
+      setMessage({
+        severity: "success",
+        text: `Basic salary set to ${amount} for user ${salaryUserId.trim()}.`,
+      });
+      setSalaryUserId("");
+      setSalaryAmount("");
+    } catch (salaryError) {
+      setMessage({
+        severity: "error",
+        text: salaryError.message || "Failed to set the basic salary.",
+      });
+    } finally {
+      setSalarySaving(false);
+    }
+  };
 
   const [message, setMessage] = useState(null);
 
@@ -222,10 +266,73 @@ function FinanceSalaries() {
       )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        Waiting on the backend: there is no Finance endpoint for the employee
-        list or for saving a basic salary per employee yet, so this page stays
-        on preview data.
+        The table below is preview data: Finance has no endpoint to list
+        employees yet. Setting a basic salary is live through the form above.
       </Alert>
+
+      {/* Live: set a basic salary by user id */}
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2.5,
+          mb: 3,
+          border: "1px solid #E2E8F0",
+          borderRadius: 3,
+        }}
+      >
+        <Stack direction="row" alignItems="center" spacing={1} mb={0.5}>
+          <Typography variant="h6" fontWeight={700} fontSize={15}>
+            Set basic salary
+          </Typography>
+
+          <Chip
+            label="Live"
+            size="small"
+            color="success"
+            variant="outlined"
+            sx={{ height: 20, fontSize: 10 }}
+          />
+        </Stack>
+
+        <Typography fontSize={12} color="text.secondary" mb={2}>
+          Calls the backend directly. Finance has no endpoint to list
+          employees, so copy the user id from Admin &gt; Users.
+        </Typography>
+
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+          <TextField
+            fullWidth
+            size="small"
+            label="Employee user id"
+            value={salaryUserId}
+            onChange={(event) => setSalaryUserId(event.target.value)}
+          />
+
+          <TextField
+            fullWidth
+            size="small"
+            type="number"
+            label="Basic salary"
+            value={salaryAmount}
+            onChange={(event) => setSalaryAmount(event.target.value)}
+            inputProps={{ min: 0 }}
+          />
+
+          <Button
+            variant="contained"
+            onClick={handleSaveSalary}
+            disabled={salarySaving}
+            sx={{
+              textTransform: "none",
+              borderRadius: 2,
+              whiteSpace: "nowrap",
+              px: 3,
+            }}
+          >
+            {salarySaving ? "Saving..." : "Save salary"}
+          </Button>
+        </Stack>
+      </Paper>
 
       {/* Statistics */}
       <Box

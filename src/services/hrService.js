@@ -70,6 +70,11 @@ const hrService = {
       { method: "GET" }
     ),
 
+  getAttendanceRecordById: (id) =>
+    requestHr(`/ShowAttendanceRecordById/${id}`, { method: "GET" }),
+
+  getCardById: (id) => requestHr(`/ShowCardById/${id}`, { method: "GET" }),
+
   cancelCard: (cardId) =>
     apiRequest(`/Card/cancel/${cardId}`, { method: "PUT" }),
 

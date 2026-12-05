@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -8,6 +8,10 @@ import {
   Card,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   Snackbar,
   Stack,
@@ -21,9 +25,11 @@ import {
   ReceiptLongRounded,
   CheckCircleRounded,
   RefreshRounded,
+  StyleRounded,
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
+import cardService from "../../../services/cardService";
 import { formatCurrency } from "../../../utils/formatters";
 
 const statusStyles = {
@@ -83,6 +89,44 @@ const getFineStatus = (status) => {
   return "Not available";
 };
 
+// CardColor on the backend: 1 Green, 2 Blue, 3 Black, 4 Yellow.
+const CARD_COLORS = {
+  1: { label: "Green", color: "#15803D", bg: "#DCFCE7" },
+  2: { label: "Blue", color: "#1D4ED8", bg: "#DBEAFE" },
+  3: { label: "Black", color: "#0F172A", bg: "#E2E8F0" },
+  4: { label: "Yellow", color: "#B45309", bg: "#FEF3C7" },
+};
+
+// CardStatus on the backend: 1 Active, 2 Cancelled, 3 Settled.
+const CARD_STATUSES = {
+  1: "Active",
+  2: "Cancelled",
+  3: "Settled",
+};
+
+function CardColorChip({ color }) {
+  const style = CARD_COLORS[Number(color)] || {
+    label: "Unknown",
+    color: "#64748B",
+    bg: "#F1F5F9",
+  };
+
+  return (
+    <Chip
+      label={`${style.label} card`}
+      size="small"
+      sx={{
+        height: 23,
+        fontSize: 10,
+        fontWeight: 600,
+        borderRadius: 1.5,
+        color: style.color,
+        bgcolor: style.bg,
+      }}
+    />
+  );
+}
+
 // The backend has no endpoint for a member's own fines yet: there is no
 // FineController, and /api/Fine/GetAllFine returns 404. Until one exists the
 // page shows sample rows and says so, instead of failing on every load.
@@ -123,6 +167,11 @@ function MemberFinesRewards() {
   const [fines] = useState(PREVIEW_FINES);
   const [loading] = useState(false);
   const [error] = useState("");
+  const [cards, setCards] = useState([]);
+  const [cardsLoading, setCardsLoading] = useState(true);
+  const [cardsError, setCardsError] = useState("");
+  const [settleOpen, setSettleOpen] = useState(false);
+  const [settling, setSettling] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -130,6 +179,47 @@ function MemberFinesRewards() {
 
   const fetchFines = () => {
     setSnackbar({ open: true, message: "Preview data only." });
+  };
+
+  const fetchCards = useCallback(async () => {
+    setCardsLoading(true);
+
+    try {
+      setCards(await cardService.getMyCards());
+      setCardsError("");
+    } catch (loadError) {
+      setCards([]);
+      setCardsError(loadError.message || "Failed to load your cards.");
+    } finally {
+      setCardsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchCards();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [fetchCards]);
+
+  const handleSettle = async () => {
+    setSettling(true);
+
+    try {
+      await cardService.settleMyCards();
+      setSettleOpen(false);
+      setSnackbar({ open: true, message: "Your cards were settled." });
+      fetchCards();
+    } catch (settleError) {
+      setSettleOpen(false);
+      setSnackbar({
+        open: true,
+        message: settleError.message || "Failed to settle your cards.",
+      });
+    } finally {
+      setSettling(false);
+    }
   };
 
   const unpaidFines = useMemo(
@@ -334,6 +424,141 @@ function MemberFinesRewards() {
           {error}
         </Alert>
       )}
+
+      {/* My attendance cards - live from GET /api/Card/GetAllCards */}
+      <Card
+        elevation={0}
+        sx={{
+          p: 2.25,
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 2.5,
+          mb: 2.5,
+          minWidth: 0,
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={1}
+          mb={2}
+        >
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <StyleRounded color="primary" fontSize="small" />
+
+            <Typography fontSize={16} fontWeight={700}>
+              My attendance cards
+            </Typography>
+
+            <Chip
+              label="Live"
+              size="small"
+              color="success"
+              variant="outlined"
+              sx={{ height: 20, fontSize: 10 }}
+            />
+          </Stack>
+
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => setSettleOpen(true)}
+            disabled={cardsLoading || cards.length === 0}
+            sx={{ textTransform: "none", borderRadius: 1.5 }}
+          >
+            Settle my cards
+          </Button>
+        </Stack>
+
+        {cardsLoading ? (
+          <Box py={4} display="flex" justifyContent="center">
+            <CircularProgress size={26} />
+          </Box>
+        ) : cardsError ? (
+          <Alert
+            severity="error"
+            sx={{ borderRadius: 1.5 }}
+            action={
+              <Button color="inherit" size="small" onClick={fetchCards}>
+                Retry
+              </Button>
+            }
+          >
+            {cardsError}
+          </Alert>
+        ) : cards.length === 0 ? (
+          <Box textAlign="center" py={4}>
+            <CheckCircleRounded
+              sx={{ fontSize: 34, color: "success.main", mb: 1 }}
+            />
+
+            <Typography fontSize={13} fontWeight={600}>
+              No active cards
+            </Typography>
+
+            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+              You have no attendance cards on your record right now.
+            </Typography>
+          </Box>
+        ) : (
+          <>
+            <Box
+              sx={{
+                display: { xs: "none", md: "grid" },
+                gridTemplateColumns: "1fr 1.2fr 1fr 0.8fr",
+                gap: 1,
+                pb: 1.25,
+              }}
+            >
+              {["CARD", "SOURCE", "ISSUED", "STATUS"].map((item) => (
+                <Typography
+                  key={item}
+                  fontSize={10}
+                  fontWeight={700}
+                  color="text.secondary"
+                >
+                  {item}
+                </Typography>
+              ))}
+            </Box>
+
+            <Divider />
+
+            {cards.map((card, index) => (
+              <Box
+                key={`${card.issuedAt}-${index}`}
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr 1fr",
+                    md: "1fr 1.2fr 1fr 0.8fr",
+                  },
+                  gap: 1,
+                  alignItems: "center",
+                  py: 1.5,
+                }}
+              >
+                <Box>
+                  <CardColorChip color={card.color} />
+                </Box>
+
+                <Typography fontSize={12}>
+                  {card.source || "Attendance"}
+                </Typography>
+
+                <Typography fontSize={11}>
+                  {formatDate(card.issuedAt)}
+                </Typography>
+
+                <Typography fontSize={11} color="text.secondary">
+                  {CARD_STATUSES[Number(card.status)] || "Unknown"}
+                </Typography>
+              </Box>
+            ))}
+          </>
+        )}
+      </Card>
 
       {/* Main Content */}
       <Box
@@ -552,6 +777,30 @@ function MemberFinesRewards() {
           </Box>
         </Card>
       </Box>
+
+      {/* Settle confirmation */}
+      <Dialog open={settleOpen} onClose={() => setSettleOpen(false)}>
+        <DialogTitle>Settle your cards?</DialogTitle>
+
+        <DialogContent>
+          <Typography fontSize={13} color="text.secondary">
+            This marks every active attendance card on your record as settled.
+            Cards that already turned into fines are not affected.
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setSettleOpen(false)}>Cancel</Button>
+
+          <Button
+            variant="contained"
+            onClick={handleSettle}
+            disabled={settling}
+          >
+            {settling ? "Settling..." : "Settle cards"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Feedback */}
       <Snackbar

@@ -35,8 +35,10 @@ import {
   PersonOffOutlined,
   RestartAlt,
   SearchRounded,
+  VisibilityOutlined,
 } from "@mui/icons-material";
 
+import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import adminService from "../../../services/adminService";
@@ -84,6 +86,7 @@ export default function AdminAttendance({
   subtitle = "Review employee attendance and remove records that were logged by mistake.",
   notice = "Records come from the backend. Deleting a record is permanent and asks for confirmation first.",
   fetchRecords = adminService.getAttendanceRecords,
+  fetchRecordById = adminService.getAttendanceRecordById,
   allowDelete = true,
 }) {
   const [records, setRecords] = useState([]);
@@ -97,6 +100,28 @@ export default function AdminAttendance({
 
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [detailsRecord, setDetailsRecord] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+
+  const openDetails = async (record) => {
+    setDetailsRecord(record);
+    setDetailsLoading(true);
+    setDetailsError("");
+
+    try {
+      const details = await fetchRecordById(record.id);
+
+      setDetailsRecord({ ...record, ...(details || {}) });
+    } catch (detailsLoadError) {
+      setDetailsError(
+        detailsLoadError.message || "Failed to load the record details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -358,7 +383,7 @@ export default function AdminAttendance({
           <Table sx={{ minWidth: 820 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: "#F8FAFC" }}>
-                {["Employee", "Date", "Check in", "Check out", "Status", ...(allowDelete ? ["Actions"] : [])].map(
+                {["Employee", "Date", "Check in", "Check out", "Status", "Actions"].map(
                   (heading) => (
                     <TableCell
                       key={heading}
@@ -380,7 +405,7 @@ export default function AdminAttendance({
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
@@ -394,7 +419,7 @@ export default function AdminAttendance({
                 </TableRow>
               ) : error ? (
                 <TableRow>
-                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 5 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
                     <Alert
                       severity="error"
                       sx={{ textAlign: "left" }}
@@ -464,24 +489,36 @@ export default function AdminAttendance({
                       </Stack>
                     </TableCell>
 
-                    {allowDelete && (
                     <TableCell>
-                      <Tooltip title="Delete record">
-                        <IconButton
-                          size="small"
-                          onClick={() => setSelectedRecord(record)}
-                          sx={{ color: "#DC2626" }}
-                        >
-                          <DeleteOutlineRounded fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
+                      <Stack direction="row" spacing={0.5}>
+                        <Tooltip title="View details">
+                          <IconButton
+                            size="small"
+                            onClick={() => openDetails(record)}
+                            sx={{ color: "#2563EB" }}
+                          >
+                            <VisibilityOutlined fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+
+                        {allowDelete && (
+                          <Tooltip title="Delete record">
+                            <IconButton
+                              size="small"
+                              onClick={() => setSelectedRecord(record)}
+                              sx={{ color: "#DC2626" }}
+                            >
+                              <DeleteOutlineRounded fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                      </Stack>
                     </TableCell>
-                    )}
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={allowDelete ? 6 : 5} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                     <EventBusyOutlined
                       sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                     />
@@ -498,6 +535,30 @@ export default function AdminAttendance({
           </Table>
         </TableContainer>
       </Paper>
+
+      <DetailsDialog
+        open={Boolean(detailsRecord)}
+        onClose={() => setDetailsRecord(null)}
+        title="Attendance record details"
+        loading={detailsLoading}
+        error={detailsError}
+        fields={detailsRecord ? [
+          { label: "Employee", value: detailsRecord.username },
+          { label: "Date", value: formatDate(detailsRecord.date, "—") },
+          { label: "Check in", value: detailsRecord.checkIn },
+          { label: "Check out", value: detailsRecord.checkOut },
+          { label: "Status", value: detailsRecord.statusLabel },
+          { label: "Leave day", value: detailsRecord.isLeaveDay ? "Yes" : "No" },
+          {
+            label: "Cards",
+            value: Array.isArray(detailsRecord.cards) && detailsRecord.cards.length > 0
+              ? detailsRecord.cards
+                  .map((card) => `${card.color || "Card"} (${formatDate(card.issuedAt, "—")})`)
+                  .join(", ")
+              : "None",
+          },
+        ] : []}
+      />
 
       <Dialog
         open={Boolean(selectedRecord)}
