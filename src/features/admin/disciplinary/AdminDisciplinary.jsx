@@ -21,9 +21,11 @@ import {
   TableCell,
   TableContainer,
   TableHead,
+  IconButton,
   TableRow,
   Tabs,
   TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 
@@ -35,9 +37,11 @@ import {
   RestartAlt,
   SearchRounded,
   TrendingDownOutlined,
+  VisibilityOutlined,
   WarningAmberOutlined,
 } from "@mui/icons-material";
 
+import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import adminService from "../../../services/adminService";
@@ -98,6 +102,8 @@ export default function AdminDisciplinary({
   subtitle = "Review attendance cards and the fines issued from them.",
   notice = "Cards and fines are read only here. Cards are issued automatically from attendance, and a fine is paid from the finance side.",
   fetchCards = adminService.getCards,
+  fetchCardById = adminService.getCardById,
+  fetchFineById = adminService.getFineById,
   showFines = true,
   onCancelCard = null,
 }) {
@@ -108,6 +114,29 @@ export default function AdminDisciplinary({
     message: "",
     severity: "success",
   });
+
+  const [details, setDetails] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+
+  const openDetails = async (kind, item) => {
+    setDetails({ kind, data: item });
+    setDetailsLoading(true);
+    setDetailsError("");
+
+    try {
+      const fetchById = kind === "card" ? fetchCardById : fetchFineById;
+      const full = await fetchById(item.id);
+
+      setDetails({ kind, data: { ...item, ...(full || {}) } });
+    } catch (detailsLoadError) {
+      setDetailsError(
+        detailsLoadError.message || "Failed to load the details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
 
   const [cards, setCards] = useState([]);
   const [fines, setFines] = useState([]);
@@ -497,9 +526,9 @@ export default function AdminDisciplinary({
                       "Source",
                       "Status",
                       "Issued",
-                      ...(onCancelCard ? ["Actions"] : []),
+                      "Actions",
                     ]
-                  : ["Employee", "Type", "Amount", "Status", "Issued", "Due"]
+                  : ["Employee", "Type", "Amount", "Status", "Issued", "Due", "Actions"]
                 ).map((heading) => (
                   <TableCell
                     key={heading}
@@ -521,7 +550,7 @@ export default function AdminDisciplinary({
               {loading ? (
                 <TableRow>
                   <TableCell
-                    colSpan={isCardsTab ? (onCancelCard ? 6 : 5) : 6}
+                    colSpan={isCardsTab ? 6 : 7}
                     align="center"
                     sx={{ py: 6 }}
                   >
@@ -539,7 +568,7 @@ export default function AdminDisciplinary({
               ) : error ? (
                 <TableRow>
                   <TableCell
-                    colSpan={isCardsTab ? (onCancelCard ? 6 : 5) : 6}
+                    colSpan={isCardsTab ? 6 : 7}
                     align="center"
                     sx={{ py: 5 }}
                   >
@@ -618,24 +647,36 @@ export default function AdminDisciplinary({
                         </Typography>
                       </TableCell>
 
-                      {onCancelCard && (
                         <TableCell>
-                          <Button
-                            size="small"
-                            color="error"
-                            disabled={card.status !== "Active"}
-                            onClick={() => setCancelTarget(card)}
-                            sx={{ textTransform: "none", fontWeight: 700 }}
-                          >
-                            Cancel card
-                          </Button>
+                          <Stack direction="row" spacing={0.5} alignItems="center">
+                            <Tooltip title="View details">
+                              <IconButton
+                                size="small"
+                                onClick={() => openDetails("card", card)}
+                                sx={{ color: "#2563EB" }}
+                              >
+                                <VisibilityOutlined fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+
+                            {onCancelCard && (
+                              <Button
+                                size="small"
+                                color="error"
+                                disabled={card.status !== "Active"}
+                                onClick={() => setCancelTarget(card)}
+                                sx={{ textTransform: "none", fontWeight: 700 }}
+                              >
+                                Cancel card
+                              </Button>
+                            )}
+                          </Stack>
                         </TableCell>
-                      )}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={onCancelCard ? 6 : 5} align="center" sx={{ py: 6 }}>
+                    <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                       <CardMembershipOutlined
                         sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                       />
@@ -693,11 +734,23 @@ export default function AdminDisciplinary({
                         {formatDate(fine.dueDate, "—")}
                       </Typography>
                     </TableCell>
+
+                    <TableCell>
+                      <Tooltip title="View details">
+                        <IconButton
+                          size="small"
+                          onClick={() => openDetails("fine", fine)}
+                          sx={{ color: "#2563EB" }}
+                        >
+                          <VisibilityOutlined fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                     <PaidOutlined
                       sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                     />
@@ -714,6 +767,39 @@ export default function AdminDisciplinary({
           </Table>
         </TableContainer>
       </Paper>
+
+      <DetailsDialog
+        open={Boolean(details)}
+        onClose={() => setDetails(null)}
+        title={details?.kind === "fine" ? "Fine details" : "Card details"}
+        loading={detailsLoading}
+        error={detailsError}
+        fields={
+          details?.kind === "fine"
+            ? [
+                { label: "Employee", value: details.data.userFullName },
+                { label: "Type", value: fineTypeLabel(details.data.type) },
+                { label: "Amount", value: formatCurrency(details.data.amount) },
+                { label: "Status", value: details.data.status },
+                { label: "Method", value: details.data.method },
+                { label: "Issued", value: formatDate(details.data.date || details.data.issuedAt, "—") },
+                { label: "Due", value: formatDate(details.data.dueDate, "—") },
+                {
+                  label: "Blocks check-in",
+                  value: details.data.blocksCheckIn ? "Yes" : "No",
+                },
+              ]
+            : details
+              ? [
+                  { label: "Employee", value: details.data.userName },
+                  { label: "Colour", value: details.data.color },
+                  { label: "Source", value: details.data.source },
+                  { label: "Status", value: details.data.status },
+                  { label: "Issued", value: formatDate(details.data.date || details.data.issuedAt, "—") },
+                ]
+              : []
+        }
+      />
 
       <Dialog
         open={Boolean(cancelTarget)}

@@ -8,6 +8,7 @@ import {
   Chip,
   CircularProgress,
   FormControl,
+  IconButton,
   InputLabel,
   MenuItem,
   Paper,
@@ -31,8 +32,10 @@ import {
   TrendingDown,
   TrendingUp,
   RestartAlt,
+  VisibilityOutlined,
 } from "@mui/icons-material";
 
+import DetailsDialog from "../../../components/common/DetailsDialog";
 import financeService from "../../../services/financeService";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
@@ -136,6 +139,27 @@ const summaryCards = [
 
 export default function FinanceFinesRewards() {
   const [fines, setFines] = useState([]);
+  const [fineDetails, setFineDetails] = useState(null);
+  const [fineDetailsLoading, setFineDetailsLoading] = useState(false);
+  const [fineDetailsError, setFineDetailsError] = useState("");
+
+  const openFineDetails = async (fine) => {
+    setFineDetails(fine);
+    setFineDetailsLoading(true);
+    setFineDetailsError("");
+
+    try {
+      const full = await financeService.getFineById(fine.id);
+
+      setFineDetails({ ...fine, ...(full || {}) });
+    } catch (detailsLoadError) {
+      setFineDetailsError(
+        detailsLoadError.message || "Failed to load the fine details."
+      );
+    } finally {
+      setFineDetailsLoading(false);
+    }
+  };
   const [rewards, setRewards] = useState([]);
 
   const [rewardsLoading, setRewardsLoading] = useState(true);
@@ -698,7 +722,17 @@ export default function FinanceFinesRewards() {
                           />
                         </TableCell>
 
-                        <TableCell align="right">
+                        <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                          <Tooltip title="View details">
+                            <IconButton
+                              size="small"
+                              onClick={() => openFineDetails(item)}
+                              sx={{ color: "#2563EB" }}
+                            >
+                              <VisibilityOutlined fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+
                           <Tooltip title="Not connected yet: the backend does not return the employee id with each fine.">
                             <span>
                               <Button
@@ -869,6 +903,26 @@ export default function FinanceFinesRewards() {
         </Box>
       </Paper>
 
+      <DetailsDialog
+        open={Boolean(fineDetails)}
+        onClose={() => setFineDetails(null)}
+        title="Fine details"
+        loading={fineDetailsLoading}
+        error={fineDetailsError}
+        fields={fineDetails ? [
+          { label: "Employee", value: fineDetails.employee || fineDetails.userFullName },
+          { label: "Type", value: fineDetails.type },
+          { label: "Amount", value: formatCurrency(fineDetails.amount) },
+          { label: "Status", value: fineDetails.status },
+          { label: "Method", value: fineDetails.method },
+          { label: "Issued", value: fineDetails.date || formatDate(fineDetails.issuedAt, "—") },
+          { label: "Due", value: formatDate(fineDetails.dueDate, "—") },
+          {
+            label: "Blocks check-in",
+            value: fineDetails.blocksCheckIn ? "Yes" : "No",
+          },
+        ] : []}
+      />
     </Box>
   );
 }

@@ -1,674 +1,579 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Box,
   Button,
   Card,
   CardContent,
-  Checkbox,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   FormControlLabel,
+  Grid,
   Snackbar,
-  Stack,
   Switch,
   TextField,
   Typography,
 } from "@mui/material";
 
-const initialSettings = {
-  companyName: "Smart WorkSpace",
-  companyEmail: "info@smartworkspace.com",
-  companyPhone: "+20 100 000 0000",
-  website: "www.smartworkspace.com",
-  timezone: "Africa/Cairo",
-  currency: "EGP",
-  workDays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-  startTime: "09:00",
-  endTime: "17:00",
-  gracePeriod: 15,
-  overtimeRequiresApproval: true,
-  trackAttendance: true,
-  emailNotifications: true,
-  attendanceAlerts: true,
-  systemAnnouncements: true,
+import PageHeader from "../../../components/common/PageHeader";
+import companySettingService, {
+  fromTimeSpan,
+  toTimeSpan,
+} from "../../../services/companySettingService";
+
+// Mirrors CompanySettingRequest on the backend, field for field.
+const emptySettings = {
+  workStartTime: "08:00",
+  workEndTime: "17:00",
+  blueWindowMinutes: 60,
+  greenCardsPerEarlyArrival: 1,
+  blueCardsPerLateArrival: 1,
+  blackCardsPerLateArrival: 1,
+  blackCardsPerAbsence: 3,
+  monthlyApprovedLeaveDays: 3,
+  greenForReward: 65,
+  blueForFine: 60,
+  blackForFine: 30,
+  rewardAmount: 700,
+  blueFineAmount: 1000,
+  blackFineAmount: 1500,
+  requireFinePaymentBeforeCheckIn: true,
+  enableOvertime: true,
+  overtimeMultiplier: 1.5,
+  holidayOvertimeMultiplier: 2,
+  overtimeBaseRatePerHour: 0,
+  workingHoursPerDay: 8,
+  maxOvertimeMinutes: 240,
 };
 
-const SETTINGS_STORAGE_KEY = "smart-workspace-company-settings";
+const toForm = (record) => ({
+  workStartTime: fromTimeSpan(record.workStartTime),
+  workEndTime: fromTimeSpan(record.workEndTime),
+  blueWindowMinutes: record.blueWindowMinutes ?? 0,
+  greenCardsPerEarlyArrival: record.greenCardsPerEarlyArrival ?? 0,
+  blueCardsPerLateArrival: record.blueCardsPerLateArrival ?? 0,
+  blackCardsPerLateArrival: record.blackCardsPerLateArrival ?? 0,
+  blackCardsPerAbsence: record.blackCardsPerAbsence ?? 0,
+  monthlyApprovedLeaveDays: record.monthlyApprovedLeaveDays ?? 0,
+  greenForReward: record.greenForReward ?? 0,
+  blueForFine: record.blueForFine ?? 0,
+  blackForFine: record.blackForFine ?? 0,
+  rewardAmount: record.rewardAmount ?? 0,
+  blueFineAmount: record.blueFineAmount ?? 0,
+  blackFineAmount: record.blackFineAmount ?? 0,
+  requireFinePaymentBeforeCheckIn:
+    record.requireFinePaymentBeforeCheckIn ?? true,
+  enableOvertime: record.enableOvertime ?? false,
+  overtimeMultiplier: record.overtimeMultiplier ?? 1,
+  holidayOvertimeMultiplier: record.holidayOvertimeMultiplier ?? 1,
+  overtimeBaseRatePerHour: record.overtimeBaseRatePerHour ?? 0,
+  workingHoursPerDay: record.workingHoursPerDay ?? 8,
+  maxOvertimeMinutes: record.maxOvertimeMinutes ?? 0,
+});
 
-const getInitialSettings = () => {
-  try {
-    const savedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
+const toRequest = (form) => ({
+  workStartTime: toTimeSpan(form.workStartTime),
+  workEndTime: toTimeSpan(form.workEndTime),
+  blueWindowMinutes: Number(form.blueWindowMinutes) || 0,
+  greenCardsPerEarlyArrival: Number(form.greenCardsPerEarlyArrival) || 0,
+  blueCardsPerLateArrival: Number(form.blueCardsPerLateArrival) || 0,
+  blackCardsPerLateArrival: Number(form.blackCardsPerLateArrival) || 0,
+  blackCardsPerAbsence: Number(form.blackCardsPerAbsence) || 0,
+  monthlyApprovedLeaveDays: Number(form.monthlyApprovedLeaveDays) || 0,
+  greenForReward: Number(form.greenForReward) || 0,
+  blueForFine: Number(form.blueForFine) || 0,
+  blackForFine: Number(form.blackForFine) || 0,
+  rewardAmount: Number(form.rewardAmount) || 0,
+  blueFineAmount: Number(form.blueFineAmount) || 0,
+  blackFineAmount: Number(form.blackFineAmount) || 0,
+  requireFinePaymentBeforeCheckIn: Boolean(
+    form.requireFinePaymentBeforeCheckIn
+  ),
+  enableOvertime: Boolean(form.enableOvertime),
+  overtimeMultiplier: Number(form.overtimeMultiplier) || 0,
+  holidayOvertimeMultiplier: Number(form.holidayOvertimeMultiplier) || 0,
+  overtimeBaseRatePerHour: Number(form.overtimeBaseRatePerHour) || 0,
+  workingHoursPerDay: Number(form.workingHoursPerDay) || 0,
+  maxOvertimeMinutes: Number(form.maxOvertimeMinutes) || 0,
+});
 
-    if (savedSettings) {
-      return {
-        ...initialSettings,
-        ...JSON.parse(savedSettings),
-      };
-    }
-  } catch (error) {
-    console.error("Failed to load company settings:", error);
-  }
+const numberField = (
+  label,
+  field,
+  form,
+  handleChange,
+  { step = 1, ...rest } = {}
+) => (
+  <TextField
+    fullWidth
+    size="small"
+    type="number"
+    label={label}
+    value={form[field]}
+    onChange={(e) => handleChange(field, e.target.value)}
+    inputProps={{ step, min: 0, ...rest }}
+  />
+);
 
-  return { ...initialSettings };
-};
+function SectionCard({ title, subtitle, children }) {
+  return (
+    <Card
+      elevation={0}
+      sx={{
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 3,
+        mb: 3,
+      }}
+    >
+      <CardContent>
+        <Typography variant="h6" fontWeight={700} mb={0.5}>
+          {title}
+        </Typography>
 
-const workDaysOptions = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+        <Typography variant="body2" color="text.secondary" mb={2.5}>
+          {subtitle}
+        </Typography>
+
+        <Grid container spacing={2}>
+          {children}
+        </Grid>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function CompanySettings() {
-  const [settings, setSettings] = useState(getInitialSettings);
-  const [savedSettings, setSavedSettings] = useState(getInitialSettings);
-
+  const [settingsId, setSettingsId] = useState(null);
+  const [form, setForm] = useState(emptySettings);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
     severity: "success",
   });
 
-  const handleChange = (field, value) => {
-    setSettings((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
-  const handleWorkDayChange = (day) => {
-    setSettings((prev) => {
-      const isSelected = prev.workDays.includes(day);
-
-      return {
-        ...prev,
-        workDays: isSelected
-          ? prev.workDays.filter((item) => item !== day)
-          : [...prev.workDays, day],
-      };
-    });
-  };
-
-  const handleSave = () => {
-    if (!settings.companyName.trim()) {
-      setSnackbar({
-        open: true,
-        message: "Company name is required.",
-        severity: "error",
-      });
-      return;
-    }
-
-    if (!settings.companyEmail.trim()) {
-      setSnackbar({
-        open: true,
-        message: "Company email is required.",
-        severity: "error",
-      });
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(settings.companyEmail)) {
-      setSnackbar({
-        open: true,
-        message: "Please enter a valid company email.",
-        severity: "error",
-      });
-      return;
-    }
-
-    if (settings.workDays.length === 0) {
-      setSnackbar({
-        open: true,
-        message: "Please select at least one working day.",
-        severity: "error",
-      });
-      return;
-    }
-
-    if (settings.startTime >= settings.endTime) {
-      setSnackbar({
-        open: true,
-        message: "End time must be later than start time.",
-        severity: "error",
-      });
-      return;
-    }
-
-    if (
-      !Number.isFinite(Number(settings.gracePeriod)) ||
-      Number(settings.gracePeriod) < 0
-    ) {
-      setSnackbar({
-        open: true,
-        message: "Grace period must be a valid non-negative number.",
-        severity: "error",
-      });
-      return;
-    }
-
-    const updatedSettings = {
-      ...settings,
-      companyName: settings.companyName.trim(),
-      companyEmail: settings.companyEmail.trim(),
-      gracePeriod: Number(settings.gracePeriod),
-      workDays: [...settings.workDays],
-    };
+  const loadSettings = useCallback(async () => {
+    setLoading(true);
 
     try {
-      localStorage.setItem(
-        SETTINGS_STORAGE_KEY,
-        JSON.stringify(updatedSettings)
-      );
+      const records = await companySettingService.getAll();
+      const first = Array.isArray(records) ? records[0] : null;
 
-      setSettings(updatedSettings);
-      setSavedSettings(updatedSettings);
+      if (first) {
+        setSettingsId(first.id ?? first.Id ?? null);
+        setForm(toForm(first));
+      } else {
+        setSettingsId(null);
+        setForm(emptySettings);
+      }
+
+      setError("");
+    } catch (loadError) {
+      setError(
+        loadError.message || "Failed to load the company settings."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadSettings();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadSettings]);
+
+  const handleChange = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+
+    try {
+      if (settingsId) {
+        await companySettingService.update(settingsId, toRequest(form));
+      } else {
+        await companySettingService.create(toRequest(form));
+      }
 
       setSnackbar({
         open: true,
-        message: "Company settings saved in this browser only.",
+        message: "Company settings saved.",
         severity: "success",
       });
-    } catch (error) {
-      console.error("Failed to save company settings:", error);
 
+      loadSettings();
+    } catch (saveError) {
       setSnackbar({
         open: true,
-        message: "Failed to save settings. Please try again.",
+        message: saveError.message || "Failed to save the company settings.",
         severity: "error",
       });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleReset = () => {
-    const restoredSettings = {
-      ...savedSettings,
-      workDays: [...savedSettings.workDays],
-    };
+  const handleDelete = async () => {
+    setDeleting(true);
 
-    setSettings(restoredSettings);
-
-    setSnackbar({
-      open: true,
-      message: "Changes have been discarded.",
-      severity: "info",
-    });
-  };
-
-  const handleCloseSnackbar = (_, reason) => {
-    if (reason === "clickaway") return;
-
-    setSnackbar((prev) => ({
-      ...prev,
-      open: false,
-    }));
-  };
-
-  const sectionCardSx = {
-    borderRadius: 3,
-    border: "1px solid",
-    borderColor: "divider",
-    boxShadow: "none",
-  };
-
-  const sectionTitleSx = {
-    fontSize: "1.1rem",
-    fontWeight: 700,
-    mb: 0.5,
-  };
-
-  const sectionDescriptionSx = {
-    color: "text.secondary",
-    fontSize: "0.875rem",
-    mb: 3,
-  };
-
-  const fieldGridSx = {
-    display: "grid",
-    gridTemplateColumns: {
-      xs: "1fr",
-      sm: "repeat(2, minmax(0, 1fr))",
-    },
-    gap: 2.5,
+    try {
+      await companySettingService.remove(settingsId);
+      setDeleteOpen(false);
+      setSnackbar({
+        open: true,
+        message: "Company settings deleted.",
+        severity: "success",
+      });
+      loadSettings();
+    } catch (deleteError) {
+      setDeleteOpen(false);
+      setSnackbar({
+        open: true,
+        message:
+          deleteError.message || "Failed to delete the company settings.",
+        severity: "error",
+      });
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 } }}>
-      {/* Page Header */}
-      <Box
-        sx={{
-          mb: 3,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
-          flexDirection: { xs: "column", sm: "row" },
-          gap: 2,
-        }}
-      >
-        <Box>
-          <Typography variant="h5" fontWeight={700}>
-            Company Settings
-          </Typography>
+    <Box sx={{ pb: 4 }}>
+      <PageHeader
+        title="Company Settings"
+        subtitle="Attendance rules, card thresholds, fines and overtime policy."
+      />
 
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Manage your company information and workspace preferences.
-          </Typography>
+      {loading ? (
+        <Box py={6} display="flex" justifyContent="center">
+          <CircularProgress size={30} />
         </Box>
-      </Box>
-
-      <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: the backend has no endpoint for these company settings
-        yet. Changes are kept in this browser and are not shared with other
-        users.
-      </Alert>
-
-      <Stack spacing={3}>
-        {/* Company Information */}
-        <Card sx={sectionCardSx}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography sx={sectionTitleSx}>
-              Company Information
-            </Typography>
-
-            <Typography sx={sectionDescriptionSx}>
-              Update your company's basic information and contact details.
-            </Typography>
-
-            <Box sx={fieldGridSx}>
-              <TextField
-                fullWidth
-                label="Company Name"
-                value={settings.companyName}
-                onChange={(e) =>
-                  handleChange("companyName", e.target.value)
-                }
-              />
-
-              <TextField
-                fullWidth
-                label="Company Email"
-                type="email"
-                value={settings.companyEmail}
-                onChange={(e) =>
-                  handleChange("companyEmail", e.target.value)
-                }
-              />
-
-              <TextField
-                fullWidth
-                label="Company Phone"
-                value={settings.companyPhone}
-                onChange={(e) =>
-                  handleChange("companyPhone", e.target.value)
-                }
-              />
-
-              <TextField
-                fullWidth
-                label="Website"
-                value={settings.website}
-                onChange={(e) =>
-                  handleChange("website", e.target.value)
-                }
-              />
-            </Box>
-          </CardContent>
-        </Card>
-
-        {/* Regional Settings */}
-        <Card sx={sectionCardSx}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography sx={sectionTitleSx}>
-              Regional Settings
-            </Typography>
-
-            <Typography sx={sectionDescriptionSx}>
-              Configure your company's timezone and preferred currency.
-            </Typography>
-
-            <Box sx={fieldGridSx}>
-              <TextField
-                fullWidth
-                label="Timezone"
-                value={settings.timezone}
-                onChange={(e) =>
-                  handleChange("timezone", e.target.value)
-                }
-              />
-
-              <TextField
-                fullWidth
-                label="Currency"
-                value={settings.currency}
-                onChange={(e) =>
-                  handleChange("currency", e.target.value)
-                }
-              />
-            </Box>
-          </CardContent>
-        </Card>
-
-        {/* Working Hours */}
-        <Card sx={sectionCardSx}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography sx={sectionTitleSx}>
-              Working Hours
-            </Typography>
-
-            <Typography sx={sectionDescriptionSx}>
-              Set your company's official working days and hours.
-            </Typography>
-
-            <Typography fontWeight={600} sx={{ mb: 1.5 }}>
-              Working Days
-            </Typography>
-
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "repeat(2, 1fr)",
-                  sm: "repeat(4, 1fr)",
-                },
-                gap: 1,
-                mb: 3,
-              }}
-            >
-              {workDaysOptions.map((day) => (
-                <FormControlLabel
-                  key={day}
-                  control={
-                    <Checkbox
-                      checked={settings.workDays.includes(day)}
-                      onChange={() => handleWorkDayChange(day)}
-                    />
-                  }
-                  label={day}
-                />
-              ))}
-            </Box>
-
-            <Divider sx={{ mb: 3 }} />
-
-            <Typography fontWeight={600} sx={{ mb: 1.5 }}>
-              Daily Working Hours
-            </Typography>
-
-            <Box sx={fieldGridSx}>
-              <TextField
-                fullWidth
-                label="Start Time"
-                type="time"
-                value={settings.startTime}
-                onChange={(e) =>
-                  handleChange("startTime", e.target.value)
-                }
-                slotProps={{
-                  inputLabel: { shrink: true },
-                }}
-              />
-
-              <TextField
-                fullWidth
-                label="End Time"
-                type="time"
-                value={settings.endTime}
-                onChange={(e) =>
-                  handleChange("endTime", e.target.value)
-                }
-                slotProps={{
-                  inputLabel: { shrink: true },
-                }}
-              />
-            </Box>
-          </CardContent>
-        </Card>
-
-        {/* Attendance Rules */}
-        <Card sx={sectionCardSx}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography sx={sectionTitleSx}>
-              Attendance Rules
-            </Typography>
-
-            <Typography sx={sectionDescriptionSx}>
-              Configure attendance tracking and overtime policies.
-            </Typography>
-
-            <Stack spacing={2}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography fontWeight={600}>
-                    Track Attendance
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Enable attendance tracking for employees.
-                  </Typography>
-                </Box>
-
-                <Switch
-                  checked={settings.trackAttendance}
-                  onChange={(e) =>
-                    handleChange("trackAttendance", e.target.checked)
-                  }
-                />
-              </Box>
-
-              <Divider />
-
-              <Box>
-                <Typography fontWeight={600} sx={{ mb: 1 }}>
-                  Grace Period (Minutes)
-                </Typography>
-
-                <TextField
-                  fullWidth
-                  type="number"
-                  value={settings.gracePeriod}
-                  onChange={(e) =>
-                    handleChange(
-                      "gracePeriod",
-                      Math.max(0, Number(e.target.value))
-                    )
-                  }
-                  inputProps={{ min: 0 }}
-                  helperText="Allowed delay before an employee is marked as late."
-                />
-              </Box>
-
-              <Divider />
-
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography fontWeight={600}>
-                    Overtime Requires Approval
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Require approval before recording overtime hours.
-                  </Typography>
-                </Box>
-
-                <Switch
-                  checked={settings.overtimeRequiresApproval}
-                  onChange={(e) =>
-                    handleChange(
-                      "overtimeRequiresApproval",
-                      e.target.checked
-                    )
-                  }
-                />
-              </Box>
-            </Stack>
-          </CardContent>
-        </Card>
-
-        {/* Notifications */}
-        <Card sx={sectionCardSx}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography sx={sectionTitleSx}>
-              Notifications
-            </Typography>
-
-            <Typography sx={sectionDescriptionSx}>
-              Manage company notification preferences.
-            </Typography>
-
-            <Stack spacing={2}>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography fontWeight={600}>
-                    Email Notifications
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Enable email notifications for company updates.
-                  </Typography>
-                </Box>
-
-                <Switch
-                  checked={settings.emailNotifications}
-                  onChange={(e) =>
-                    handleChange("emailNotifications", e.target.checked)
-                  }
-                />
-              </Box>
-
-              <Divider />
-
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography fontWeight={600}>
-                    Attendance Alerts
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Receive notifications about attendance activities.
-                  </Typography>
-                </Box>
-
-                <Switch
-                  checked={settings.attendanceAlerts}
-                  onChange={(e) =>
-                    handleChange("attendanceAlerts", e.target.checked)
-                  }
-                />
-              </Box>
-
-              <Divider />
-
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 2,
-                }}
-              >
-                <Box>
-                  <Typography fontWeight={600}>
-                    System Announcements
-                  </Typography>
-
-                  <Typography variant="body2" color="text.secondary">
-                    Receive important system announcements.
-                  </Typography>
-                </Box>
-
-                <Switch
-                  checked={settings.systemAnnouncements}
-                  onChange={(e) =>
-                    handleChange(
-                      "systemAnnouncements",
-                      e.target.checked
-                    )
-                  }
-                />
-              </Box>
-            </Stack>
-          </CardContent>
-        </Card>
-
-        {/* Actions */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "flex-end",
-            gap: 2,
-            flexWrap: "wrap",
-            pb: 2,
-          }}
+      ) : error ? (
+        <Alert
+          severity="error"
+          sx={{ borderRadius: 2 }}
+          action={
+            <Button color="inherit" size="small" onClick={loadSettings}>
+              Retry
+            </Button>
+          }
         >
-          <Button
-            variant="outlined"
-            color="inherit"
-            onClick={handleReset}
+          {error}
+        </Alert>
+      ) : (
+        <>
+          {!settingsId && (
+            <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+              No company settings record exists yet. Saving this form creates
+              the first one.
+            </Alert>
+          )}
+
+          <SectionCard
+            title="Attendance"
+            subtitle="Official work hours and the grace window before a late arrival becomes a blue card."
           >
-            Discard Changes
-          </Button>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="time"
+                label="Work start time"
+                value={form.workStartTime}
+                onChange={(e) => handleChange("workStartTime", e.target.value)}
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              <TextField
+                fullWidth
+                size="small"
+                type="time"
+                label="Work end time"
+                value={form.workEndTime}
+                onChange={(e) => handleChange("workEndTime", e.target.value)}
+                InputLabelProps={{ shrink: true }}
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Blue window (minutes)",
+                "blueWindowMinutes",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Working hours per day",
+                "workingHoursPerDay",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Approved leave days / month",
+                "monthlyApprovedLeaveDays",
+                form,
+                handleChange
+              )}
+            </Grid>
+          </SectionCard>
+
+          <SectionCard
+            title="Cards per event"
+            subtitle="How many cards each attendance event issues."
+          >
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Green per early arrival",
+                "greenCardsPerEarlyArrival",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Blue per late arrival",
+                "blueCardsPerLateArrival",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Black per very late arrival",
+                "blackCardsPerLateArrival",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Black per absence",
+                "blackCardsPerAbsence",
+                form,
+                handleChange
+              )}
+            </Grid>
+          </SectionCard>
+
+          <SectionCard
+            title="Rewards and fines"
+            subtitle="Card counts that trigger a reward or a fine, and the amounts."
+          >
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Green cards for reward",
+                "greenForReward",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Blue cards for fine",
+                "blueForFine",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Black cards for fine",
+                "blackForFine",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Reward amount",
+                "rewardAmount",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Blue fine amount",
+                "blueFineAmount",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Black fine amount",
+                "blackFineAmount",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={form.requireFinePaymentBeforeCheckIn}
+                    onChange={(e) =>
+                      handleChange(
+                        "requireFinePaymentBeforeCheckIn",
+                        e.target.checked
+                      )
+                    }
+                  />
+                }
+                label="Block check-in until unpaid fines are paid"
+              />
+            </Grid>
+          </SectionCard>
+
+          <SectionCard
+            title="Overtime"
+            subtitle="Whether overtime is enabled and how it is paid."
+          >
+            <Grid size={{ xs: 12 }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={form.enableOvertime}
+                    onChange={(e) =>
+                      handleChange("enableOvertime", e.target.checked)
+                    }
+                  />
+                }
+                label="Enable overtime"
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Overtime multiplier",
+                "overtimeMultiplier",
+                form,
+                handleChange,
+                { step: 0.1 }
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Holiday overtime multiplier",
+                "holidayOvertimeMultiplier",
+                form,
+                handleChange,
+                { step: 0.1 }
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Base rate per hour",
+                "overtimeBaseRatePerHour",
+                form,
+                handleChange
+              )}
+            </Grid>
+
+            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+              {numberField(
+                "Max overtime minutes",
+                "maxOvertimeMinutes",
+                form,
+                handleChange
+              )}
+            </Grid>
+          </SectionCard>
+
+          <Divider sx={{ mb: 3 }} />
+
+          <Box display="flex" gap={1.5} justifyContent="flex-end">
+            {settingsId && (
+              <Button
+                color="error"
+                variant="outlined"
+                onClick={() => setDeleteOpen(true)}
+                sx={{ textTransform: "none" }}
+              >
+                Delete settings
+              </Button>
+            )}
+
+            <Button
+              variant="contained"
+              onClick={handleSave}
+              disabled={saving}
+              sx={{ textTransform: "none" }}
+            >
+              {saving
+                ? "Saving..."
+                : settingsId
+                  ? "Save changes"
+                  : "Create settings"}
+            </Button>
+          </Box>
+        </>
+      )}
+
+      <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
+        <DialogTitle>Delete company settings?</DialogTitle>
+
+        <DialogContent>
+          <Typography fontSize={13} color="text.secondary">
+            This removes the current company settings record. Attendance,
+            cards, fines and overtime will fall back to no configuration until
+            a new record is created.
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setDeleteOpen(false)}>Cancel</Button>
 
           <Button
+            color="error"
             variant="contained"
-            onClick={handleSave}
+            onClick={handleDelete}
+            disabled={deleting}
           >
-            Save Changes
+            {deleting ? "Deleting..." : "Delete"}
           </Button>
-        </Box>
-      </Stack>
+        </DialogActions>
+      </Dialog>
 
-      {/* Snackbar */}
       <Snackbar
         open={snackbar.open}
-        autoHideDuration={3500}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{
-          vertical: "bottom",
-          horizontal: "right",
-        }}
-      >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbar.severity}
-          variant="filled"
-          sx={{ width: "100%" }}
-        >
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+        autoHideDuration={3000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        message={snackbar.message}
+      />
     </Box>
   );
 }

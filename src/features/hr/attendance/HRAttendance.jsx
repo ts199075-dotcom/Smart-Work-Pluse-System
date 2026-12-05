@@ -10,6 +10,7 @@ export default function HRAttendance() {
       subtitle="Review employee attendance records and statuses."
       notice="Records come from the backend. HR can view attendance but cannot delete records."
       fetchRecords={hrService.getAttendanceRecords}
+      fetchRecordById={hrService.getAttendanceRecordById}
       allowDelete={false}
     />
   );

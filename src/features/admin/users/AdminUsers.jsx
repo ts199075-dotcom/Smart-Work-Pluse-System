@@ -37,6 +37,7 @@ import {
   PersonOffOutlined,
   SearchRounded,
   EditOutlined,
+  PaidOutlined,
   DeleteOutlineRounded,
   CheckCircleOutlineRounded,
   BlockOutlined,
@@ -582,6 +583,63 @@ export default function AdminUsers() {
   };
 
   // ==============================
+  // Basic Salary (HR and Finance only)
+  // ==============================
+
+  const [salaryUser, setSalaryUser] = useState(null);
+  const [salaryAmount, setSalaryAmount] = useState("");
+  const [salarySaving, setSalarySaving] = useState(false);
+
+  const handleOpenSalary = (user) => {
+    setSalaryUser(user);
+    setSalaryAmount(user.basicSalary ? String(user.basicSalary) : "");
+  };
+
+  const handleSaveSalary = async () => {
+    const amount = Number(salaryAmount);
+
+    if (!salaryAmount || Number.isNaN(amount) || amount < 0) {
+      setSnackbar({
+        open: true,
+        message: "Enter a valid salary amount.",
+        severity: "error",
+      });
+      return;
+    }
+
+    setSalarySaving(true);
+
+    try {
+      await adminService.setBasicSalary(salaryUser.id, amount);
+
+      setEmployees((previous) =>
+        previous.map((employee) =>
+          employee.id === salaryUser.id
+            ? { ...employee, basicSalary: amount }
+            : employee
+        )
+      );
+
+      setSalaryUser(null);
+      setSnackbar({
+        open: true,
+        message: `Basic salary for ${salaryUser.name} set to ${amount}.`,
+        severity: "success",
+      });
+    } catch (salaryError) {
+      console.error("Failed to set the basic salary:", salaryError);
+
+      setSnackbar({
+        open: true,
+        message: salaryError.message || "Failed to set the basic salary.",
+        severity: "error",
+      });
+    } finally {
+      setSalarySaving(false);
+    }
+  };
+
+  // ==============================
   // Delete User
   // ==============================
 
@@ -1044,6 +1102,18 @@ export default function AdminUsers() {
                             </span>
                           </Tooltip>
 
+                          {(user.role === "hr" || user.role === "finance") && (
+                            <Tooltip title="Set basic salary">
+                              <IconButton
+                                size="small"
+                                onClick={() => handleOpenSalary(user)}
+                                sx={{ color: "#7C3AED" }}
+                              >
+                                <PaidOutlined fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                          )}
+
                           <Tooltip
                             title="Delete User"
                           >
@@ -1115,6 +1185,77 @@ export default function AdminUsers() {
       />
 
       {/* Delete Confirmation */}
+
+      <Dialog
+
+        open={Boolean(salaryUser)}
+
+        onClose={() => setSalaryUser(null)}
+
+        maxWidth="xs"
+
+        fullWidth
+
+      >
+
+        <DialogTitle>Set basic salary</DialogTitle>
+
+
+        <DialogContent>
+
+          <Typography fontSize={13} color="text.secondary" mb={2}>
+
+            Set the basic salary for {salaryUser?.name}. Only HR and Finance
+
+            accounts can be given a basic salary here.
+
+          </Typography>
+
+
+          <TextField
+
+            fullWidth
+
+            size="small"
+
+            type="number"
+
+            label="Basic salary"
+
+            value={salaryAmount}
+
+            onChange={(event) => setSalaryAmount(event.target.value)}
+
+            inputProps={{ min: 0 }}
+
+          />
+
+        </DialogContent>
+
+
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+
+          <Button onClick={() => setSalaryUser(null)}>Cancel</Button>
+
+
+          <Button
+
+            variant="contained"
+
+            onClick={handleSaveSalary}
+
+            disabled={salarySaving}
+
+          >
+
+            {salarySaving ? "Saving..." : "Save salary"}
+
+          </Button>
+
+        </DialogActions>
+
+      </Dialog>
+
 
       <Dialog
         open={deleteDialogOpen}

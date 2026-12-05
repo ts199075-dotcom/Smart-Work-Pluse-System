@@ -10,6 +10,7 @@ export default function HRFinesRewards() {
       subtitle="Review attendance cards and cancel cards that were issued by mistake."
       notice="Cards come from the backend. Fines and rewards are not available to HR yet: the backend has no HR endpoint for them."
       fetchCards={hrService.getCards}
+      fetchCardById={hrService.getCardById}
       showFines={false}
       onCancelCard={hrService.cancelCard}
     />
