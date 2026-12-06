@@ -52,7 +52,6 @@ import AdminRoles from "./features/admin/roles/AdminRoles";
 import AdminProjects from "./features/admin/projects/AdminProjects";
 import CompanyAnalytics from "./features/admin/analytics/CompanyAnalytics";
 import CompanySettings from "./features/admin/settings/CompanySettings";
-import AuditLogs from "./features/admin/audit-logs/AuditLogs";
 import AdminAttendance from "./features/admin/attendance/AdminAttendance";
 import AdminDisciplinary from "./features/admin/disciplinary/AdminDisciplinary";
 
@@ -136,7 +135,6 @@ function getPageByRole(
       case "/settings": return <CompanySettings />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
-      case "/audit-logs": return <AuditLogs />;
       default: return <PlaceholderPage title={label} />;
     }
   }
