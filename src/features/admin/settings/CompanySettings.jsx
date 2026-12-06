@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+
 import {
   Alert,
   Box,
   Button,
   Card,
   CardContent,
+  Chip,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -12,18 +14,25 @@ import {
   DialogTitle,
   Divider,
   FormControlLabel,
-  Grid,
   Snackbar,
+  Stack,
   Switch,
   TextField,
   Typography,
 } from "@mui/material";
+
+import {
+  AddRounded,
+  DeleteOutlineRounded,
+  EditRounded,
+} from "@mui/icons-material";
 
 import PageHeader from "../../../components/common/PageHeader";
 import companySettingService, {
   fromTimeSpan,
   toTimeSpan,
 } from "../../../services/companySettingService";
+import { formatCurrency } from "../../../utils/formatters";
 
 // Mirrors CompanySettingRequest on the backend, field for field.
 const emptySettings = {
@@ -49,6 +58,91 @@ const emptySettings = {
   workingHoursPerDay: 8,
   maxOvertimeMinutes: 240,
 };
+
+// The summary and the edit form share these groups, so the page looks the same
+// before and after pressing Edit.
+const sections = [
+  {
+    title: "Attendance",
+    subtitle:
+      "Official work hours and the grace window before a late arrival becomes a blue card.",
+    fields: [
+      { key: "workStartTime", label: "Work start time", type: "time" },
+      { key: "workEndTime", label: "Work end time", type: "time" },
+      { key: "blueWindowMinutes", label: "Blue window", type: "minutes" },
+      { key: "workingHoursPerDay", label: "Working hours per day", type: "hours" },
+      {
+        key: "monthlyApprovedLeaveDays",
+        label: "Approved leave days / month",
+        type: "days",
+      },
+    ],
+  },
+  {
+    title: "Cards per event",
+    subtitle: "How many cards each attendance event issues.",
+    fields: [
+      {
+        key: "greenCardsPerEarlyArrival",
+        label: "Green per early arrival",
+        type: "cards",
+      },
+      {
+        key: "blueCardsPerLateArrival",
+        label: "Blue per late arrival",
+        type: "cards",
+      },
+      {
+        key: "blackCardsPerLateArrival",
+        label: "Black per very late arrival",
+        type: "cards",
+      },
+      { key: "blackCardsPerAbsence", label: "Black per absence", type: "cards" },
+    ],
+  },
+  {
+    title: "Rewards and fines",
+    subtitle: "Card counts that trigger a reward or a fine, and the amounts.",
+    fields: [
+      { key: "greenForReward", label: "Green cards for reward", type: "cards" },
+      { key: "blueForFine", label: "Blue cards for fine", type: "cards" },
+      { key: "blackForFine", label: "Black cards for fine", type: "cards" },
+      { key: "rewardAmount", label: "Reward amount", type: "money" },
+      { key: "blueFineAmount", label: "Blue fine amount", type: "money" },
+      { key: "blackFineAmount", label: "Black fine amount", type: "money" },
+      {
+        key: "requireFinePaymentBeforeCheckIn",
+        label: "Block check-in until unpaid fines are paid",
+        type: "boolean",
+        wide: true,
+      },
+    ],
+  },
+  {
+    title: "Overtime",
+    subtitle: "Whether overtime is enabled and how it is paid.",
+    fields: [
+      {
+        key: "enableOvertime",
+        label: "Overtime",
+        type: "boolean",
+        wide: true,
+      },
+      { key: "overtimeMultiplier", label: "Overtime multiplier", type: "multiplier" },
+      {
+        key: "holidayOvertimeMultiplier",
+        label: "Holiday overtime multiplier",
+        type: "multiplier",
+      },
+      {
+        key: "overtimeBaseRatePerHour",
+        label: "Base rate per hour",
+        type: "money",
+      },
+      { key: "maxOvertimeMinutes", label: "Max overtime", type: "minutes" },
+    ],
+  },
+];
 
 const toForm = (record) => ({
   workStartTime: fromTimeSpan(record.workStartTime),
@@ -101,25 +195,61 @@ const toRequest = (form) => ({
   maxOvertimeMinutes: Number(form.maxOvertimeMinutes) || 0,
 });
 
-const numberField = (
-  label,
-  field,
-  form,
-  handleChange,
-  { step = 1, ...rest } = {}
-) => (
-  <TextField
-    fullWidth
-    size="small"
-    type="number"
-    label={label}
-    value={form[field]}
-    onChange={(e) => handleChange(field, e.target.value)}
-    inputProps={{ step, min: 0, ...rest }}
-  />
-);
+// Read-only value for one field, formatted by its type.
+const renderValue = (field, record) => {
+  const raw = record[field.key];
 
-function SectionCard({ title, subtitle, children }) {
+  switch (field.type) {
+    case "time":
+      return fromTimeSpan(raw) || "—";
+
+    case "minutes":
+      return raw === null || raw === undefined ? "—" : `${raw} minutes`;
+
+    case "hours":
+      return raw === null || raw === undefined ? "—" : `${raw} hours`;
+
+    case "days":
+      return raw === null || raw === undefined ? "—" : `${raw} days`;
+
+    case "cards":
+      return raw === null || raw === undefined
+        ? "—"
+        : `${raw} ${Number(raw) === 1 ? "card" : "cards"}`;
+
+    case "money":
+      return formatCurrency(raw);
+
+    case "multiplier":
+      return raw === null || raw === undefined ? "—" : `${raw}×`;
+
+    case "boolean":
+      return (
+        <Chip
+          size="small"
+          label={raw ? "Yes" : "No"}
+          color={raw ? "success" : "default"}
+          variant={raw ? "filled" : "outlined"}
+          sx={{ fontWeight: 600, height: 22 }}
+        />
+      );
+
+    default:
+      return raw === null || raw === undefined || raw === "" ? "—" : String(raw);
+  }
+};
+
+const summaryGrid = {
+  display: "grid",
+  gridTemplateColumns: {
+    xs: "1fr",
+    sm: "repeat(2, 1fr)",
+    md: "repeat(3, 1fr)",
+  },
+  gap: 2.5,
+};
+
+function SettingsCard({ title, subtitle, children }) {
   return (
     <Card
       elevation={0}
@@ -131,7 +261,7 @@ function SectionCard({ title, subtitle, children }) {
       }}
     >
       <CardContent>
-        <Typography variant="h6" fontWeight={700} mb={0.5}>
+        <Typography variant="h6" fontWeight={700}>
           {title}
         </Typography>
 
@@ -139,20 +269,122 @@ function SectionCard({ title, subtitle, children }) {
           {subtitle}
         </Typography>
 
-        <Box sx={{ pt: 1 }}>
-          <Grid container spacing={2}>
-            {children}
-          </Grid>
-        </Box>
+        <Box sx={{ pt: 1.5 }}>{children}</Box>
       </CardContent>
     </Card>
   );
 }
 
+function SettingsSummary({ record }) {
+  return (
+    <>
+      {sections.map((section) => (
+        <SettingsCard
+          key={section.title}
+          title={section.title}
+          subtitle={section.subtitle}
+        >
+          <Box sx={summaryGrid}>
+            {section.fields.map((field) => (
+              <Box
+                key={field.key}
+                sx={field.wide ? { gridColumn: { sm: "1 / -1" } } : undefined}
+              >
+                <Typography
+                  fontSize={11}
+                  fontWeight={700}
+                  color="text.secondary"
+                  letterSpacing={0.4}
+                  textTransform="uppercase"
+                  mb={0.6}
+                >
+                  {field.label}
+                </Typography>
+
+                <Box fontSize={14} fontWeight={600} color="#172B4D">
+                  {renderValue(field, record)}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </SettingsCard>
+      ))}
+    </>
+  );
+}
+
+function SettingsForm({ form, handleChange }) {
+  const numberField = (label, field, { step = 1 } = {}) => (
+    <TextField
+      fullWidth
+      size="small"
+      type="number"
+      label={label}
+      value={form[field]}
+      onChange={(e) => handleChange(field, e.target.value)}
+      slotProps={{ htmlInput: { step, min: 0 } }}
+    />
+  );
+
+  const timeField = (label, field) => (
+    <TextField
+      fullWidth
+      size="small"
+      type="time"
+      label={label}
+      value={form[field]}
+      onChange={(e) => handleChange(field, e.target.value)}
+      slotProps={{ inputLabel: { shrink: true } }}
+    />
+  );
+
+  const switchField = (label, field) => (
+    <FormControlLabel
+      control={
+        <Switch
+          checked={Boolean(form[field])}
+          onChange={(e) => handleChange(field, e.target.checked)}
+        />
+      }
+      label={<Typography fontSize={14}>{label}</Typography>}
+    />
+  );
+
+  return (
+    <>
+      {sections.map((section) => (
+        <SettingsCard
+          key={section.title}
+          title={section.title}
+          subtitle={section.subtitle}
+        >
+          <Box sx={summaryGrid}>
+            {section.fields.map((field) => (
+              <Box
+                key={field.key}
+                sx={field.wide ? { gridColumn: { sm: "1 / -1" } } : undefined}
+              >
+                {field.type === "boolean"
+                  ? switchField(field.label, field.key)
+                  : field.type === "time"
+                    ? timeField(field.label, field.key)
+                    : field.type === "multiplier"
+                      ? numberField(field.label, field.key, { step: 0.1 })
+                      : numberField(field.label, field.key)}
+              </Box>
+            ))}
+          </Box>
+        </SettingsCard>
+      ))}
+    </>
+  );
+}
+
 export default function CompanySettings() {
-  const [settingsId, setSettingsId] = useState(null);
-  const [recordCount, setRecordCount] = useState(0);
+  const [records, setRecords] = useState([]);
+  const [record, setRecord] = useState(null);
   const [form, setForm] = useState(emptySettings);
+  const [mode, setMode] = useState("view");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -168,33 +400,47 @@ export default function CompanySettings() {
     setLoading(true);
 
     try {
-      const response = await companySettingService.getAll();
-      const records = Array.isArray(response) ? response : [];
+      const list = await companySettingService.getAll();
 
       // The rest of the app reads the settings row with Id = 1, so this page
-      // always edits the row with the lowest id instead of whichever row the
+      // works with the row with the lowest id instead of whichever row the
       // list happens to return first.
-      const first =
-        [...records].sort(
-          (left, right) =>
-            Number(left.id ?? left.Id ?? 0) - Number(right.id ?? right.Id ?? 0)
-        )[0] || null;
+      const sorted = [...list].sort(
+        (left, right) =>
+          Number(left.id ?? left.Id ?? 0) - Number(right.id ?? right.Id ?? 0)
+      );
 
-      setRecordCount(records.length);
+      const first = sorted[0] || null;
+      const firstId = first ? first.id ?? first.Id ?? null : null;
 
-      if (first) {
-        setSettingsId(first.id ?? first.Id ?? null);
-        setForm(toForm(first));
-      } else {
-        setSettingsId(null);
+      setRecords(sorted);
+
+      if (!firstId) {
+        setRecord(null);
         setForm(emptySettings);
+        setError("");
+        return;
       }
 
+      // The single-row endpoint is the authoritative read for the row being
+      // shown; if it fails, the list already returned the same fields.
+      let single = null;
+
+      try {
+        single = await companySettingService.getById(firstId);
+      } catch {
+        single = null;
+      }
+
+      const resolved =
+        single && typeof single === "object" ? { ...first, ...single } : first;
+
+      setRecord(resolved);
+      setForm(toForm(resolved));
       setError("");
     } catch (loadError) {
-      setError(
-        loadError.message || "Failed to load the company settings."
-      );
+      setRecord(null);
+      setError(loadError.message || "Failed to load the company settings.");
     } finally {
       setLoading(false);
     }
@@ -212,26 +458,43 @@ export default function CompanySettings() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Saving always updates the existing row. A new row is created only when the
-  // table is empty, so the page can never leave a second row behind that the
-  // rest of the app will not read.
+  const startEdit = () => {
+    if (!record) return;
+
+    setForm(toForm(record));
+    setMode("edit");
+  };
+
+  const startCreate = () => {
+    setForm(emptySettings);
+    setMode("create");
+  };
+
+  const cancelForm = () => {
+    setForm(record ? toForm(record) : emptySettings);
+    setMode("view");
+  };
+
   const handleSave = async () => {
     setSaving(true);
 
     try {
-      if (settingsId) {
-        await companySettingService.update(settingsId, toRequest(form));
+      const recordId = record?.id ?? record?.Id ?? null;
+
+      if (mode === "edit" && recordId) {
+        await companySettingService.update(recordId, toRequest(form));
       } else {
         await companySettingService.create(toRequest(form));
       }
 
+      setMode("view");
       setSnackbar({
         open: true,
         message: "Company settings saved.",
         severity: "success",
       });
 
-      loadSettings();
+      await loadSettings();
     } catch (saveError) {
       setSnackbar({
         open: true,
@@ -244,17 +507,23 @@ export default function CompanySettings() {
   };
 
   const handleDelete = async () => {
+    const recordId = record?.id ?? record?.Id ?? null;
+
+    if (!recordId) return;
+
     setDeleting(true);
 
     try {
-      await companySettingService.remove(settingsId);
+      await companySettingService.remove(recordId);
       setDeleteOpen(false);
+      setMode("view");
       setSnackbar({
         open: true,
         message: "Company settings deleted.",
         severity: "success",
       });
-      loadSettings();
+
+      await loadSettings();
     } catch (deleteError) {
       setDeleteOpen(false);
       setSnackbar({
@@ -268,11 +537,52 @@ export default function CompanySettings() {
     }
   };
 
+  const editing = mode === "edit" || mode === "create";
+
+  const headerAction = editing ? null : record ? (
+    <Stack direction="row" spacing={1.5}>
+      <Button
+        color="error"
+        variant="outlined"
+        startIcon={<DeleteOutlineRounded />}
+        onClick={() => setDeleteOpen(true)}
+        sx={{ textTransform: "none" }}
+      >
+        Delete
+      </Button>
+
+      <Button
+        variant="contained"
+        startIcon={<EditRounded />}
+        onClick={startEdit}
+        sx={{ textTransform: "none" }}
+      >
+        Edit settings
+      </Button>
+    </Stack>
+  ) : (
+    <Button
+      variant="contained"
+      startIcon={<AddRounded />}
+      onClick={startCreate}
+      sx={{ textTransform: "none" }}
+    >
+      Add settings
+    </Button>
+  );
+
   return (
     <Box sx={{ pb: 4 }}>
       <PageHeader
         title="Company Settings"
-        subtitle="Attendance rules, card thresholds, fines and overtime policy."
+        subtitle={
+          editing
+            ? mode === "create"
+              ? "New settings record. Nothing is saved until you press Save."
+              : "Editing the saved settings. Nothing changes until you press Save."
+            : "Attendance rules, card thresholds, fines and overtime policy."
+        }
+        action={headerAction}
       />
 
       {loading ? (
@@ -291,271 +601,24 @@ export default function CompanySettings() {
         >
           {error}
         </Alert>
-      ) : (
+      ) : editing ? (
         <>
-          {!settingsId && (
-            <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-              No company settings record exists yet. Saving this form creates
-              the first one; the app needs that row seeded in the database so a
-              fresh install starts from the right values.
-            </Alert>
-          )}
-
-          {recordCount > 1 && (
-            <Alert
-              severity="warning"
-              sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
-            >
-              {recordCount} company settings rows exist. This page edits the row
-              with the lowest id, which is the one the rest of the app reads, so
-              delete the extra rows to avoid settings that are saved but never
-              used.
-            </Alert>
-          )}
-
-          <SectionCard
-            title="Attendance"
-            subtitle="Official work hours and the grace window before a late arrival becomes a blue card."
-          >
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="time"
-                label="Work start time"
-                value={form.workStartTime}
-                onChange={(e) => handleChange("workStartTime", e.target.value)}
-                InputLabelProps={{ shrink: true }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              <TextField
-                fullWidth
-                size="small"
-                type="time"
-                label="Work end time"
-                value={form.workEndTime}
-                onChange={(e) => handleChange("workEndTime", e.target.value)}
-                InputLabelProps={{ shrink: true }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Blue window (minutes)",
-                "blueWindowMinutes",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Working hours per day",
-                "workingHoursPerDay",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Approved leave days / month",
-                "monthlyApprovedLeaveDays",
-                form,
-                handleChange
-              )}
-            </Grid>
-          </SectionCard>
-
-          <SectionCard
-            title="Cards per event"
-            subtitle="How many cards each attendance event issues."
-          >
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Green per early arrival",
-                "greenCardsPerEarlyArrival",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Blue per late arrival",
-                "blueCardsPerLateArrival",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Black per very late arrival",
-                "blackCardsPerLateArrival",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Black per absence",
-                "blackCardsPerAbsence",
-                form,
-                handleChange
-              )}
-            </Grid>
-          </SectionCard>
-
-          <SectionCard
-            title="Rewards and fines"
-            subtitle="Card counts that trigger a reward or a fine, and the amounts."
-          >
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Green cards for reward",
-                "greenForReward",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Blue cards for fine",
-                "blueForFine",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Black cards for fine",
-                "blackForFine",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Reward amount",
-                "rewardAmount",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Blue fine amount",
-                "blueFineAmount",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Black fine amount",
-                "blackFineAmount",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={form.requireFinePaymentBeforeCheckIn}
-                    onChange={(e) =>
-                      handleChange(
-                        "requireFinePaymentBeforeCheckIn",
-                        e.target.checked
-                      )
-                    }
-                  />
-                }
-                label="Block check-in until unpaid fines are paid"
-              />
-            </Grid>
-          </SectionCard>
-
-          <SectionCard
-            title="Overtime"
-            subtitle="Whether overtime is enabled and how it is paid."
-          >
-            <Grid size={{ xs: 12 }}>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={form.enableOvertime}
-                    onChange={(e) =>
-                      handleChange("enableOvertime", e.target.checked)
-                    }
-                  />
-                }
-                label="Enable overtime"
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Overtime multiplier",
-                "overtimeMultiplier",
-                form,
-                handleChange,
-                { step: 0.1 }
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Holiday overtime multiplier",
-                "holidayOvertimeMultiplier",
-                form,
-                handleChange,
-                { step: 0.1 }
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Base rate per hour",
-                "overtimeBaseRatePerHour",
-                form,
-                handleChange
-              )}
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-              {numberField(
-                "Max overtime minutes",
-                "maxOvertimeMinutes",
-                form,
-                handleChange
-              )}
-            </Grid>
-          </SectionCard>
+          <SettingsForm form={form} handleChange={handleChange} />
 
           <Divider sx={{ mb: 3 }} />
 
-          <Box display="flex" gap={1.5} justifyContent="flex-end">
-            {settingsId && (
-              <Button
-                color="error"
-                variant="outlined"
-                onClick={() => setDeleteOpen(true)}
-                sx={{ textTransform: "none" }}
-              >
-                Delete settings
-              </Button>
-            )}
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{ justifyContent: "flex-end" }}
+          >
+            <Button
+              onClick={cancelForm}
+              disabled={saving}
+              sx={{ textTransform: "none" }}
+            >
+              Cancel
+            </Button>
 
             <Button
               variant="contained"
@@ -565,12 +628,54 @@ export default function CompanySettings() {
             >
               {saving
                 ? "Saving..."
-                : settingsId
-                  ? "Save changes"
-                  : "Create settings"}
+                : mode === "create"
+                  ? "Create settings"
+                  : "Save changes"}
             </Button>
-          </Box>
+          </Stack>
         </>
+      ) : record ? (
+        <>
+          {records.length > 1 && (
+            <Alert
+              severity="warning"
+              sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+            >
+              {records.length} company settings rows exist. This page shows the
+              row with the lowest id, which is the one the rest of the app
+              reads, so delete the extra rows to avoid settings that are saved
+              but never used.
+            </Alert>
+          )}
+
+          <SettingsSummary record={record} />
+        </>
+      ) : (
+        <Card
+          elevation={0}
+          sx={{
+            border: "1px dashed",
+            borderColor: "divider",
+            borderRadius: 3,
+            py: 7,
+            px: 3,
+            textAlign: "center",
+          }}
+        >
+          <Typography fontSize={16} fontWeight={700} color="#17365D">
+            No company settings yet
+          </Typography>
+
+          <Typography
+            fontSize={13.5}
+            color="text.secondary"
+            sx={{ mt: 1, maxWidth: 460, mx: "auto" }}
+          >
+            The backend has no settings record, so attendance, cards, fines and
+            overtime have no configuration to read. Use Add settings above to
+            create the first record.
+          </Typography>
+        </Card>
       )}
 
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>

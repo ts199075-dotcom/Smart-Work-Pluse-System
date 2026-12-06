@@ -21,7 +21,6 @@ import {
   BusinessRounded,
   AssessmentRounded,
   SettingsRounded,
-  AdminPanelSettingsRounded,
   EventNoteRounded,
   PersonRounded,
   SecurityRounded,
@@ -54,7 +53,6 @@ const iconMap = {
   Users: GroupsRounded,
   "Roles & Permissions": SecurityRounded,
   "Company Settings": SettingsRounded,
-  "Audit Logs": AdminPanelSettingsRounded,
   Disciplinary: CardMembershipRounded,
 };
 

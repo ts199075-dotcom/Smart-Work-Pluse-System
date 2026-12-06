@@ -54,7 +54,6 @@ export const navigationConfig = {
     { label: "Projects Overview", path: "/projects" },
     { label: "Company Analytics", path: "/analytics" },
     { label: "Company Settings", path: "/settings" },
-    { label: "Audit Logs", path: "/audit-logs" },
     { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },
   ],
