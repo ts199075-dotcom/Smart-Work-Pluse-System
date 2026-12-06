@@ -139,9 +139,11 @@ function SectionCard({ title, subtitle, children }) {
           {subtitle}
         </Typography>
 
-        <Grid container spacing={2}>
-          {children}
-        </Grid>
+        <Box sx={{ pt: 1 }}>
+          <Grid container spacing={2}>
+            {children}
+          </Grid>
+        </Box>
       </CardContent>
     </Card>
   );

@@ -16,7 +16,6 @@ export const navigationConfig = {
     { label: "Fines & Rewards", path: "/fines-rewards" },
     { label: "Projects & Tasks", path: "/projects" },
     { label: "My Profile", path: "/profile" },
-    { label: "Settings", path: "/member-settings" },
     { label: "Notifications", path: "/notifications" },
   ],
 
@@ -26,7 +25,6 @@ export const navigationConfig = {
     { label: "Tasks", path: "/tasks" },
     { label: "Performance", path: "/performance" },
     { label: "Teams", path: "/teams" },
-    { label: "Sprints", path: "/sprints" },
     { label: "Overtime", path: "/overtime" },
     { label: "My Attendance", path: "/attendance" },
     { label: "Reports", path: "/reports" },

@@ -23,7 +23,6 @@ import MemberPayslip from "./features/member/payroll/MemberPayslip";
 import MemberFinesRewards from "./features/member/cards-fines/MemberFinesRewards";
 import MemberProjectsTasks from "./features/member/tasks/MemberProjectsTasks";
 import MemberProfile from "./features/member/profile/MemberProfile";
-import MemberSettings from "./features/member/settings/MemberSettings";
 
 // Team Leader Pages
 import TeamLeaderDashboard from "./features/team-leader/dashboard/TeamLeaderDashboard";
@@ -35,7 +34,6 @@ import TeamLeaderPerformance from "./features/team-leader/performance/TeamLeader
 import TeamLeaderReports from "./features/team-leader/reports/TeamLeaderReports";
 import TeamLeaderOvertime from "./features/team-leader/overtime/TeamLeaderOvertime";
 import TeamLeaderAttendance from "./features/team-leader/attendance/TeamLeaderAttendance";
-import TeamLeaderSprints from "./features/team-leader/sprints/TeamLeaderSprints";
 
 // HR Pages
 import HRDashboard from "./features/hr/dashboard/HRDashboard";
@@ -88,7 +86,6 @@ function getPageByRole(
       case "/fines-rewards": return <MemberFinesRewards />;
       case "/projects": return <MemberProjectsTasks />;
       case "/profile": return <MemberProfile />;
-      case "/member-settings": return <MemberSettings />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }
@@ -105,7 +102,6 @@ function getPageByRole(
       case "/reports": return <TeamLeaderReports />;
       case "/overtime": return <TeamLeaderOvertime />;
       case "/attendance": return <TeamLeaderAttendance />;
-      case "/sprints": return <TeamLeaderSprints />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
