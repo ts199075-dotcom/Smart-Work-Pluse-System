@@ -27,7 +27,6 @@ import {
   EmojiEventsOutlined,
   InfoOutlined,
   MoreTimeOutlined,
-  PaymentsOutlined,
   RemoveRounded,
   StyleOutlined,
   TuneRounded,
@@ -66,16 +65,15 @@ const emptySettings = {
 };
 
 // The summary and the edit form share these groups, so the page looks the same
-// before and after pressing Edit.
+// before and after pressing Edit. Values flagged heroOnly are the headline
+// facts in the summary strip, so the summary cards leave them out instead of
+// repeating them.
 const sections = [
   {
     key: "attendance",
     title: "Attendance",
-    subtitle:
-      "Official work hours and the grace window before a late arrival becomes a blue card.",
-    icon: <AccessTimeRounded fontSize="small" />,
-    color: "#2563EB",
-    tint: "#EFF6FF",
+    subtitle: "Official work hours and the grace window before a late arrival.",
+    icon: <AccessTimeRounded />,
     fields: [
       { key: "workStartTime", label: "Work start time", type: "time" },
       { key: "workEndTime", label: "Work end time", type: "time" },
@@ -92,9 +90,7 @@ const sections = [
     key: "cards",
     title: "Cards per event",
     subtitle: "How many cards each attendance event issues.",
-    icon: <StyleOutlined fontSize="small" />,
-    color: "#7C3AED",
-    tint: "#F5F3FF",
+    icon: <StyleOutlined />,
     fields: [
       {
         key: "greenCardsPerEarlyArrival",
@@ -117,17 +113,25 @@ const sections = [
   {
     key: "rewards",
     title: "Rewards and fines",
-    subtitle: "Card counts that trigger a reward or a fine, and the amounts.",
-    icon: <EmojiEventsOutlined fontSize="small" />,
-    color: "#16A34A",
-    tint: "#F0FDF4",
+    subtitle: "Card counts that trigger each reward or fine.",
+    icon: <EmojiEventsOutlined />,
     fields: [
       { key: "greenForReward", label: "Green cards for reward", type: "cards" },
       { key: "blueForFine", label: "Blue cards for fine", type: "cards" },
       { key: "blackForFine", label: "Black cards for fine", type: "cards" },
-      { key: "rewardAmount", label: "Reward amount", type: "money" },
-      { key: "blueFineAmount", label: "Blue fine amount", type: "money" },
-      { key: "blackFineAmount", label: "Black fine amount", type: "money" },
+      { key: "rewardAmount", label: "Reward amount", type: "money", heroOnly: true },
+      {
+        key: "blueFineAmount",
+        label: "Blue fine amount",
+        type: "money",
+        heroOnly: true,
+      },
+      {
+        key: "blackFineAmount",
+        label: "Black fine amount",
+        type: "money",
+        heroOnly: true,
+      },
       {
         key: "requireFinePaymentBeforeCheckIn",
         label: "Block check-in until unpaid fines are paid",
@@ -138,17 +142,16 @@ const sections = [
   {
     key: "overtime",
     title: "Overtime",
-    subtitle: "Whether overtime is enabled and how it is paid.",
-    icon: <MoreTimeOutlined fontSize="small" />,
-    color: "#B45309",
-    tint: "#FFFBEB",
+    subtitle: "How extra hours are paid.",
+    icon: <MoreTimeOutlined />,
     fields: [
       {
         key: "enableOvertime",
         label: "Overtime",
         type: "boolean",
-        onLabel: "Enabled",
-        offLabel: "Disabled",
+        heroOnly: true,
+        onLabel: "On",
+        offLabel: "Off",
       },
       { key: "overtimeMultiplier", label: "Overtime multiplier", type: "multiplier" },
       {
@@ -218,7 +221,7 @@ const toRequest = (form) => ({
 });
 
 // ==============================
-// Small display pieces
+// Values
 // ==============================
 
 const isBlank = (value) =>
@@ -232,12 +235,12 @@ const moneyText = (value) =>
   );
 
 const dash = (
-  <Typography component="span" fontSize={14} color="text.disabled">
+  <Typography component="span" fontSize={13} color="text.disabled">
     —
   </Typography>
 );
 
-function ValueText({ value, unit, size = 15 }) {
+function ValueText({ value, unit, size = 13.5, color = "#17365D" }) {
   return (
     <Box
       sx={{
@@ -249,16 +252,16 @@ function ValueText({ value, unit, size = 15 }) {
     >
       <Typography
         component="span"
-        fontSize={size}
         fontWeight={800}
-        color="#17365D"
+        color={color}
         lineHeight={1.2}
+        sx={{ fontSize: size }}
       >
         {value}
       </Typography>
 
       {unit ? (
-        <Typography component="span" fontSize={11.5} color="text.secondary">
+        <Typography component="span" fontSize={11} color="text.secondary">
           {unit}
         </Typography>
       ) : null}
@@ -266,7 +269,13 @@ function ValueText({ value, unit, size = 15 }) {
   );
 }
 
-function MoneyText({ value, size = 15 }) {
+function MoneyText({
+  value,
+  size = 13.5,
+  unitSize = 11,
+  color = "#17365D",
+  unitColor,
+}) {
   if (isBlank(value)) return dash;
 
   return (
@@ -280,20 +289,20 @@ function MoneyText({ value, size = 15 }) {
     >
       <Typography
         component="span"
-        fontSize={11}
         fontWeight={700}
         letterSpacing={0.4}
-        color="text.secondary"
+        color={unitColor || "text.secondary"}
+        sx={{ fontSize: unitSize }}
       >
         EGP
       </Typography>
 
       <Typography
         component="span"
-        fontSize={size}
         fontWeight={800}
-        color="#17365D"
+        color={color}
         lineHeight={1.2}
+        sx={{ fontSize: size }}
       >
         {moneyText(value)}
       </Typography>
@@ -301,31 +310,42 @@ function MoneyText({ value, size = 15 }) {
   );
 }
 
-// Yes/No as a status chip rather than a bare coloured pill.
-function StatusChip({ on, onLabel = "Yes", offLabel = "No" }) {
+// Yes/No and On/Off as a status chip. Colour carries the meaning: green when
+// something is on or allowed, neutral when it is off.
+function StatusChip({ on, onLabel = "Yes", offLabel = "No", dark = false }) {
+  const palette = dark
+    ? {
+        bgcolor: on ? "rgba(22, 163, 74, 0.18)" : "rgba(148, 163, 184, 0.18)",
+        borderColor: on ? "rgba(134, 239, 172, 0.35)" : "rgba(203, 213, 225, 0.3)",
+        color: on ? "#86EFAC" : "#CBD5E1",
+      }
+    : {
+        bgcolor: on ? "#ECFDF5" : "#F1F5F9",
+        borderColor: on ? "#BBF7D0" : "#E2E8F0",
+        color: on ? "#15803D" : "#64748B",
+      };
+
   return (
     <Box
       sx={{
         display: "inline-flex",
         alignItems: "center",
         gap: 0.5,
-        px: 1,
-        py: 0.25,
+        px: dark ? 1.1 : 0.9,
+        py: dark ? 0.3 : 0.15,
         borderRadius: 999,
         border: "1px solid",
-        bgcolor: on ? "#ECFDF5" : "#F1F5F9",
-        borderColor: on ? "#BBF7D0" : "#E2E8F0",
-        color: on ? "#15803D" : "#64748B",
-        fontSize: 12,
+        fontSize: dark ? 12.5 : 11.5,
         fontWeight: 700,
-        lineHeight: 1.5,
+        lineHeight: 1.6,
         whiteSpace: "nowrap",
+        ...palette,
       }}
     >
       {on ? (
-        <CheckRounded sx={{ fontSize: 14 }} />
+        <CheckRounded sx={{ fontSize: dark ? 15 : 13 }} />
       ) : (
-        <RemoveRounded sx={{ fontSize: 14 }} />
+        <RemoveRounded sx={{ fontSize: dark ? 15 : 13 }} />
       )}
 
       {on ? onLabel : offLabel}
@@ -333,7 +353,7 @@ function StatusChip({ on, onLabel = "Yes", offLabel = "No" }) {
   );
 }
 
-const renderFieldValue = (field, record) => {
+const renderFieldValue = (field, record, options = {}) => {
   const raw = record[field.key];
 
   if (field.type === "boolean") {
@@ -342,6 +362,7 @@ const renderFieldValue = (field, record) => {
         on={Boolean(raw)}
         onLabel={field.onLabel}
         offLabel={field.offLabel}
+        dark={options.dark}
       />
     );
   }
@@ -358,7 +379,7 @@ const renderFieldValue = (field, record) => {
       return <ValueText value={numberText(raw)} unit="min" />;
 
     case "hours":
-      return <ValueText value={numberText(raw)} unit="hours" />;
+      return <ValueText value={numberText(raw)} unit="h" />;
 
     case "days":
       return <ValueText value={numberText(raw)} unit="days" />;
@@ -380,10 +401,129 @@ const renderFieldValue = (field, record) => {
 };
 
 // ==============================
-// Card shell: tinted header with the group icon, white body
+// Hero: the headline facts, and the only place they appear
 // ==============================
 
-function SectionCard({ section, children }) {
+function HeroStrip({ record }) {
+  const start = fromTimeSpan(record.workStartTime) || "—";
+  const end = fromTimeSpan(record.workEndTime) || "—";
+  const overtimeOn = Boolean(record.enableOvertime);
+
+  const items = [
+    {
+      label: "Working hours",
+      value: (
+        <ValueText
+          value={`${start} – ${end}`}
+          size={{ xs: 20, sm: 22, lg: 24 }}
+          color="#FFFFFF"
+        />
+      ),
+    },
+    {
+      label: "Overtime",
+      value: (
+        <StatusChip on={overtimeOn} onLabel="On" offLabel="Off" dark />
+      ),
+    },
+    {
+      label: "Reward",
+      value: (
+        <MoneyText
+          value={record.rewardAmount}
+          size={{ xs: 20, sm: 22, lg: 24 }}
+          unitSize={{ xs: 9.5, sm: 10, lg: 11 }}
+          color="#FFFFFF"
+          unitColor="rgba(255,255,255,0.6)"
+        />
+      ),
+    },
+    {
+      label: "Blue card fine",
+      value: (
+        <MoneyText
+          value={record.blueFineAmount}
+          size={{ xs: 20, sm: 22, lg: 24 }}
+          unitSize={{ xs: 9.5, sm: 10, lg: 11 }}
+          color="#FFFFFF"
+          unitColor="rgba(255,255,255,0.6)"
+        />
+      ),
+    },
+    {
+      label: "Black card fine",
+      value: (
+        <MoneyText
+          value={record.blackFineAmount}
+          size={{ xs: 20, sm: 22, lg: 24 }}
+          unitSize={{ xs: 9.5, sm: 10, lg: 11 }}
+          color="#FFFFFF"
+          unitColor="rgba(255,255,255,0.6)"
+        />
+      ),
+    },
+  ];
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        borderRadius: 3,
+        px: { xs: 2.5, md: 3 },
+        py: { xs: 2.5, md: 3.25 },
+        color: "#FFFFFF",
+        background: "linear-gradient(135deg, #17365D 0%, #1B3F6B 62%, #23507F 100%)",
+        boxShadow: "0 12px 30px rgba(23, 54, 93, 0.16)",
+      }}
+    >
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(2, minmax(0, 1fr))",
+            sm: "repeat(2, minmax(0, 1fr))",
+            md: "repeat(6, minmax(0, 1fr))",
+            lg: "repeat(5, minmax(0, 1fr))",
+          },
+          columnGap: { xs: 2, md: 3 },
+          rowGap: { xs: 2.25, md: 2.5 },
+        }}
+      >
+        {items.map((item, index) => (
+          <Box
+            key={item.label}
+            sx={{
+              minWidth: 0,
+              gridColumn: {
+                md: index < 3 ? "span 2" : "span 3",
+                lg: "auto",
+              },
+            }}
+          >
+            <Typography
+              fontSize={10.5}
+              fontWeight={700}
+              letterSpacing={0.9}
+              textTransform="uppercase"
+              color="rgba(255, 255, 255, 0.62)"
+              sx={{ mb: 0.75 }}
+            >
+              {item.label}
+            </Typography>
+
+            <Box>{item.value}</Box>
+          </Box>
+        ))}
+      </Box>
+    </Paper>
+  );
+}
+
+// ==============================
+// Cards
+// ==============================
+
+function SectionCard({ section, subtitle, children }) {
   return (
     <Paper
       elevation={0}
@@ -398,27 +538,25 @@ function SectionCard({ section, children }) {
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: 1.5,
-          px: { xs: 2, md: 2.5 },
-          py: 1.75,
-          bgcolor: section.tint,
+          gap: 1.25,
+          px: 2.25,
+          py: 1.5,
           borderBottom: "1px solid",
-          borderColor: "divider",
+          borderColor: "#EEF2F7",
         }}
       >
         <Box
           sx={{
-            width: 36,
-            height: 36,
-            borderRadius: 2,
+            width: 28,
+            height: 28,
+            borderRadius: 1.5,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            bgcolor: "#FFFFFF",
-            color: section.color,
-            border: "1px solid",
-            borderColor: "rgba(15, 23, 42, 0.06)",
+            bgcolor: "#F1F5F9",
+            color: "#17365D",
             flexShrink: 0,
+            "& svg": { fontSize: 17 },
           }}
         >
           {section.icon}
@@ -426,49 +564,50 @@ function SectionCard({ section, children }) {
 
         <Box sx={{ minWidth: 0 }}>
           <Typography
-            fontSize={15}
+            fontSize={14}
             fontWeight={800}
             color="#17365D"
-            lineHeight={1.35}
+            lineHeight={1.4}
           >
             {section.title}
           </Typography>
 
-          <Typography
-            fontSize={12.5}
-            color="text.secondary"
-            lineHeight={1.45}
-            sx={{ display: { xs: "none", sm: "block" } }}
-          >
-            {section.subtitle}
-          </Typography>
+          {subtitle ? (
+            <Typography
+              fontSize={11.5}
+              color="text.secondary"
+              lineHeight={1.4}
+              sx={{ display: { xs: "none", sm: "block" } }}
+            >
+              {subtitle}
+            </Typography>
+          ) : null}
         </Box>
       </Box>
 
-      <Box sx={{ px: { xs: 2, md: 2.5 }, pt: 1, pb: 1.5 }}>{children}</Box>
+      <Box sx={{ px: 2.25, pb: 1 }}>{children}</Box>
     </Paper>
   );
 }
 
-// ==============================
-// Read-only summary
-// ==============================
-
-function SpecRow({ label, last, children }) {
+function PairCell({ label, children }) {
   return (
     <Box
       sx={{
         display: "flex",
-        alignItems: "center",
+        alignItems: "baseline",
         justifyContent: "space-between",
-        gap: 2,
-        py: 1.25,
-        minHeight: 42,
-        borderBottom: last ? 0 : "1px solid",
-        borderColor: "#EEF2F7",
+        gap: 1.5,
+        py: 0.85,
+        minWidth: 0,
       }}
     >
-      <Typography fontSize={13} color="text.secondary" sx={{ minWidth: 0 }}>
+      <Typography
+        fontSize={12.5}
+        color="text.secondary"
+        lineHeight={1.5}
+        sx={{ minWidth: 0 }}
+      >
         {label}
       </Typography>
 
@@ -477,82 +616,100 @@ function SpecRow({ label, last, children }) {
   );
 }
 
-// Two balanced columns once a group has more than three values.
-const splitFields = (fields) => {
-  if (fields.length <= 3) return [fields];
+const pairRows = (fields) => {
+  const rows = [];
 
-  const half = Math.ceil(fields.length / 2);
+  for (let index = 0; index < fields.length; index += 2) {
+    rows.push(fields.slice(index, index + 2));
+  }
 
-  return [fields.slice(0, half), fields.slice(half)];
+  return rows;
 };
+
+function PairGrid({ fields, record }) {
+  const rows = pairRows(fields);
+
+  return (
+    <Box>
+      {rows.map((row, rowIndex) => (
+        <Box
+          key={rowIndex}
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+            columnGap: 3,
+            borderBottom:
+              rowIndex === rows.length - 1 ? 0 : "1px solid #F1F5F9",
+          }}
+        >
+          {row.map((field) => (
+            <PairCell key={field.key} label={field.label}>
+              {renderFieldValue(field, record)}
+            </PairCell>
+          ))}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+function FlagRow({ label, children }) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 2,
+        py: 0.85,
+        borderTop: "1px solid #F1F5F9",
+      }}
+    >
+      <Typography fontSize={12.5} color="text.secondary">
+        {label}
+      </Typography>
+
+      {children}
+    </Box>
+  );
+}
 
 function SettingsSummary({ record }) {
   return (
-    <Stack spacing={2.5}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+        gap: 2.5,
+        alignItems: "start",
+      }}
+    >
       {sections.map((section) => {
         const values = section.fields.filter(
-          (field) => field.type !== "boolean"
+          (field) => field.type !== "boolean" && !field.heroOnly
         );
         const flags = section.fields.filter(
-          (field) => field.type === "boolean"
+          (field) => field.type === "boolean" && !field.heroOnly
         );
-        const columns = splitFields(values);
+
+        const subtitle =
+          section.key === "overtime" && !record.enableOvertime
+            ? "Overtime is off, so these rates are not applied."
+            : section.subtitle;
 
         return (
-          <SectionCard key={section.key} section={section}>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  md: `repeat(${columns.length}, minmax(0, 1fr))`,
-                },
-                columnGap: { md: 5 },
-              }}
-            >
-              {columns.map((column, columnIndex) => (
-                <Box key={columnIndex}>
-                  {column.map((field, index) => (
-                    <SpecRow
-                      key={field.key}
-                      label={field.label}
-                      last={
-                        index === column.length - 1 &&
-                        columnIndex === columns.length - 1
-                      }
-                    >
-                      {renderFieldValue(field, record)}
-                    </SpecRow>
-                  ))}
-                </Box>
-              ))}
-            </Box>
+          <SectionCard key={section.key} section={section} subtitle={subtitle}>
+            <PairGrid fields={values} record={record} />
 
             {flags.map((field) => (
-              <Box
-                key={field.key}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 2,
-                  py: 1.25,
-                  mt: 0.5,
-                  borderTop: "1px solid",
-                  borderColor: "#EEF2F7",
-                }}
-              >
-                <Typography fontSize={13} color="text.secondary">
-                  {field.label}
-                </Typography>
-
+              <FlagRow key={field.key} label={field.label}>
                 {renderFieldValue(field, record)}
-              </Box>
+              </FlagRow>
             ))}
           </SectionCard>
         );
       })}
-    </Stack>
+    </Box>
   );
 }
 
@@ -565,7 +722,7 @@ const unitFor = (type) => {
     case "minutes":
       return "min";
     case "hours":
-      return "hours";
+      return "h";
     case "days":
       return "days";
     case "cards":
@@ -579,7 +736,14 @@ const unitFor = (type) => {
 
 function SettingsForm({ form, handleChange }) {
   return (
-    <Stack spacing={2.5}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", lg: "repeat(2, minmax(0, 1fr))" },
+        gap: 2.5,
+        alignItems: "start",
+      }}
+    >
       {sections.map((section) => {
         const values = section.fields.filter(
           (field) => field.type !== "boolean"
@@ -587,70 +751,79 @@ function SettingsForm({ form, handleChange }) {
         const flags = section.fields.filter(
           (field) => field.type === "boolean"
         );
+        const rows = pairRows(values);
 
         return (
-          <SectionCard key={section.key} section={section}>
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "repeat(2, minmax(0, 1fr))",
-                },
-                gap: 2.5,
-                pt: 2,
-                pb: 1,
-              }}
-            >
-              {values.map((field) => {
-                const unit = unitFor(field.type);
+          <SectionCard key={section.key} section={section} subtitle={section.subtitle}>
+            <Box sx={{ pt: 1.75 }}>
+              {rows.map((row, rowIndex) => (
+                <Box
+                  key={rowIndex}
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "1fr",
+                      sm: "repeat(2, minmax(0, 1fr))",
+                    },
+                    columnGap: 2,
+                    rowGap: 2,
+                    mb: rowIndex === rows.length - 1 ? 0 : 2,
+                  }}
+                >
+                  {row.map((field) => {
+                    const unit = unitFor(field.type);
 
-                return (
-                  <TextField
-                    key={field.key}
-                    fullWidth
-                    size="small"
-                    label={field.label}
-                    type={field.type === "time" ? "time" : "number"}
-                    value={form[field.key]}
-                    onChange={(event) =>
-                      handleChange(field.key, event.target.value)
-                    }
-                    slotProps={{
-                      htmlInput:
-                        field.type === "time"
-                          ? undefined
-                          : {
-                              step: field.type === "multiplier" ? 0.1 : 1,
-                              min: 0,
-                            },
-                      inputLabel:
-                        field.type === "time" ? { shrink: true } : undefined,
-                      input: {
-                        startAdornment:
-                          field.type === "money" ? (
-                            <InputAdornment position="start">
-                              <Typography
-                                fontSize={11.5}
-                                fontWeight={700}
-                                color="text.secondary"
-                              >
-                                EGP
-                              </Typography>
-                            </InputAdornment>
-                          ) : undefined,
-                        endAdornment: unit ? (
-                          <InputAdornment position="end">
-                            <Typography fontSize={11.5} color="text.secondary">
-                              {unit}
-                            </Typography>
-                          </InputAdornment>
-                        ) : undefined,
-                      },
-                    }}
-                  />
-                );
-              })}
+                    return (
+                      <TextField
+                        key={field.key}
+                        fullWidth
+                        size="small"
+                        label={field.label}
+                        type={field.type === "time" ? "time" : "number"}
+                        value={form[field.key]}
+                        onChange={(event) =>
+                          handleChange(field.key, event.target.value)
+                        }
+                        slotProps={{
+                          htmlInput:
+                            field.type === "time"
+                              ? undefined
+                              : {
+                                  step: field.type === "multiplier" ? 0.1 : 1,
+                                  min: 0,
+                                },
+                          inputLabel:
+                            field.type === "time" ? { shrink: true } : undefined,
+                          input: {
+                            startAdornment:
+                              field.type === "money" ? (
+                                <InputAdornment position="start">
+                                  <Typography
+                                    fontSize={11.5}
+                                    fontWeight={700}
+                                    color="text.secondary"
+                                  >
+                                    EGP
+                                  </Typography>
+                                </InputAdornment>
+                              ) : undefined,
+                            endAdornment: unit ? (
+                              <InputAdornment position="end">
+                                <Typography
+                                  fontSize={11.5}
+                                  color="text.secondary"
+                                >
+                                  {unit}
+                                </Typography>
+                              </InputAdornment>
+                            ) : undefined,
+                          },
+                        }}
+                      />
+                    );
+                  })}
+                </Box>
+              ))}
             </Box>
 
             {flags.map((field) => (
@@ -661,13 +834,12 @@ function SettingsForm({ form, handleChange }) {
                   alignItems: "center",
                   justifyContent: "space-between",
                   gap: 2,
-                  py: 1.25,
-                  mb: 1,
-                  borderTop: "1px solid",
-                  borderColor: "#EEF2F7",
+                  py: 1,
+                  mt: 2,
+                  borderTop: "1px solid #F1F5F9",
                 }}
               >
-                <Typography fontSize={13} color="text.secondary">
+                <Typography fontSize={12.5} color="text.secondary">
                   {field.label}
                 </Typography>
 
@@ -684,146 +856,7 @@ function SettingsForm({ form, handleChange }) {
           </SectionCard>
         );
       })}
-    </Stack>
-  );
-}
-
-// ==============================
-// At-a-glance strip under the page title
-// ==============================
-
-function GlanceStrip({ record }) {
-  const start = fromTimeSpan(record.workStartTime) || "—";
-  const end = fromTimeSpan(record.workEndTime) || "—";
-
-  const items = [
-    {
-      label: "Working hours",
-      icon: <AccessTimeRounded />,
-      color: "#2563EB",
-      tint: "#EFF6FF",
-      value: (
-        <ValueText value={`${start} – ${end}`} size={19} />
-      ),
-      caption: `${numberText(record.workingHoursPerDay ?? 0)} hours per day`,
-    },
-    {
-      label: "Overtime",
-      icon: <MoreTimeOutlined />,
-      color: "#B45309",
-      tint: "#FFFBEB",
-      value: (
-        <StatusChip
-          on={Boolean(record.enableOvertime)}
-          onLabel="Enabled"
-          offLabel="Disabled"
-        />
-      ),
-      caption: record.enableOvertime
-        ? `${record.overtimeMultiplier ?? "—"}× normal, ${record.holidayOvertimeMultiplier ?? "—"}× holiday`
-        : "No overtime is recorded or paid",
-    },
-    {
-      label: "Blue card fine",
-      icon: <PaymentsOutlined />,
-      color: "#2563EB",
-      tint: "#EFF6FF",
-      value: <MoneyText value={record.blueFineAmount} size={19} />,
-      caption: `After ${numberText(record.blueForFine ?? 0)} blue cards`,
-    },
-    {
-      label: "Black card fine",
-      icon: <PaymentsOutlined />,
-      color: "#111827",
-      tint: "#F1F5F9",
-      value: <MoneyText value={record.blackFineAmount} size={19} />,
-      caption: `After ${numberText(record.blackForFine ?? 0)} black cards`,
-    },
-  ];
-
-  return (
-    <Paper
-      elevation={0}
-      sx={{
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: 3,
-        overflow: "hidden",
-      }}
-    >
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2, minmax(0, 1fr))",
-            lg: "repeat(4, minmax(0, 1fr))",
-          },
-        }}
-      >
-        {items.map((item, index) => (
-          <Box
-            key={item.label}
-            sx={{
-              px: { xs: 2, md: 2.5 },
-              py: { xs: 1.75, md: 2 },
-              borderColor: "divider",
-              borderTop: {
-                xs: index === 0 ? 0 : "1px solid",
-                sm: index < 2 ? 0 : "1px solid",
-                lg: 0,
-              },
-              borderLeft: {
-                xs: 0,
-                sm: index % 2 === 1 ? "1px solid" : 0,
-                lg: index === 0 ? 0 : "1px solid",
-              },
-            }}
-          >
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                mb: 1,
-              }}
-            >
-              <Box
-                sx={{
-                  width: 26,
-                  height: 26,
-                  borderRadius: 1.5,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  bgcolor: item.tint,
-                  color: item.color,
-                  "& svg": { fontSize: 16 },
-                }}
-              >
-                {item.icon}
-              </Box>
-
-              <Typography
-                fontSize={11}
-                fontWeight={700}
-                letterSpacing={0.6}
-                textTransform="uppercase"
-                color="text.secondary"
-              >
-                {item.label}
-              </Typography>
-            </Box>
-
-            <Box sx={{ mb: 0.75 }}>{item.value}</Box>
-
-            <Typography fontSize={11.5} color="text.secondary" lineHeight={1.45}>
-              {item.caption}
-            </Typography>
-          </Box>
-        ))}
-      </Box>
-    </Paper>
+    </Box>
   );
 }
 
@@ -1055,16 +1088,27 @@ export default function CompanySettings() {
 
       {loading ? (
         <Stack spacing={2.5}>
-          <Skeleton variant="rounded" height={116} sx={{ borderRadius: 3 }} />
+          <Skeleton variant="rounded" height={132} sx={{ borderRadius: 3 }} />
 
-          {[0, 1, 2, 3].map((row) => (
-            <Skeleton
-              key={row}
-              variant="rounded"
-              height={row === 0 ? 190 : 168}
-              sx={{ borderRadius: 3 }}
-            />
-          ))}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                lg: "repeat(2, minmax(0, 1fr))",
+              },
+              gap: 2.5,
+            }}
+          >
+            {[0, 1, 2, 3].map((card) => (
+              <Skeleton
+                key={card}
+                variant="rounded"
+                height={150}
+                sx={{ borderRadius: 3 }}
+              />
+            ))}
+          </Box>
         </Stack>
       ) : error ? (
         <Alert
@@ -1085,9 +1129,9 @@ export default function CompanySettings() {
           <Paper
             elevation={0}
             sx={{
-              mt: 3,
-              px: { xs: 2, md: 2.5 },
-              py: 1.5,
+              mt: 2.5,
+              px: 2.25,
+              py: 1.25,
               borderRadius: 3,
               border: "1px solid",
               borderColor: "divider",
@@ -1107,9 +1151,9 @@ export default function CompanySettings() {
                 minWidth: 0,
               }}
             >
-              <InfoOutlined sx={{ fontSize: 17 }} />
+              <InfoOutlined sx={{ fontSize: 16 }} />
 
-              <Typography fontSize={12.5}>
+              <Typography fontSize={12}>
                 {mode === "create"
                   ? "Creating a new settings record."
                   : "Editing the saved settings."}
@@ -1139,7 +1183,7 @@ export default function CompanySettings() {
         </>
       ) : record ? (
         <Stack spacing={2.5}>
-          <GlanceStrip record={record} />
+          <HeroStrip record={record} />
 
           {records.length > 1 && (
             <Alert
@@ -1171,29 +1215,29 @@ export default function CompanySettings() {
         >
           <Box
             sx={{
-              width: 60,
-              height: 60,
+              width: 56,
+              height: 56,
               borderRadius: 3,
               mx: "auto",
               mb: 2,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              bgcolor: "#EFF6FF",
-              color: "#2563EB",
+              bgcolor: "#F1F5F9",
+              color: "#17365D",
             }}
           >
-            <TuneRounded sx={{ fontSize: 28 }} />
+            <TuneRounded sx={{ fontSize: 26 }} />
           </Box>
 
-          <Typography fontSize={17} fontWeight={800} color="#17365D">
+          <Typography fontSize={16} fontWeight={800} color="#17365D">
             No company settings yet
           </Typography>
 
           <Typography
-            fontSize={13.5}
+            fontSize={13}
             color="text.secondary"
-            sx={{ mt: 1, maxWidth: 470, mx: "auto", lineHeight: 1.7 }}
+            sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7 }}
           >
             The backend has no settings record, so attendance, cards, fines and
             overtime have no configuration to read.
@@ -1213,15 +1257,15 @@ export default function CompanySettings() {
                   alignItems: "center",
                   gap: 0.75,
                   px: 1.25,
-                  py: 0.5,
+                  py: 0.4,
                   borderRadius: 999,
                   border: "1px solid",
                   borderColor: "#E2E8F0",
                   bgcolor: "#F8FAFC",
-                  fontSize: 12,
+                  fontSize: 11.5,
                   fontWeight: 600,
                   color: "text.secondary",
-                  "& svg": { fontSize: 15, color: section.color },
+                  "& svg": { fontSize: 14, color: "#17365D" },
                 }}
               >
                 {section.icon}
@@ -1251,8 +1295,8 @@ export default function CompanySettings() {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
             <Box
               sx={{
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 borderRadius: 2,
                 display: "flex",
                 alignItems: "center",
@@ -1262,10 +1306,10 @@ export default function CompanySettings() {
                 flexShrink: 0,
               }}
             >
-              <DeleteOutlineRounded sx={{ fontSize: 19 }} />
+              <DeleteOutlineRounded sx={{ fontSize: 18 }} />
             </Box>
 
-            <Typography fontSize={17} fontWeight={800} color="#17365D">
+            <Typography fontSize={16} fontWeight={800} color="#17365D">
               Delete company settings?
             </Typography>
           </Box>
