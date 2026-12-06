@@ -126,12 +126,23 @@ function Topbar({
           </IconButton>
 
           {/* Breadcrumbs */}
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, overflow: "hidden" }}>
             <Breadcrumbs
               separator={<NavigateNextRounded fontSize="small" />}
               sx={{
                 "& .MuiBreadcrumbs-ol": {
                   flexWrap: "nowrap",
+                  minWidth: 0,
+                },
+                "& .MuiBreadcrumbs-li": {
+                  flexShrink: 0,
+                  minWidth: 0,
+                },
+                "& .MuiBreadcrumbs-li:last-of-type": {
+                  flexShrink: 1,
+                },
+                "& .MuiBreadcrumbs-separator": {
+                  flexShrink: 0,
                 },
               }}
             >
@@ -238,15 +249,19 @@ function Topbar({
                 {userName}
               </Typography>
 
-              <Typography fontSize={11} color="text.secondary">
-                {userEmail || userRole}
-              </Typography>
-
-              {userEmail && (
-                <Typography fontSize={10} color="text.secondary">
-                  {userRole}
+              {userEmail ? (
+                <Typography
+                  fontSize={11}
+                  color="text.secondary"
+                  sx={{ display: { xs: "none", lg: "block" } }}
+                >
+                  {userEmail}
                 </Typography>
-              )}
+              ) : null}
+
+              <Typography fontSize={10} color="text.secondary">
+                {userRole}
+              </Typography>
             </Box>
           </Box>
 
