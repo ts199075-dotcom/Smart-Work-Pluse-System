@@ -47,7 +47,6 @@ const HREmployees = lazy(() => import("./features/hr/employee/HREmployees"));
 const HRAttendance = lazy(() => import("./features/hr/attendance/HRAttendance"));
 const HROvertime = lazy(() => import("./features/hr/overtime/HROvertime"));
 const HRPayroll = lazy(() => import("./features/hr/payroll/HRPayroll"));
-const HRLeaves = lazy(() => import("./features/hr/leaves/HRLeaves"));
 const HRFinesRewards = lazy(() => import("./features/hr/fines-rewards/HRFinesRewards"));
 const HRReports = lazy(() => import("./features/hr/reports/HRReports"));
 
@@ -119,7 +118,6 @@ function getPageByRole(
       case "/attendance": return <HRAttendance />;
       case "/overtime": return <HROvertime />;
       case "/payroll": return <HRPayroll />;
-      case "/leaves": return <HRLeaves />;
       case "/fines-rewards": return <HRFinesRewards />;
       case "/reports": return <HRReports />;
       case "/profile": return <MemberProfile />;

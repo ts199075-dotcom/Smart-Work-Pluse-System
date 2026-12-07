@@ -62,7 +62,8 @@ function FinanceSalaries() {
   const [salaryAmount, setSalaryAmount] = useState("");
   const [salarySaving, setSalarySaving] = useState(false);
 
-  // Live: PUT /api/Finance/AddBasicSalaryToUser for the employee picked above.
+  // Live: GET /api/Finance/AddBasicSalaryToUser?userId=&basicSalary= for the
+  // employee picked above (the controller route is a GET with query values).
   const handleSaveSalary = async () => {
     const amount = Number(salaryAmount);
 
@@ -179,7 +180,8 @@ function FinanceSalaries() {
     setEditedSalary("");
   };
 
-  // Live: PUT /api/Finance/AddBasicSalaryToUser for the row that was opened.
+  // Live: GET /api/Finance/AddBasicSalaryToUser?userId=&basicSalary= for the
+  // row that was opened.
   const handleLocalUpdate = async () => {
     const salary = Number(editedSalary);
 
@@ -295,7 +297,8 @@ function FinanceSalaries() {
         <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
           The table and the picker read GET /api/Admin/ShowAllMembers, which
           carries each employee&apos;s basic salary. Setting a basic salary
-          calls PUT /api/Finance/AddBasicSalaryToUser for the employee you pick.
+          calls GET /api/Finance/AddBasicSalaryToUser with the employee id and
+          the new salary as query values.
         </Alert>
       )}
 
@@ -703,7 +706,7 @@ function FinanceSalaries() {
             sx={{ mt: 2, borderRadius: 2 }}
           >
             This saves for real through
-            PUT /api/Finance/AddBasicSalaryToUser.
+            GET /api/Finance/AddBasicSalaryToUser?userId=&amp;basicSalary=.
           </Alert>
         </DialogContent>
 

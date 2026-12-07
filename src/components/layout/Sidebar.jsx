@@ -49,7 +49,6 @@ const iconMap = {
   Attendance: AccessTimeRounded,
   Overtime: EventNoteRounded,
   Payroll: AccountBalanceWalletRounded,
-  Leaves: EventNoteRounded,
   Users: GroupsRounded,
   "Roles & Permissions": SecurityRounded,
   "Company Settings": SettingsRounded,

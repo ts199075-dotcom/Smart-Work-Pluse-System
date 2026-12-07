@@ -38,7 +38,6 @@ export const navigationConfig = {
     { label: "Attendance", path: "/attendance" },
     { label: "Overtime", path: "/overtime" },
     { label: "Payroll", path: "/payroll" },
-    { label: "Leaves", path: "/leaves" },
     { label: "Fines & Rewards", path: "/fines-rewards" },
     { label: "Reports", path: "/reports" },
     { label: "My Profile", path: "/profile" },
