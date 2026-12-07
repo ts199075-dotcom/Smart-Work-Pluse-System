@@ -249,14 +249,11 @@ function FinanceDashboard() {
           <Box sx={{ p: { xs: 2, sm: 3 } }}>
             <Stack
               direction="row"
-              alignItems="center"
-              justifyContent="space-between"
               spacing={2}
-              sx={{ mb: 0.5 }}
+              sx={{ mb: 0.5 , alignItems: "center", justifyContent: "space-between"}}
             >
               <Typography
-                variant="h6"
-                fontWeight={800}
+                variant="h6" sx={{ fontWeight: 800 }}
                 color="#17365D"
               >
                 Finance Operations
@@ -309,8 +306,7 @@ function FinanceDashboard() {
                     }}
                   >
                     <Stack
-                      direction="row"
-                      alignItems="flex-start"
+                      direction="row" sx={{ alignItems: "flex-start" }}
                       spacing={1.5}
                     >
                       <Box
@@ -333,8 +329,7 @@ function FinanceDashboard() {
                       </Box>
 
                       <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography
-                          fontWeight={700}
+                        <Typography sx={{ fontWeight: 700 }}
                           color="#17365D"
                         >
                           {module.title}
@@ -354,16 +349,15 @@ function FinanceDashboard() {
 
                         <Stack
                           direction="row"
-                          alignItems="center"
                           spacing={0.5}
                           sx={{
                             mt: 1.5,
                             color: module.color,
+                            alignItems: "center"
                           }}
                         >
                           <Typography
-                            variant="body2"
-                            fontWeight={700}
+                            variant="body2" sx={{ fontWeight: 700 }}
                           >
                             Open Module
                           </Typography>
@@ -399,9 +393,8 @@ function FinanceDashboard() {
           >
             <Stack
               direction="row"
-              alignItems="center"
               spacing={1.5}
-              sx={{ mb: 1 }}
+              sx={{ mb: 1 , alignItems: "center"}}
             >
               <Box
                 sx={{
@@ -419,8 +412,7 @@ function FinanceDashboard() {
               </Box>
 
               <Typography
-                variant="h6"
-                fontWeight={800}
+                variant="h6" sx={{ fontWeight: 800 }}
                 color="#17365D"
               >
                 Notifications
@@ -447,8 +439,7 @@ function FinanceDashboard() {
               }}
             >
               <Typography
-                variant="subtitle2"
-                fontWeight={700}
+                variant="subtitle2" sx={{ fontWeight: 700 }}
                 color="#17365D"
               >
                 Notifications Center
@@ -492,16 +483,13 @@ function FinanceDashboard() {
       {/* Projects - GET /api/Project, open to any signed-in role */}
       <Card elevation={0} sx={{ p: 2.5, borderRadius: 3, mt: 3 }}>
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
+          direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
           spacing={2}
-          mb={2}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
             <GroupsOutlined fontSize="small" color="primary" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               Projects
             </Typography>
 
@@ -513,13 +501,13 @@ function FinanceDashboard() {
             />
           </Stack>
 
-          <Typography fontSize={11} color="text.secondary">
+          <Typography sx={{ fontSize: 11 }} color="text.secondary">
             From the project list endpoint
           </Typography>
         </Stack>
 
         {projectsLoading ? (
-          <Box py={3} display="flex" justifyContent="center">
+          <Box sx={{ py: 3, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={24} />
           </Box>
         ) : projectsError ? (
@@ -527,7 +515,7 @@ function FinanceDashboard() {
             {projectsError}
           </Alert>
         ) : projects.length === 0 ? (
-          <Typography fontSize={12} color="text.secondary">
+          <Typography sx={{ fontSize: 12 }} color="text.secondary">
             No projects have been created yet.
           </Typography>
         ) : (
@@ -536,22 +524,22 @@ function FinanceDashboard() {
               <Stack
                 key={project.id}
                 direction={{ xs: "column", sm: "row" }}
-                alignItems={{ xs: "flex-start", sm: "center" }}
-                justifyContent="space-between"
                 spacing={1}
                 sx={{
                   p: 1.5,
                   border: "1px solid",
                   borderColor: "divider",
                   borderRadius: 2,
+                  alignItems: { xs: "flex-start", sm: "center" },
+                  justifyContent: "space-between"
                 }}
               >
-                <Box minWidth={0}>
-                  <Typography fontSize={13} fontWeight={600} noWrap>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
                     {project.name}
                   </Typography>
 
-                  <Typography fontSize={11} color="text.secondary" noWrap>
+                  <Typography sx={{ fontSize: 11 }} color="text.secondary" noWrap>
                     {project.leaderName || "No team leader"}
                   </Typography>
                 </Box>
@@ -562,7 +550,7 @@ function FinanceDashboard() {
                   sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
                 />
 
-                <Typography fontSize={11} color="text.secondary">
+                <Typography sx={{ fontSize: 11 }} color="text.secondary">
                   {formatDate(project.startDate, "—")} →{" "}
                   {formatDate(project.expectedEndDate, "—")}
                 </Typography>
@@ -570,7 +558,7 @@ function FinanceDashboard() {
             ))}
 
             {projects.length > 6 && (
-              <Typography fontSize={10} color="text.secondary">
+              <Typography sx={{ fontSize: 10 }} color="text.secondary">
                 Showing 6 of {projects.length} projects.
               </Typography>
             )}

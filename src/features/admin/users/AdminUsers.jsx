@@ -244,23 +244,18 @@ function UserDialog({
     >
       <DialogTitle sx={{ pb: 1 }}>
         <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
+          direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
         >
           <Box>
-            <Typography
-              fontSize={19}
-              fontWeight={800}
+            <Typography sx={{ fontSize: 19, fontWeight: 800 }}
               color="#17365D"
             >
               {editingUser ? "Edit User" : "Add New User"}
             </Typography>
 
             <Typography
-              fontSize={12}
               color="text.secondary"
-              sx={{ mt: 0.5 }}
+              sx={{ mt: 0.5 , fontSize: 12}}
             >
               {editingUser
                 ? "Update the employee's information."
@@ -788,15 +783,11 @@ export default function AdminUsers() {
       >
         <Stack
           direction={{ xs: "column", md: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", md: "center" }}
           spacing={2}
-          sx={{ mb: 2.5 }}
+          sx={{ mb: 2.5 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
-            <Typography
-              fontSize={17}
-              fontWeight={700}
+            <Typography sx={{ fontSize: 17, fontWeight: 700 }}
               color="#17365D"
             >
               All Users
@@ -804,8 +795,7 @@ export default function AdminUsers() {
 
             <Typography
               color="text.secondary"
-              fontSize={12}
-              sx={{ mt: 0.5 }}
+              sx={{ mt: 0.5 , fontSize: 12}}
             >
               View and manage all company employees.
             </Typography>
@@ -830,7 +820,7 @@ export default function AdminUsers() {
                   fontSize: 13,
                 },
               }}
-              InputProps={{
+              slotProps={{ input: {
                 startAdornment: (
                   <InputAdornment position="start">
                     <SearchRounded
@@ -839,7 +829,7 @@ export default function AdminUsers() {
                     />
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <TextField
@@ -894,9 +884,8 @@ export default function AdminUsers() {
         </Stack>
 
         <Typography
-          fontSize={12}
           color="text.secondary"
-          sx={{ mb: 1.5 }}
+          sx={{ mb: 1.5 , fontSize: 12}}
         >
           Showing {filteredUsers.length} of {totalUsers} users
         </Typography>
@@ -935,9 +924,8 @@ export default function AdminUsers() {
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
-                      fontSize={13}
                       color="text.secondary"
-                      sx={{ mt: 1.5 }}
+                      sx={{ mt: 1.5 , fontSize: 13}}
                     >
                       Loading users...
                     </Typography>
@@ -979,8 +967,7 @@ export default function AdminUsers() {
                       <TableCell sx={{ py: 1.8 }}>
                         <Stack
                           direction="row"
-                          spacing={1.3}
-                          alignItems="center"
+                          spacing={1.3} sx={{ alignItems: "center" }}
                         >
                           <Avatar
                             sx={{
@@ -996,16 +983,13 @@ export default function AdminUsers() {
                           </Avatar>
 
                           <Box>
-                            <Typography
-                              fontSize={13}
-                              fontWeight={700}
+                            <Typography sx={{ fontSize: 13, fontWeight: 700 }}
                               color="#17365D"
                             >
                               {user.name}
                             </Typography>
 
-                            <Typography
-                              fontSize={11}
+                            <Typography sx={{ fontSize: 11 }}
                               color="text.secondary"
                             >
                               {user.email}
@@ -1029,8 +1013,7 @@ export default function AdminUsers() {
                       </TableCell>
 
                       <TableCell>
-                        <Typography
-                          fontSize={12}
+                        <Typography sx={{ fontSize: 12 }}
                           color="text.secondary"
                         >
                           {user.department || "Unassigned"}
@@ -1056,8 +1039,7 @@ export default function AdminUsers() {
 
                       <TableCell>
                         <Stack
-                          direction="row"
-                          alignItems="center"
+                          direction="row" sx={{ alignItems: "center" }}
                           spacing={0.5}
                         >
                           <Tooltip title="Edit User">
@@ -1159,8 +1141,7 @@ export default function AdminUsers() {
                       }}
                     />
 
-                    <Typography
-                      fontSize={13}
+                    <Typography sx={{ fontSize: 13 }}
                       color="text.secondary"
                     >
                       {employees.length === 0
@@ -1227,7 +1208,7 @@ export default function AdminUsers() {
 
         <DialogContent>
 
-          <Typography fontSize={13} color="text.secondary" mb={2}>
+          <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
 
             Set the basic salary for {salaryUser?.name}. Only HR and Finance
 
@@ -1250,7 +1231,7 @@ export default function AdminUsers() {
 
             onChange={(event) => setSalaryAmount(event.target.value)}
 
-            inputProps={{ min: 0 }}
+            slotProps={{ htmlInput: { min: 0 } }}
 
           />
 
@@ -1291,18 +1272,15 @@ export default function AdminUsers() {
         }}
       >
         <DialogTitle>
-          <Typography
-            fontWeight={800}
+          <Typography sx={{ fontWeight: 800, fontSize: 18 }}
             color="#17365D"
-            fontSize={18}
           >
             Delete Employee
           </Typography>
         </DialogTitle>
 
         <DialogContent>
-          <Typography
-            fontSize={14}
+          <Typography sx={{ fontSize: 14 }}
             color="text.secondary"
           >
             Are you sure you want to delete{" "}

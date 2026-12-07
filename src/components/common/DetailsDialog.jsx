@@ -33,22 +33,22 @@ export default function DetailsDialog({
 
       <DialogContent dividers>
         {loading ? (
-          <Box py={4} display="flex" justifyContent="center">
+          <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={26} />
           </Box>
         ) : error ? (
-          <Typography fontSize={13} color="error.main">
+          <Typography sx={{ fontSize: 13 }} color="error.main">
             {error}
           </Typography>
         ) : (
-          <Box display="grid" gridTemplateColumns="1fr 1.4fr" rowGap={1.2}>
+          <Box sx={{ display: "grid", rowGap: 1.2 }} gridTemplateColumns="1fr 1.4fr">
             {fields.map((field) => (
-              <Box key={field.label} display="contents">
-                <Typography fontSize={12} color="text.secondary">
+              <Box key={field.label} sx={{ display: "contents" }}>
+                <Typography sx={{ fontSize: 12 }} color="text.secondary">
                   {field.label}
                 </Typography>
 
-                <Typography fontSize={12} fontWeight={600}>
+                <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                   {field.value === null ||
                   field.value === undefined ||
                   field.value === ""

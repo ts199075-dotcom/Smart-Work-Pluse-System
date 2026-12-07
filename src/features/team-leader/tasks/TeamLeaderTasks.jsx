@@ -174,10 +174,7 @@ function TaskCard({ task, onEdit, onDelete }) {
           {/* Project and Actions */}
 
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            gap={1}
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 1 }}
           >
             <Chip
               label={task.projectName || "Unknown Project"}
@@ -223,11 +220,11 @@ function TaskCard({ task, onEdit, onDelete }) {
 
           <Box>
             <Typography
-              fontSize={16}
-              fontWeight={700}
               sx={{
                 overflowWrap: "anywhere",
                 mb: 0.7,
+                fontSize: 16,
+                fontWeight: 700
               }}
             >
               {task.title || "Untitled Task"}
@@ -235,17 +232,17 @@ function TaskCard({ task, onEdit, onDelete }) {
 
             {task.notes ? (
               <Typography
-                fontSize={13}
                 color="text.secondary"
                 sx={{
                   lineHeight: 1.6,
                   overflowWrap: "anywhere",
+                  fontSize: 13
                 }}
               >
                 {task.notes}
               </Typography>
             ) : (
-              <Typography fontSize={12} color="text.disabled">
+              <Typography sx={{ fontSize: 12 }} color="text.disabled">
                 No additional notes
               </Typography>
             )}
@@ -266,16 +263,13 @@ function TaskCard({ task, onEdit, onDelete }) {
 
           <Box>
             <Stack
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-              mb={1}
+              direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}
             >
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Task Progress
               </Typography>
 
-              <Typography fontSize={13} fontWeight={700}>
+              <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                 {progress}%
               </Typography>
             </Stack>
@@ -301,16 +295,12 @@ function TaskCard({ task, onEdit, onDelete }) {
           {/* Assigned Employee and Deadline */}
 
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-            gap={1.5}
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 1.5 }}
           >
             <Stack
               direction="row"
               spacing={1}
-              alignItems="center"
-              sx={{ minWidth: 0, flex: 1 }}
+              sx={{ minWidth: 0, flex: 1 , alignItems: "center"}}
             >
               <Avatar
                 sx={{
@@ -326,11 +316,11 @@ function TaskCard({ task, onEdit, onDelete }) {
               </Avatar>
 
               <Box sx={{ minWidth: 0 }}>
-                <Typography fontSize={12} fontWeight={600} noWrap>
+                <Typography sx={{ fontSize: 12, fontWeight: 600 }} noWrap>
                   {task.assignedToName || "Unknown Employee"}
                 </Typography>
 
-                <Typography fontSize={11} color="text.secondary">
+                <Typography sx={{ fontSize: 11 }} color="text.secondary">
                   Assigned Employee
                 </Typography>
               </Box>
@@ -339,14 +329,13 @@ function TaskCard({ task, onEdit, onDelete }) {
             <Stack
               direction="row"
               spacing={0.7}
-              alignItems="center"
-              sx={{ flexShrink: 0 }}
+              sx={{ flexShrink: 0 , alignItems: "center"}}
             >
               <CalendarTodayOutlined
                 sx={{ fontSize: 14, color: "text.secondary" }}
               />
 
-              <Typography fontSize={11} color="text.secondary">
+              <Typography sx={{ fontSize: 11 }} color="text.secondary">
                 {formatDate(task.dueDate)}
               </Typography>
             </Stack>
@@ -699,17 +688,14 @@ function TeamLeaderTasks() {
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        mb={4}
+        spacing={2} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 4 }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700} mb={1}>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
             Tasks Management
           </Typography>
 
-          <Typography color="text.secondary" fontSize={14}>
+          <Typography color="text.secondary" sx={{ fontSize: 14 }}>
             Manage tasks, assign team members and track progress.
           </Typography>
         </Box>
@@ -771,16 +757,14 @@ function TeamLeaderTasks() {
           >
             <CardContent sx={{ p: 2.5 }}>
               <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+                direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
               >
                 <Box>
-                  <Typography fontSize={13} color="text.secondary" mb={1}>
+                  <Typography sx={{ fontSize: 13, mb: 1 }} color="text.secondary">
                     {item.title}
                   </Typography>
 
-                  <Typography variant="h4" fontWeight={700}>
+                  <Typography variant="h4" sx={{ fontWeight: 700 }}>
                     {loading ? "—" : item.value}
                   </Typography>
                 </Box>
@@ -833,13 +817,13 @@ function TeamLeaderTasks() {
               placeholder="Search tasks, projects or members..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              InputProps={{
+              slotProps={{ input: {
                 startAdornment: (
                   <InputAdornment position="start">
                     <SearchRounded color="action" />
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <TextField
@@ -865,16 +849,13 @@ function TeamLeaderTasks() {
       {/* Tasks List Header */}
 
       <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={2}
+        direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
       >
-        <Typography variant="h6" fontWeight={700}>
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
           All Tasks
         </Typography>
 
-        <Typography fontSize={13} color="text.secondary">
+        <Typography sx={{ fontSize: 13 }} color="text.secondary">
           {loading ? "Loading..." : `${filteredTasks.length} tasks found`}
         </Typography>
       </Stack>
@@ -933,11 +914,11 @@ function TeamLeaderTasks() {
             }}
           />
 
-          <Typography fontWeight={600} mb={1}>
+          <Typography sx={{ fontWeight: 600, mb: 1 }}>
             No tasks found
           </Typography>
 
-          <Typography color="text.secondary" fontSize={14}>
+          <Typography color="text.secondary" sx={{ fontSize: 14 }}>
             {search || statusFilter !== "All"
               ? "Try changing your search or filter options."
               : "Create a new task to get started."}
@@ -955,16 +936,14 @@ function TeamLeaderTasks() {
       >
         <DialogTitle sx={{ pb: 1 }}>
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
           >
             <Box>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 Create New Task
               </Typography>
 
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Add a task to one of your projects.
               </Typography>
             </Box>
@@ -987,9 +966,9 @@ function TeamLeaderTasks() {
               label="Task Title"
               placeholder="Enter task title"
               value={newTask.title}
-              inputProps={{
+              slotProps={{ htmlInput: {
                 maxLength: 100,
-              }}
+              } }}
               onChange={(event) =>
                 setNewTask((previous) => ({
                   ...previous,
@@ -1044,8 +1023,7 @@ function TeamLeaderTasks() {
             <Box>
               <Typography
                 variant="body2"
-                fontWeight={600}
-                sx={{ mb: 1 }}
+                sx={{ mb: 1 , fontWeight: 600}}
               >
                 Due Date
               </Typography>

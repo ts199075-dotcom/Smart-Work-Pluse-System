@@ -169,7 +169,7 @@ function normalizeProfile(response) {
 
 function SectionHeading({ title, subtitle, icon }) {
   return (
-    <Stack direction="row" spacing={1.5} alignItems="center">
+    <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
       <Box
         sx={{
           width: 42,
@@ -220,10 +220,10 @@ function InfoItem({ icon, label, value }) {
     <Stack
       direction="row"
       spacing={1.5}
-      alignItems="center"
       sx={{
         minWidth: 0,
         py: 1,
+        alignItems: "center"
       }}
     >
       <Box
@@ -242,7 +242,7 @@ function InfoItem({ icon, label, value }) {
         {icon}
       </Box>
 
-      <Box minWidth={0}>
+      <Box sx={{ minWidth: 0 }}>
         <Typography
           sx={{
             fontSize: "0.75rem",
@@ -632,11 +632,7 @@ function MemberProfile() {
 
   if (loading && !profile) {
     return (
-      <Box
-        minHeight="450px"
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
+      <Box sx={{ minHeight: "450px", display: "flex", justifyContent: "center", alignItems: "center" }}
       >
         <CircularProgress />
       </Box>
@@ -647,7 +643,7 @@ function MemberProfile() {
 
   if (!profile) {
     return (
-      <Box p={3}>
+      <Box sx={{ p: 3 }}>
         <Alert severity="error">
           {error || "Profile information not found."}
         </Alert>
@@ -672,10 +668,8 @@ function MemberProfile() {
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3.5 }}
+        sx={{ mb: 3.5 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -766,8 +760,7 @@ function MemberProfile() {
           }}
         >
           <Stack
-            direction={{ xs: "column", sm: "row" }}
-            alignItems={{ xs: "center", sm: "center" }}
+            direction={{ xs: "column", sm: "row" }} sx={{ alignItems: { xs: "center", sm: "center" } }}
             spacing={2.5}
           >
             <Avatar
@@ -792,10 +785,7 @@ function MemberProfile() {
               {getInitials(fullName)}
             </Avatar>
 
-            <Box
-              flex={1}
-              minWidth={0}
-              textAlign={{ xs: "center", sm: "left" }}
+            <Box sx={{ flex: 1, minWidth: 0, textAlign: { xs: "center", sm: "left" } }}
             >
               <Typography
                 sx={{
@@ -810,10 +800,8 @@ function MemberProfile() {
 
               <Stack
                 direction="row"
-                alignItems="center"
-                justifyContent={{ xs: "center", sm: "flex-start" }}
                 spacing={0.8}
-                sx={{ mt: 0.7 }}
+                sx={{ mt: 0.7 , alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }}}
               >
                 <EmailRounded
                   sx={{ fontSize: 16, color: COLORS.secondary }}
@@ -833,10 +821,7 @@ function MemberProfile() {
               <Stack
                 direction="row"
                 spacing={1}
-                alignItems="center"
-                justifyContent={{ xs: "center", sm: "flex-start" }}
-                flexWrap="wrap"
-                sx={{ mt: 1.5, gap: 1 }}
+                sx={{ mt: 1.5, gap: 1 , alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, flexWrap: "wrap"}}
               >
                 <Box
                   sx={{
@@ -1041,8 +1026,7 @@ function MemberProfile() {
               >
                 <Stack
                   direction="row"
-                  spacing={2}
-                  alignItems="center"
+                  spacing={2} sx={{ alignItems: "center" }}
                 >
                   <Box
                     sx={{
@@ -1109,9 +1093,8 @@ function MemberProfile() {
 
               <Stack
                 direction="row"
-                alignItems="center"
                 spacing={1}
-                sx={{ mt: 2 }}
+                sx={{ mt: 2 , alignItems: "center"}}
               >
                 <LockRounded
                   sx={{ fontSize: 16, color: COLORS.green }}
@@ -1147,9 +1130,7 @@ function MemberProfile() {
       >
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
           >
             <Box>
               <Typography
@@ -1268,7 +1249,7 @@ function MemberProfile() {
               />
             </Box>
 
-            <Box minWidth={0}>
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
                   fontWeight: 750,
@@ -1430,11 +1411,9 @@ function MemberProfile() {
       >
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
           >
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
               <Box
                 sx={{
                   width: 44,
@@ -1508,7 +1487,7 @@ function MemberProfile() {
               borderRadius: "10px",
             }}
           >
-            <Stack direction="row" spacing={1.2} alignItems="center">
+            <Stack direction="row" spacing={1.2} sx={{ alignItems: "center" }}>
               <SecurityRounded
                 sx={{ color: COLORS.primary, fontSize: 20 }}
               />
@@ -1538,7 +1517,7 @@ function MemberProfile() {
                 disabled={passwordLoading}
                 autoComplete="new-password"
                 sx={fieldSx}
-                InputProps={{
+                slotProps={{ input: {
                   startAdornment: (
                     <InputAdornment position="start">
                       <LockRounded
@@ -1565,7 +1544,7 @@ function MemberProfile() {
                       </IconButton>
                     </InputAdornment>
                   ),
-                }}
+                } }}
               />
             ))}
           </Stack>

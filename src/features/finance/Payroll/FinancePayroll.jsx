@@ -561,7 +561,7 @@ function FinancePayroll() {
         }}
       >
         <Box sx={{ mb: 2 }}>
-          <Typography variant="h6" fontWeight={800} color="#17365D">
+          <Typography variant="h6" sx={{ fontWeight: 800 }} color="#17365D">
             Payroll period
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -671,7 +671,7 @@ function FinancePayroll() {
             }}
           >
             <Box>
-              <Typography fontWeight={800} color="#17365D">
+              <Typography sx={{ fontWeight: 800 }} color="#17365D">
                 Payroll records
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -751,7 +751,7 @@ function FinancePayroll() {
                 filteredPayroll.map((row) => (
                   <TableRow key={row.id} hover>
                     <TableCell>
-                      <Typography fontWeight={600} color="#17365D">
+                      <Typography sx={{ fontWeight: 600 }} color="#17365D">
                         {row.employeeName}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -778,7 +778,7 @@ function FinancePayroll() {
                     </TableCell>
 
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
-                      <Typography fontWeight={700} color="#17365D">
+                      <Typography sx={{ fontWeight: 700 }} color="#17365D">
                         {formatCurrency(row.netSalary)}
                       </Typography>
                     </TableCell>
@@ -853,7 +853,7 @@ function FinancePayroll() {
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             POST /api/Payroll/generate creates one payslip per employee for{" "}
             <strong>
               {months[selectedMonth - 1].label} {selectedYear}
@@ -938,10 +938,10 @@ function FinancePayroll() {
                     gap: 2,
                   }}
                 >
-                  <Typography fontSize={13} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {label}
                   </Typography>
-                  <Typography fontSize={13} fontWeight={600}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {value}
                   </Typography>
                 </Box>
@@ -950,10 +950,10 @@ function FinancePayroll() {
               <Divider />
 
               <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                <Typography fontWeight={800} color="#17365D">
+                <Typography sx={{ fontWeight: 800 }} color="#17365D">
                   Net salary
                 </Typography>
-                <Typography fontWeight={800} color="#17365D">
+                <Typography sx={{ fontWeight: 800 }} color="#17365D">
                   {formatCurrency(selectedEmployee.netSalary)}
                 </Typography>
               </Box>
@@ -961,7 +961,7 @@ function FinancePayroll() {
               <Divider />
 
               <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   Status
                 </Typography>
                 <Chip
@@ -973,19 +973,19 @@ function FinancePayroll() {
               </Box>
 
               <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   Generated
                 </Typography>
-                <Typography fontSize={13}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatDate(selectedEmployee.createdAt)}
                 </Typography>
               </Box>
 
               <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   Approved
                 </Typography>
-                <Typography fontSize={13}>
+                <Typography sx={{ fontSize: 13 }}>
                   {selectedEmployee.approvedAt
                     ? formatDate(selectedEmployee.approvedAt)
                     : "—"}
@@ -993,10 +993,10 @@ function FinancePayroll() {
               </Box>
 
               <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   Paid
                 </Typography>
-                <Typography fontSize={13}>
+                <Typography sx={{ fontSize: 13 }}>
                   {selectedEmployee.paidAt
                     ? formatDate(selectedEmployee.paidAt)
                     : "—"}

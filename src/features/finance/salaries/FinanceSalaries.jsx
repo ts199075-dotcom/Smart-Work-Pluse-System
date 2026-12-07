@@ -275,8 +275,8 @@ function FinanceSalaries() {
           borderRadius: 3,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1} mb={0.5}>
-          <Typography variant="h6" fontWeight={700} fontSize={15}>
+        <Stack direction="row" sx={{ alignItems: "center", mb: 0.5 }} spacing={1}>
+          <Typography variant="h6" sx={{ fontWeight: 700, fontSize: 15 }}>
             Set basic salary
           </Typography>
 
@@ -289,7 +289,7 @@ function FinanceSalaries() {
           />
         </Stack>
 
-        <Typography fontSize={12} color="text.secondary" mb={2}>
+        <Typography sx={{ fontSize: 12, mb: 2 }} color="text.secondary">
           Calls the backend directly. Finance has no endpoint to list
           employees, so copy the user id from Admin &gt; Users.
         </Typography>
@@ -310,7 +310,7 @@ function FinanceSalaries() {
             label="Basic salary"
             value={salaryAmount}
             onChange={(event) => setSalaryAmount(event.target.value)}
-            inputProps={{ min: 0 }}
+            slotProps={{ htmlInput: { min: 0 } }}
           />
 
           <Button
@@ -368,21 +368,20 @@ function FinanceSalaries() {
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          spacing={2}
-          alignItems={{ sm: "center" }}
+          spacing={2} sx={{ alignItems: { sm: "center" } }}
         >
           <TextField
             fullWidth
             placeholder="Search by employee name..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <Search color="action" />
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <FormControl
@@ -429,15 +428,12 @@ function FinanceSalaries() {
           }}
         >
           <Stack
-            direction={{ xs: "column", sm: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "flex-start", sm: "center" }}
+            direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" } }}
             spacing={1}
           >
             <Box>
               <Typography
-                variant="h6"
-                fontWeight={800}
+                variant="h6" sx={{ fontWeight: 800 }}
                 color="#17365D"
               >
                 Employee Salary List
@@ -481,7 +477,7 @@ function FinanceSalaries() {
               {loading && (
                 <TableRow>
                   <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                    <Stack alignItems="center" spacing={1.5}>
+                    <Stack sx={{ alignItems: "center" }} spacing={1.5}>
                       <CircularProgress size={26} />
 
                       <Typography color="text.secondary" variant="body2">
@@ -519,7 +515,7 @@ function FinanceSalaries() {
                 filteredEmployees.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
-                    <Typography fontWeight={600} color="#17365D">
+                    <Typography sx={{ fontWeight: 600 }} color="#17365D">
                       {employee.name}
                     </Typography>
                   </TableCell>
@@ -537,7 +533,7 @@ function FinanceSalaries() {
                   </TableCell>
 
                   <TableCell>
-                    <Typography fontWeight={700} color="#17365D">
+                    <Typography sx={{ fontWeight: 700 }} color="#17365D">
                       {formatCurrency(employee.salary)}
                     </Typography>
                   </TableCell>
@@ -571,7 +567,7 @@ function FinanceSalaries() {
                         }}
                       />
 
-                      <Typography fontWeight={600} color="#475569">
+                      <Typography sx={{ fontWeight: 600 }} color="#475569">
                         {employees.length === 0
                           ? "No salary records yet"
                           : "No employees match your filters"}
@@ -641,10 +637,10 @@ function FinanceSalaries() {
             label="Basic Salary (EGP)"
             value={editedSalary}
             onChange={(event) => setEditedSalary(event.target.value)}
-            inputProps={{
+            slotProps={{ htmlInput: {
               min: 0,
               step: "0.01",
-            }}
+            } }}
             sx={{ mt: 1 }}
           />
 

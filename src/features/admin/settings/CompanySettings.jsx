@@ -235,7 +235,7 @@ const moneyText = (value) =>
   );
 
 const dash = (
-  <Typography component="span" fontSize={13} color="text.disabled">
+  <Typography component="span" sx={{ fontSize: 13 }} color="text.disabled">
     —
   </Typography>
 );
@@ -252,16 +252,14 @@ function ValueText({ value, unit, size = 13.5, color = "#17365D" }) {
     >
       <Typography
         component="span"
-        fontWeight={800}
         color={color}
-        lineHeight={1.2}
-        sx={{ fontSize: size }}
+        sx={{ fontSize: size , fontWeight: 800, lineHeight: 1.2}}
       >
         {value}
       </Typography>
 
       {unit ? (
-        <Typography component="span" fontSize={11} color="text.secondary">
+        <Typography component="span" sx={{ fontSize: 11 }} color="text.secondary">
           {unit}
         </Typography>
       ) : null}
@@ -289,20 +287,16 @@ function MoneyText({
     >
       <Typography
         component="span"
-        fontWeight={700}
-        letterSpacing={0.4}
         color={unitColor || "text.secondary"}
-        sx={{ fontSize: unitSize }}
+        sx={{ fontSize: unitSize , fontWeight: 700, letterSpacing: 0.4}}
       >
         EGP
       </Typography>
 
       <Typography
         component="span"
-        fontWeight={800}
         color={color}
-        lineHeight={1.2}
-        sx={{ fontSize: size }}
+        sx={{ fontSize: size , fontWeight: 800, lineHeight: 1.2}}
       >
         {moneyText(value)}
       </Typography>
@@ -501,12 +495,8 @@ function HeroStrip({ record }) {
             }}
           >
             <Typography
-              fontSize={10.5}
-              fontWeight={700}
-              letterSpacing={0.9}
-              textTransform="uppercase"
               color="rgba(255, 255, 255, 0.62)"
-              sx={{ mb: 0.75 }}
+              sx={{ mb: 0.75 , fontSize: 10.5, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase"}}
             >
               {item.label}
             </Typography>
@@ -563,21 +553,16 @@ function SectionCard({ section, subtitle, children }) {
         </Box>
 
         <Box sx={{ minWidth: 0 }}>
-          <Typography
-            fontSize={14}
-            fontWeight={800}
+          <Typography sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.4 }}
             color="#17365D"
-            lineHeight={1.4}
           >
             {section.title}
           </Typography>
 
           {subtitle ? (
             <Typography
-              fontSize={11.5}
               color="text.secondary"
-              lineHeight={1.4}
-              sx={{ display: { xs: "none", sm: "block" } }}
+              sx={{ display: { xs: "none", sm: "block" }, fontSize: 11.5, lineHeight: 1.4}}
             >
               {subtitle}
             </Typography>
@@ -603,10 +588,8 @@ function PairCell({ label, children }) {
       }}
     >
       <Typography
-        fontSize={12.5}
         color="text.secondary"
-        lineHeight={1.5}
-        sx={{ minWidth: 0 }}
+        sx={{ minWidth: 0 , fontSize: 12.5, lineHeight: 1.5}}
       >
         {label}
       </Typography>
@@ -665,7 +648,7 @@ function FlagRow({ label, children }) {
         borderTop: "1px solid #F1F5F9",
       }}
     >
-      <Typography fontSize={12.5} color="text.secondary">
+      <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
         {label}
       </Typography>
 
@@ -798,9 +781,7 @@ function SettingsForm({ form, handleChange }) {
                             startAdornment:
                               field.type === "money" ? (
                                 <InputAdornment position="start">
-                                  <Typography
-                                    fontSize={11.5}
-                                    fontWeight={700}
+                                  <Typography sx={{ fontSize: 11.5, fontWeight: 700 }}
                                     color="text.secondary"
                                   >
                                     EGP
@@ -809,8 +790,7 @@ function SettingsForm({ form, handleChange }) {
                               ) : undefined,
                             endAdornment: unit ? (
                               <InputAdornment position="end">
-                                <Typography
-                                  fontSize={11.5}
+                                <Typography sx={{ fontSize: 11.5 }}
                                   color="text.secondary"
                                 >
                                   {unit}
@@ -839,7 +819,7 @@ function SettingsForm({ form, handleChange }) {
                   borderTop: "1px solid #F1F5F9",
                 }}
               >
-                <Typography fontSize={12.5} color="text.secondary">
+                <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
                   {field.label}
                 </Typography>
 
@@ -849,7 +829,7 @@ function SettingsForm({ form, handleChange }) {
                   onChange={(event) =>
                     handleChange(field.key, event.target.checked)
                   }
-                  inputProps={{ "aria-label": field.label }}
+                  slotProps={{ input: { "aria-label": field.label } }}
                 />
               </Box>
             ))}
@@ -1153,7 +1133,7 @@ export default function CompanySettings() {
             >
               <InfoOutlined sx={{ fontSize: 16 }} />
 
-              <Typography fontSize={12}>
+              <Typography sx={{ fontSize: 12 }}>
                 {mode === "create"
                   ? "Creating a new settings record."
                   : "Editing the saved settings."}
@@ -1230,14 +1210,13 @@ export default function CompanySettings() {
             <TuneRounded sx={{ fontSize: 26 }} />
           </Box>
 
-          <Typography fontSize={16} fontWeight={800} color="#17365D">
+          <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
             No company settings yet
           </Typography>
 
           <Typography
-            fontSize={13}
             color="text.secondary"
-            sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7 }}
+            sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7 , fontSize: 13}}
           >
             The backend has no settings record, so attendance, cards, fines and
             overtime have no configuration to read.
@@ -1309,14 +1288,14 @@ export default function CompanySettings() {
               <DeleteOutlineRounded sx={{ fontSize: 18 }} />
             </Box>
 
-            <Typography fontSize={16} fontWeight={800} color="#17365D">
+            <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Delete company settings?
             </Typography>
           </Box>
         </DialogTitle>
 
         <DialogContent>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             This removes the current company settings record. Attendance,
             cards, fines and overtime will fall back to no configuration until
             a new record is created.

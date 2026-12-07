@@ -199,19 +199,14 @@ function MemberFinesRewards() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Header */}
-      <Box
-        mb={2}
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        gap={2}
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2 }}
       >
         <Box>
-          <Typography variant="h3" fontWeight={700} mb={0.4}>
+          <Typography variant="h3" sx={{ fontWeight: 700, mb: 0.4 }}>
             Fines & Rewards
           </Typography>
 
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             Everything earned or owed because of your attendance cards.
           </Typography>
         </Box>
@@ -282,7 +277,7 @@ function MemberFinesRewards() {
             minHeight: 112,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <Avatar
               variant="rounded"
               sx={{
@@ -296,16 +291,16 @@ function MemberFinesRewards() {
               <CardGiftcardRounded />
             </Avatar>
 
-            <Box flex={1} minWidth={0}>
-              <Typography fontSize={12} color="text.secondary">
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Rewards
               </Typography>
 
-              <Typography fontSize={16} fontWeight={700} mt={0.5}>
+              <Typography sx={{ fontSize: 16, fontWeight: 700, mt: 0.5 }}>
                 Not available
               </Typography>
 
-              <Typography fontSize={10} color="text.secondary" mt={0.5}>
+              <Typography sx={{ fontSize: 10, mt: 0.5 }} color="text.secondary">
                 Reward records are not connected yet.
               </Typography>
             </Box>
@@ -326,16 +321,13 @@ function MemberFinesRewards() {
         }}
       >
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
+          direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
           spacing={1}
-          mb={2}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
             <StyleRounded color="primary" fontSize="small" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               My attendance cards
             </Typography>
 
@@ -360,7 +352,7 @@ function MemberFinesRewards() {
         </Stack>
 
         {cardsLoading ? (
-          <Box py={4} display="flex" justifyContent="center">
+          <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={26} />
           </Box>
         ) : cardsError ? (
@@ -376,16 +368,16 @@ function MemberFinesRewards() {
             {cardsError}
           </Alert>
         ) : cards.length === 0 ? (
-          <Box textAlign="center" py={4}>
+          <Box sx={{ textAlign: "center", py: 4 }}>
             <CheckCircleRounded
               sx={{ fontSize: 34, color: "success.main", mb: 1 }}
             />
 
-            <Typography fontSize={13} fontWeight={600}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               No active cards
             </Typography>
 
-            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
               You have no attendance cards on your record right now.
             </Typography>
           </Box>
@@ -401,9 +393,7 @@ function MemberFinesRewards() {
             >
               {["CARD", "SOURCE", "ISSUED", "STATUS"].map((item) => (
                 <Typography
-                  key={item}
-                  fontSize={10}
-                  fontWeight={700}
+                  key={item} sx={{ fontSize: 10, fontWeight: 700 }}
                   color="text.secondary"
                 >
                   {item}
@@ -431,15 +421,15 @@ function MemberFinesRewards() {
                   <CardColorChip color={card.color} />
                 </Box>
 
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {card.source || "Attendance"}
                 </Typography>
 
-                <Typography fontSize={11}>
+                <Typography sx={{ fontSize: 11 }}>
                   {formatDate(card.issuedAt)}
                 </Typography>
 
-                <Typography fontSize={11} color="text.secondary">
+                <Typography sx={{ fontSize: 11 }} color="text.secondary">
                   {getCardStatusLabel(card.status)}
                 </Typography>
               </Box>
@@ -462,16 +452,13 @@ function MemberFinesRewards() {
         }}
       >
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
+          direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
           spacing={1}
-          mb={2}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
             <ReceiptLongRounded color="primary" fontSize="small" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               My attendance records
             </Typography>
 
@@ -496,7 +483,7 @@ function MemberFinesRewards() {
         </Stack>
 
         {recordsLoading ? (
-          <Box py={4} display="flex" justifyContent="center">
+          <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={26} />
           </Box>
         ) : recordsError ? (
@@ -512,16 +499,16 @@ function MemberFinesRewards() {
             {recordsError}
           </Alert>
         ) : records.length === 0 ? (
-          <Box textAlign="center" py={4}>
+          <Box sx={{ textAlign: "center", py: 4 }}>
             <ReceiptLongRounded
               sx={{ fontSize: 34, color: "text.disabled", mb: 1 }}
             />
 
-            <Typography fontSize={13} fontWeight={600}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               No attendance records yet
             </Typography>
 
-            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
               Records appear here after your first check-in.
             </Typography>
           </Box>
@@ -537,9 +524,7 @@ function MemberFinesRewards() {
             >
               {["DATE", "CHECK IN", "CHECK OUT", "STATUS"].map((item) => (
                 <Typography
-                  key={item}
-                  fontSize={10}
-                  fontWeight={700}
+                  key={item} sx={{ fontSize: 10, fontWeight: 700 }}
                   color="text.secondary"
                 >
                   {item}
@@ -563,13 +548,13 @@ function MemberFinesRewards() {
                   py: 1.5,
                 }}
               >
-                <Typography fontSize={12}>{formatDate(record.date)}</Typography>
+                <Typography sx={{ fontSize: 12 }}>{formatDate(record.date)}</Typography>
 
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {formatTime(record.checkInTime)}
                 </Typography>
 
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {formatTime(record.checkOutTime)}
                 </Typography>
 
@@ -588,12 +573,12 @@ function MemberFinesRewards() {
             ))}
 
             {records.length > 10 && (
-              <Typography fontSize={10} color="text.secondary" mt={1}>
+              <Typography sx={{ fontSize: 10, mt: 1 }} color="text.secondary">
                 Showing the 10 most recent of {records.length} records.
               </Typography>
             )}
 
-            <Typography fontSize={10} color="text.secondary" mt={1}>
+            <Typography sx={{ fontSize: 10, mt: 1 }} color="text.secondary">
               The backend does not send the attendance status yet, so a row that
               arrives without one is shown as Not reported.
             </Typography>
@@ -624,29 +609,25 @@ function MemberFinesRewards() {
             minWidth: 0,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
             <WarningAmberRounded color="warning" fontSize="small" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               Fines
             </Typography>
           </Stack>
 
-          <Box textAlign="center" py={5}>
+          <Box sx={{ textAlign: "center", py: 5 }}>
             <WarningAmberRounded
               sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
             />
 
-            <Typography fontSize={14} fontWeight={600}>
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
               Fines are not available yet
             </Typography>
 
-            <Typography
-              fontSize={12}
+            <Typography sx={{ fontSize: 12, mt: 0.5, maxWidth: 290, mx: "auto" }}
               color="text.secondary"
-              mt={0.5}
-              maxWidth={290}
-              mx="auto"
             >
               The backend has no endpoint that returns a member&apos;s own
               fines, so this section shows nothing instead of sample rows.
@@ -665,29 +646,25 @@ function MemberFinesRewards() {
             minWidth: 0,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
             <CardGiftcardRounded color="primary" fontSize="small" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               Rewards
             </Typography>
           </Stack>
 
-          <Box textAlign="center" py={4}>
+          <Box sx={{ textAlign: "center", py: 4 }}>
             <AccountBalanceWalletRounded
               sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
             />
 
-            <Typography fontSize={13} fontWeight={600}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               No reward data available
             </Typography>
 
-            <Typography
-              fontSize={11}
+            <Typography sx={{ fontSize: 11, mt: 0.7, maxWidth: 250, mx: "auto" }}
               color="text.secondary"
-              mt={0.7}
-              maxWidth={250}
-              mx="auto"
             >
               Reward history and balance will appear here once the rewards
               service is available.
@@ -701,7 +678,7 @@ function MemberFinesRewards() {
         <DialogTitle>Settle your cards?</DialogTitle>
 
         <DialogContent>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             This marks every active attendance card on your record as settled.
             Cards that already turned into fines are not affected.
           </Typography>

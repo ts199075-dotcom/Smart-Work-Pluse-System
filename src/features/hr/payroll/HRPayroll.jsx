@@ -150,7 +150,7 @@ export default function HRPayroll() {
       </Alert>
 
       {/* Statistics */}
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         {cards.map((card) => (
           <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.title}>
             <Card
@@ -163,17 +163,14 @@ export default function HRPayroll() {
               }}
             >
               <CardContent>
-                <Box
-                  display="flex"
-                  justifyContent="space-between"
-                  alignItems="center"
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
                 >
                   <Box>
                     <Typography variant="body2" color="text.secondary">
                       {card.title}
                     </Typography>
 
-                    <Typography variant="h5" fontWeight={700} mt={1}>
+                    <Typography variant="h5" sx={{ fontWeight: 700, mt: 1 }}>
                       {card.value}
                     </Typography>
                   </Box>
@@ -196,7 +193,7 @@ export default function HRPayroll() {
       </Grid>
 
       {/* Payment Summary */}
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card
             elevation={0}
@@ -211,11 +208,11 @@ export default function HRPayroll() {
                 Total Paid
               </Typography>
 
-              <Typography variant="h5" fontWeight={700} color="success.main" mt={1}>
+              <Typography variant="h5" sx={{ fontWeight: 700, mt: 1 }} color="success.main">
                 {formatMoney(stats.totalPaid)}
               </Typography>
 
-              <Typography variant="body2" mt={1}>
+              <Typography variant="body2" sx={{ mt: 1 }}>
                 {stats.paidCount} employees paid
               </Typography>
             </CardContent>
@@ -236,11 +233,11 @@ export default function HRPayroll() {
                 Remaining Payments
               </Typography>
 
-              <Typography variant="h5" fontWeight={700} color="warning.main" mt={1}>
+              <Typography variant="h5" sx={{ fontWeight: 700, mt: 1 }} color="warning.main">
                 {formatMoney(stats.totalPending)}
               </Typography>
 
-              <Typography variant="body2" mt={1}>
+              <Typography variant="body2" sx={{ mt: 1 }}>
                 {stats.pendingCount} employees awaiting payment
               </Typography>
             </CardContent>
@@ -267,9 +264,9 @@ export default function HRPayroll() {
                 placeholder="Search employee or department..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                InputProps={{
+                slotProps={{ input: {
                   startAdornment: <Search sx={{ mr: 1 }} />,
-                }}
+                } }}
               />
             </Grid>
 
@@ -321,13 +318,9 @@ export default function HRPayroll() {
           borderRadius: 3,
         }}
       >
-        <Box
-          p={2.5}
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
+        <Box sx={{ p: 2.5, display: "flex", justifyContent: "space-between", alignItems: "center" }}
         >
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Salary Records
           </Typography>
 
@@ -357,7 +350,7 @@ export default function HRPayroll() {
               {filteredPayroll.map((employee) => (
                 <TableRow key={employee.id} hover>
                   <TableCell>
-                    <Box display="flex" alignItems="center" gap={1}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Avatar
                         sx={{
                           width: 34,
@@ -374,7 +367,7 @@ export default function HRPayroll() {
                       </Avatar>
 
                       <Box>
-                        <Typography variant="body2" fontWeight={600}>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
                           {employee.name}
                         </Typography>
 
@@ -396,7 +389,7 @@ export default function HRPayroll() {
                   </TableCell>
 
                   <TableCell>
-                    <Typography fontWeight={700}>
+                    <Typography sx={{ fontWeight: 700 }}>
                       {formatMoney(employee.netSalary)}
                     </Typography>
                   </TableCell>
@@ -410,7 +403,7 @@ export default function HRPayroll() {
                   </TableCell>
 
                   <TableCell>
-                    <Box display="flex" gap={1} flexWrap="wrap">
+                    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
                       <Button
                         size="small"
                         variant="outlined"
@@ -462,7 +455,7 @@ export default function HRPayroll() {
             </DialogTitle>
 
             <DialogContent>
-              <Box display="flex" alignItems="center" gap={2} mb={2}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
                 <Avatar sx={{ width: 52, height: 52, bgcolor: "#2563EB" }}>
                   {selectedEmployee.name
                     .split(" ")
@@ -472,7 +465,7 @@ export default function HRPayroll() {
                 </Avatar>
 
                 <Box>
-                  <Typography variant="h6" fontWeight={700}>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
                     {selectedEmployee.name}
                   </Typography>
 
@@ -491,15 +484,11 @@ export default function HRPayroll() {
                 ["Deductions", -selectedEmployee.deductions],
               ].map(([label, amount]) => (
                 <Box
-                  key={label}
-                  display="flex"
-                  justifyContent="space-between"
-                  py={1.2}
+                  key={label} sx={{ display: "flex", justifyContent: "space-between", py: 1.2 }}
                 >
                   <Typography>{label}</Typography>
 
-                  <Typography
-                    fontWeight={600}
+                  <Typography sx={{ fontWeight: 600 }}
                     color={amount < 0 ? "error.main" : "text.primary"}
                   >
                     {formatMoney(amount)}
@@ -509,15 +498,15 @@ export default function HRPayroll() {
 
               <Divider sx={{ my: 2 }} />
 
-              <Box display="flex" justifyContent="space-between">
-                <Typography fontWeight={700}>Net Salary</Typography>
+              <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Typography sx={{ fontWeight: 700 }}>Net Salary</Typography>
 
-                <Typography fontWeight={700} color="success.main">
+                <Typography sx={{ fontWeight: 700 }} color="success.main">
                   {formatMoney(selectedEmployee.netSalary)}
                 </Typography>
               </Box>
 
-              <Box mt={2}>
+              <Box sx={{ mt: 2 }}>
                 <Chip
                   label={selectedEmployee.status}
                   color={statusColors[selectedEmployee.status]}

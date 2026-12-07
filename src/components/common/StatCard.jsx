@@ -74,27 +74,23 @@ function StatCard({
 
         <Box sx={{ minWidth: 0 }}>
           <Typography
-            color="text.secondary"
-            fontSize={isStart ? 12 : 13}
-            fontWeight={isStart ? 400 : 600}
+            color="text.secondary" sx={{ fontSize: isStart ? 12 : 13, fontWeight: isStart ? 400 : 600 }}
           >
             {title}
           </Typography>
 
           <Typography
             variant="h4"
-            fontWeight={isStart ? 700 : 800}
             color={isStart ? "text.primary" : "#17365D"}
-            sx={{ mt: isStart ? 0 : 1 }}
+            sx={{ mt: isStart ? 0 : 1 , fontWeight: isStart ? 700 : 800}}
           >
             {value}
           </Typography>
 
           {resolvedSubtitle ? (
             <Typography
-              fontSize={11}
               color="text.secondary"
-              sx={{ mt: isStart ? 0 : 0.8 }}
+              sx={{ mt: isStart ? 0 : 0.8 , fontSize: 11}}
             >
               {resolvedSubtitle}
             </Typography>

@@ -71,11 +71,11 @@ export default function HREmployees() {
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack sx={{ mb: 2 }}>
-          <Typography fontSize={16} fontWeight={800} color="#17365D">
+          <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
             Employee Directory
           </Typography>
 
-          <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.3 }}>
+          <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
             The directory will fill in once the backend exposes the member list
             to HR.
           </Typography>
@@ -109,7 +109,7 @@ export default function HREmployees() {
                     sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                   />
 
-                  <Typography fontSize={13} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     No employee list is available to HR yet.
                   </Typography>
                 </TableCell>

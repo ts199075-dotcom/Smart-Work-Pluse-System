@@ -184,7 +184,7 @@ function AdminRoles() {
                 </Box>
 
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography fontSize={16} fontWeight={800} color="#17365D">
+                  <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
                     {role.name}
                   </Typography>
                 </Box>
@@ -204,7 +204,7 @@ function AdminRoles() {
                 />
               </Stack>
 
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 {role.access}
               </Typography>
             </Paper>

@@ -47,14 +47,11 @@ const cardStyle = {
 function SectionHeader({ title, subtitle, action }) {
   return (
     <Stack
-      direction="row"
-      justifyContent="space-between"
-      alignItems="center"
+      direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2.5 }}
       spacing={2}
-      mb={2.5}
     >
       <Box>
-        <Typography variant="h5" fontWeight={700} mb={0.5}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 0.5 }}>
           {title}
         </Typography>
 
@@ -83,7 +80,7 @@ function OverviewCard({ item }) {
         },
       }}
     >
-      <Stack direction="row" justifyContent="space-between" mb={2}>
+      <Stack direction="row" sx={{ justifyContent: "space-between", mb: 2 }}>
         <Avatar
           sx={{
             width: 46,
@@ -97,7 +94,7 @@ function OverviewCard({ item }) {
         </Avatar>
       </Stack>
 
-      <Typography variant="body2" color="text.secondary" mb={0.5}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
         {item.title}
       </Typography>
 
@@ -132,14 +129,11 @@ function ProjectCard({ project }) {
   return (
     <Box sx={{ py: 2 }}>
       <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="flex-start"
+        direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 1.5 }}
         spacing={1}
-        mb={1.5}
       >
         <Box>
-          <Typography fontWeight={600} fontSize={14} mb={0.5}>
+          <Typography sx={{ fontWeight: 600, fontSize: 14, mb: 0.5 }}>
             {project.name}
           </Typography>
 
@@ -148,7 +142,7 @@ function ProjectCard({ project }) {
           </Typography>
         </Box>
 
-        <Typography fontWeight={700} color="primary.main">
+        <Typography sx={{ fontWeight: 700 }} color="primary.main">
           {project.progress}%
         </Typography>
       </Stack>
@@ -167,12 +161,7 @@ function ProjectCard({ project }) {
       />
 
       <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={1}
-        mt={1.5}
+        direction="row" sx={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mt: 1.5 }}
       >
         <Typography variant="caption" color="text.secondary">
           <CalendarTodayOutlined
@@ -218,12 +207,12 @@ function TasksTable({ tasks }) {
 
   if (!tasks.length) {
     return (
-      <Box textAlign="center" py={5}>
+      <Box sx={{ textAlign: "center", py: 5 }}>
         <AssignmentOutlined
           sx={{ fontSize: 42, color: "text.disabled", mb: 1 }}
         />
 
-        <Typography fontWeight={600}>
+        <Typography sx={{ fontWeight: 600 }}>
           No tasks found
         </Typography>
 
@@ -258,9 +247,9 @@ function TasksTable({ tasks }) {
         </TableHead>
 
         <TableBody>
-          {tasks.slice(0, 10).map((task) => (
+          {tasks.slice(0, 10).map((task, index) => (
             <TableRow
-              key={task.id}
+              key={`${task.projectName}-${task.title}-${index}`}
               hover
               sx={{
                 "& td": {
@@ -270,7 +259,7 @@ function TasksTable({ tasks }) {
               }}
             >
               <TableCell>
-                <Typography fontWeight={600} fontSize={13}>
+                <Typography sx={{ fontWeight: 600, fontSize: 13 }}>
                   {task.title}
                 </Typography>
 
@@ -280,14 +269,13 @@ function TasksTable({ tasks }) {
               </TableCell>
 
               <TableCell>
-                <Typography fontSize={13}>
+                <Typography sx={{ fontSize: 13 }}>
                   {task.assignee}
                 </Typography>
               </TableCell>
 
               <TableCell>
-                <Typography
-                  fontSize={12}
+                <Typography sx={{ fontSize: 12 }}
                   color={task.isOverdue ? "error.main" : "text.secondary"}
                 >
                   {task.dueDate
@@ -318,12 +306,12 @@ function TasksTable({ tasks }) {
 // Empty State
 function EmptyState({ title, description }) {
   return (
-    <Box textAlign="center" py={5}>
+    <Box sx={{ textAlign: "center", py: 5 }}>
       <AssignmentOutlined
         sx={{ fontSize: 42, color: "text.disabled", mb: 1 }}
       />
 
-      <Typography fontWeight={600}>
+      <Typography sx={{ fontWeight: 600 }}>
         {title}
       </Typography>
 
@@ -440,11 +428,8 @@ function TeamLeaderDashboard() {
     <Box sx={{ width: "100%" }}>
       {/* Welcome Header */}
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         spacing={2}
-        mb={3}
       >
         <Box>
           <Typography
@@ -458,12 +443,12 @@ function TeamLeaderDashboard() {
             Welcome back, {user?.name || "Team Leader"}
           </Typography>
 
-          <Typography color="text.secondary" fontSize={14}>
+          <Typography color="text.secondary" sx={{ fontSize: 14 }}>
             Here's what's happening with your projects.
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Button
             variant="outlined"
             startIcon={<RefreshRounded />}
@@ -514,7 +499,7 @@ function TeamLeaderDashboard() {
       {/* Loading State */}
       {loading && (
         <Paper elevation={0} sx={{ ...cardStyle, mb: 3 }}>
-          <Typography variant="body2" color="text.secondary" mb={2}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             Loading your dashboard data...
           </Typography>
 

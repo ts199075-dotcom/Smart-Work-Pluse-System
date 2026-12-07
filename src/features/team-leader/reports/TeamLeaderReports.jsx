@@ -445,11 +445,11 @@ function TeamLeaderReports() {
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700} mb={1}>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
             Team Reports
           </Typography>
 
-          <Typography fontSize={14} color="text.secondary">
+          <Typography sx={{ fontSize: 14 }} color="text.secondary">
             Analyze projects, tasks and team progress.
           </Typography>
         </Box>
@@ -528,7 +528,7 @@ function TeamLeaderReports() {
                   mb: 2,
                 }}
               >
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   {card.title}
                 </Typography>
 
@@ -549,7 +549,7 @@ function TeamLeaderReports() {
                 </Box>
               </Stack>
 
-              <Typography variant="h4" fontWeight={700} mb={0.5}>
+              <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
                 {card.value}
               </Typography>
             </CardContent>
@@ -570,7 +570,7 @@ function TeamLeaderReports() {
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2 }}>
             <LightbulbOutlined color="warning" />
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
               Report Insights
             </Typography>
           </Stack>
@@ -586,37 +586,37 @@ function TeamLeaderReports() {
             }}
           >
             <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography fontSize={12} color="text.secondary" mb={1}>
+              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
                 Highest Task Progress
               </Typography>
-              <Typography fontWeight={700}>
+              <Typography sx={{ fontWeight: 700 }}>
                 {insights.bestMember?.name ?? "No data"}
               </Typography>
-              <Typography fontSize={13} color="success.main">
+              <Typography sx={{ fontSize: 13 }} color="success.main">
                 {insights.bestMember?.productivity ?? 0}% average task progress
               </Typography>
             </Box>
 
             <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography fontSize={12} color="text.secondary" mb={1}>
+              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
                 Most Advanced Project
               </Typography>
-              <Typography fontWeight={700}>
+              <Typography sx={{ fontWeight: 700 }}>
                 {insights.bestProject?.name ?? "No data"}
               </Typography>
-              <Typography fontSize={13} color="success.main">
+              <Typography sx={{ fontSize: 13 }} color="success.main">
                 {insights.bestProject?.progress ?? 0}% completed
               </Typography>
             </Box>
 
             <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography fontSize={12} color="text.secondary" mb={1}>
+              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
                 Projects Completed
               </Typography>
-              <Typography fontWeight={700}>
+              <Typography sx={{ fontWeight: 700 }}>
                 {insights.completedProjects} / {insights.projectCount}
               </Typography>
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Across the projects you lead
               </Typography>
             </Box>
@@ -631,7 +631,7 @@ function TeamLeaderReports() {
                 backgroundColor: "#FEF2F2",
               }}
             >
-              <Typography fontSize={13} color="error.main" fontWeight={600}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }} color="error.main">
                 Attention: {statistics.overdue} overdue{" "}
                 {statistics.overdue === 1 ? "task needs" : "tasks need"}{" "}
                 follow-up.
@@ -652,11 +652,11 @@ function TeamLeaderReports() {
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight={700} mb={0.5}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
             Task Distribution
           </Typography>
 
-          <Typography fontSize={13} color="text.secondary" mb={3}>
+          <Typography sx={{ fontSize: 13, mb: 3 }} color="text.secondary">
             Breakdown of the current tasks in your projects.
           </Typography>
 
@@ -682,10 +682,10 @@ function TeamLeaderReports() {
                 direction="row"
                 sx={{ justifyContent: "space-between", mb: 1 }}
               >
-                <Typography fontSize={13} fontWeight={600}>
+                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                   {item.label}
                 </Typography>
-                <Typography fontSize={13} fontWeight={700}>
+                <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                   {plural(item.value, "task")}
                 </Typography>
               </Stack>
@@ -728,11 +728,11 @@ function TeamLeaderReports() {
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight={700} mb={0.5}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
             Project Progress
           </Typography>
 
-          <Typography fontSize={13} color="text.secondary" mb={3}>
+          <Typography sx={{ fontSize: 13, mb: 3 }} color="text.secondary">
             Current progress across the projects you lead.
           </Typography>
 
@@ -748,7 +748,7 @@ function TeamLeaderReports() {
                     gap: 1,
                   }}
                 >
-                  <Typography fontSize={14} fontWeight={600}>
+                  <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
                     {project.name}
                   </Typography>
 
@@ -763,10 +763,10 @@ function TeamLeaderReports() {
                   direction="row"
                   sx={{ justifyContent: "space-between", mb: 1 }}
                 >
-                  <Typography fontSize={12} color="text.secondary">
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
                     Progress
                   </Typography>
-                  <Typography fontSize={12} fontWeight={700}>
+                  <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                     {project.progress}%
                   </Typography>
                 </Stack>
@@ -799,12 +799,12 @@ function TeamLeaderReports() {
         <CardContent sx={{ p: 3 }}>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
             <GroupsRounded color="primary" />
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
               Team Progress
             </Typography>
           </Stack>
 
-          <Typography fontSize={13} color="text.secondary" mb={3}>
+          <Typography sx={{ fontSize: 13, mb: 3 }} color="text.secondary">
             Average task progress per member, from the tasks in your projects.
           </Typography>
 
@@ -820,16 +820,16 @@ function TeamLeaderReports() {
                   }}
                 >
                   <Box>
-                    <Typography fontSize={14} fontWeight={600}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
                       {member.name}
                     </Typography>
-                    <Typography fontSize={12} color="text.secondary">
+                    <Typography sx={{ fontSize: 12 }} color="text.secondary">
                       {member.completed} completed · {member.inProgress} in
                       progress · {member.overdue} overdue
                     </Typography>
                   </Box>
 
-                  <Typography fontSize={14} fontWeight={700}>
+                  <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
                     {member.productivity}%
                   </Typography>
                 </Stack>
@@ -850,7 +850,7 @@ function TeamLeaderReports() {
 
           <Divider sx={{ my: 3 }} />
 
-          <Typography fontSize={12} color="text.secondary">
+          <Typography sx={{ fontSize: 12 }} color="text.secondary">
             {data.members.length} team members · {data.projects.length} projects
             · {plural(statistics.totalTasks, "task")}
           </Typography>

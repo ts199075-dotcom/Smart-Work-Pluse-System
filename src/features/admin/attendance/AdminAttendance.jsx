@@ -315,17 +315,15 @@ export default function AdminAttendance({
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack
           direction={{ xs: "column", md: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", md: "center" }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
-            <Typography fontSize={16} fontWeight={800} color="#17365D">
+            <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Attendance Records
             </Typography>
 
-            <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.3 }}>
+            <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
               Filter by employee, status or date.
             </Typography>
           </Box>
@@ -351,13 +349,13 @@ export default function AdminAttendance({
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             sx={{ flex: 1, minWidth: 220 }}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchRounded fontSize="small" />
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <TextField
@@ -386,7 +384,7 @@ export default function AdminAttendance({
           />
         </Stack>
 
-        <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>
+        <Typography color="text.secondary" sx={{ mb: 1.5 , fontSize: 12}}>
           Showing {filteredRecords.length} of {records.length} records
         </Typography>
 
@@ -420,9 +418,8 @@ export default function AdminAttendance({
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
-                      fontSize={13}
                       color="text.secondary"
-                      sx={{ mt: 1.5 }}
+                      sx={{ mt: 1.5 , fontSize: 13}}
                     >
                       Loading attendance records...
                     </Typography>
@@ -457,31 +454,31 @@ export default function AdminAttendance({
                     sx={{ "&:last-child td": { borderBottom: 0 } }}
                   >
                     <TableCell sx={{ py: 1.8 }}>
-                      <Typography fontSize={13} fontWeight={700} color="#17365D">
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="#17365D">
                         {record.username}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {formatDate(record.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {record.checkIn}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {record.checkOut}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Stack direction="row" spacing={0.8} alignItems="center">
+                      <Stack direction="row" spacing={0.8} sx={{ alignItems: "center" }}>
                         <Chip
                           label={record.statusLabel}
                           size="small"
@@ -534,7 +531,7 @@ export default function AdminAttendance({
                       sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                     />
 
-                    <Typography fontSize={13} color="text.secondary">
+                    <Typography sx={{ fontSize: 13 }} color="text.secondary">
                       {records.length === 0
                         ? "No attendance records have been recorded yet."
                         : "No records match your filters."}
@@ -583,7 +580,7 @@ export default function AdminAttendance({
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             The record for {selectedRecord?.username || "this employee"} on{" "}
             {formatDate(selectedRecord?.date, "—")} will be deleted from the
             backend. This cannot be undone.

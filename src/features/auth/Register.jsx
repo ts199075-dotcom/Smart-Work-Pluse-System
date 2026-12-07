@@ -81,7 +81,7 @@ const Register = () => {
             </Avatar>
           </Box>
 
-          <Box textAlign="center" mb={3}>
+          <Box sx={{ textAlign: "center", mb: 3 }}>
             <Typography
               variant="h4"
               sx={{
@@ -105,9 +105,7 @@ const Register = () => {
           <Typography
             variant="caption"
             color="text.secondary"
-            textAlign="center"
-            display="block"
-            sx={{ mt: 3 }}
+            sx={{ mt: 3 , textAlign: "center", display: "block"}}
           >
             Smart WorkSpace Management System
           </Typography>

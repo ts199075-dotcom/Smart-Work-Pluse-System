@@ -264,14 +264,11 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
     <Box>
       {/* Header */}
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         spacing={2}
-        mb={3}
       >
         <Box>
-          <Typography variant="h3" mb={0.5}>
+          <Typography variant="h3" sx={{ mb: 0.5 }}>
             Notifications
           </Typography>
 
@@ -316,7 +313,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           borderRadius: 3,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={2}>
+        <Stack direction="row" sx={{ alignItems: "center" }} spacing={2}>
           <Box
             sx={{
               width: 48,
@@ -385,12 +382,12 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
               <Stack
                 direction="row"
                 spacing={2}
-                alignItems="flex-start"
                 sx={{
                   p: 2.5,
                   bgcolor: notification.read
                     ? "background.paper"
                     : "rgba(37, 99, 235, 0.045)",
+                  alignItems: "flex-start"
                 }}
               >
                 <Box
@@ -411,13 +408,10 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
 
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Stack
-                    direction="row"
-                    alignItems="center"
+                    direction="row" sx={{ alignItems: "center", flexWrap: "wrap", mb: 0.5 }}
                     spacing={1}
-                    flexWrap="wrap"
-                    mb={0.5}
                   >
-                    <Typography fontWeight={600}>
+                    <Typography sx={{ fontWeight: 600 }}>
                       {notification.title}
                     </Typography>
 
@@ -435,17 +429,14 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
 
                   <Typography
                     variant="body2"
-                    color="text.secondary"
-                    mb={1}
+                    color="text.secondary" sx={{ mb: 1 }}
                   >
                     {notification.message}
                   </Typography>
 
                   <Stack
                     direction="row"
-                    spacing={1}
-                    alignItems="center"
-                    flexWrap="wrap"
+                    spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}
                   >
                     <Chip
                       label={notification.category}
@@ -482,7 +473,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
               sx={{ fontSize: 42, color: "text.disabled", mb: 1 }}
             />
 
-            <Typography fontWeight={600}>
+            <Typography sx={{ fontWeight: 600 }}>
               No notifications found
             </Typography>
 

@@ -235,21 +235,21 @@ export default function FinanceAttendance() {
           minWidth: 0,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1} mb={2}>
+        <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
           <AccessTimeOutlined color="primary" fontSize="small" />
 
-          <Typography fontSize={16} fontWeight={700}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
             My attendance records
           </Typography>
         </Stack>
 
         {records.length === 0 ? (
-          <Box textAlign="center" py={4}>
-            <Typography fontSize={13} fontWeight={600}>
+          <Box sx={{ textAlign: "center", py: 4 }}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               No attendance records yet
             </Typography>
 
-            <Typography fontSize={11} color="text.secondary" mt={0.5}>
+            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
               Records appear here after your first check-in.
             </Typography>
           </Box>
@@ -265,9 +265,7 @@ export default function FinanceAttendance() {
             >
               {["DATE", "CHECK IN", "CHECK OUT", "STATUS", ""].map((label) => (
                 <Typography
-                  key={label}
-                  fontSize={10}
-                  fontWeight={700}
+                  key={label} sx={{ fontSize: 10, fontWeight: 700 }}
                   color="text.secondary"
                 >
                   {label}
@@ -291,15 +289,15 @@ export default function FinanceAttendance() {
                   borderColor: "divider",
                 }}
               >
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {formatDate(record.date)}
                 </Typography>
 
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {formatTime(record.checkInTime)}
                 </Typography>
 
-                <Typography fontSize={12}>
+                <Typography sx={{ fontSize: 12 }}>
                   {formatTime(record.checkOutTime)}
                 </Typography>
 
@@ -341,7 +339,7 @@ export default function FinanceAttendance() {
 
         <DialogContent>
           {detailsLoading ? (
-            <Box py={3} display="flex" justifyContent="center">
+            <Box sx={{ py: 3, display: "flex", justifyContent: "center" }}>
               <CircularProgress size={24} />
             </Box>
           ) : detailsError ? (
@@ -360,15 +358,14 @@ export default function FinanceAttendance() {
               ].map(([label, value]) => (
                 <Stack
                   key={label}
-                  direction="row"
-                  justifyContent="space-between"
+                  direction="row" sx={{ justifyContent: "space-between" }}
                   spacing={2}
                 >
-                  <Typography fontSize={12} color="text.secondary">
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
                     {label}
                   </Typography>
 
-                  <Typography fontSize={12} fontWeight={600}>
+                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                     {value}
                   </Typography>
                 </Stack>

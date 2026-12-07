@@ -303,7 +303,7 @@ export default function HROvertime() {
           }}
         >
           <Box>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
               Overtime Sessions
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -349,7 +349,7 @@ export default function HROvertime() {
                 filtered.map((request) => (
                   <TableRow key={request.id} hover>
                     <TableCell>
-                      <Typography variant="body2" fontWeight={600}>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {shortId(request.employeeId)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">

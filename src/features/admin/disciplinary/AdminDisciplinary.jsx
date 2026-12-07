@@ -417,17 +417,15 @@ export default function AdminDisciplinary({
 
         <Stack
           direction={{ xs: "column", md: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", md: "center" }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
-            <Typography fontSize={16} fontWeight={800} color="#17365D">
+            <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               {isCardsTab ? "Attendance Cards" : "Issued Fines"}
             </Typography>
 
-            <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.3 }}>
+            <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
               {isCardsTab
                 ? "Filter by employee, card colour, status or date."
                 : "Filter by employee, fine type, status or date."}
@@ -451,13 +449,13 @@ export default function AdminDisciplinary({
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
             sx={{ flex: 1, minWidth: 220 }}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchRounded fontSize="small" />
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <TextField
@@ -505,7 +503,7 @@ export default function AdminDisciplinary({
           />
         </Stack>
 
-        <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>
+        <Typography color="text.secondary" sx={{ mb: 1.5 , fontSize: 12}}>
           {isCardsTab
             ? `Showing ${filteredCards.length} of ${cards.length} cards`
             : `Showing ${filteredFines.length} of ${fines.length} fines`}
@@ -553,9 +551,8 @@ export default function AdminDisciplinary({
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
-                      fontSize={13}
                       color="text.secondary"
-                      sx={{ mt: 1.5 }}
+                      sx={{ mt: 1.5 , fontSize: 13}}
                     >
                       Loading {isCardsTab ? "cards" : "fines"}...
                     </Typography>
@@ -595,9 +592,7 @@ export default function AdminDisciplinary({
                       sx={{ "&:last-child td": { borderBottom: 0 } }}
                     >
                       <TableCell sx={{ py: 1.8 }}>
-                        <Typography
-                          fontSize={13}
-                          fontWeight={700}
+                        <Typography sx={{ fontSize: 13, fontWeight: 700 }}
                           color="#17365D"
                         >
                           {card.userName || "Unknown employee"}
@@ -617,7 +612,7 @@ export default function AdminDisciplinary({
                       </TableCell>
 
                       <TableCell>
-                        <Typography fontSize={12} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {card.source || "—"}
                         </Typography>
                       </TableCell>
@@ -638,13 +633,13 @@ export default function AdminDisciplinary({
                       </TableCell>
 
                       <TableCell>
-                        <Typography fontSize={12} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {formatDate(card.date, "—")}
                         </Typography>
                       </TableCell>
 
                         <TableCell>
-                          <Stack direction="row" spacing={0.5} alignItems="center">
+                          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
                             <Tooltip title="View details">
                               <IconButton
                                 size="small"
@@ -677,7 +672,7 @@ export default function AdminDisciplinary({
                         sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                       />
 
-                      <Typography fontSize={13} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {cards.length === 0
                           ? "No cards have been issued yet."
                           : "No cards match your filters."}
@@ -693,19 +688,19 @@ export default function AdminDisciplinary({
                     sx={{ "&:last-child td": { borderBottom: 0 } }}
                   >
                     <TableCell sx={{ py: 1.8 }}>
-                      <Typography fontSize={13} fontWeight={700} color="#17365D">
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="#17365D">
                         {fine.userFullName || "Unknown employee"}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {fineTypeLabel(fine.type)}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} fontWeight={700} color="#17365D">
+                      <Typography sx={{ fontSize: 12, fontWeight: 700 }} color="#17365D">
                         {formatCurrency(fine.amount)}
                       </Typography>
                     </TableCell>
@@ -720,13 +715,13 @@ export default function AdminDisciplinary({
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {formatDate(fine.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {formatDate(fine.dueDate, "—")}
                       </Typography>
                     </TableCell>
@@ -751,7 +746,7 @@ export default function AdminDisciplinary({
                       sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
                     />
 
-                    <Typography fontSize={13} color="text.secondary">
+                    <Typography sx={{ fontSize: 13 }} color="text.secondary">
                       {fines.length === 0
                         ? "No fines have been issued yet."
                         : "No fines match your filters."}
@@ -809,7 +804,7 @@ export default function AdminDisciplinary({
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             The {cancelTarget?.color || ""} card for{" "}
             {cancelTarget?.userName || "this employee"} will be cancelled in the
             backend.

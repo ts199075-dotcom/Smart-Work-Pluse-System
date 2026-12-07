@@ -223,20 +223,14 @@ function MemberAttendance() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-        mb={3}
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}
       >
         <Box>
-          <Typography variant="h3" mb={0.5} fontWeight={700}>
+          <Typography variant="h3" sx={{ mb: 0.5, fontWeight: 700 }}>
             My Attendance
           </Typography>
 
-          <Typography color="text.secondary" fontSize={13}>
+          <Typography color="text.secondary" sx={{ fontSize: 13 }}>
             Track your monthly attendance and working hours.
           </Typography>
         </Box>
@@ -325,7 +319,7 @@ function MemberAttendance() {
                 borderRadius: "14px",
               }}
             >
-              <Box display="flex" alignItems="center" gap={1.5}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <Box
                   sx={{
                     width: 42,
@@ -342,12 +336,12 @@ function MemberAttendance() {
                   <Icon />
                 </Box>
 
-                <Box minWidth={0}>
-                  <Typography fontSize={12} color="text.secondary">
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
                     {card.title}
                   </Typography>
 
-                  <Typography variant="h4" mt={0.3}>
+                  <Typography variant="h4" sx={{ mt: 0.3 }}>
                     {loading ? "--" : card.value}
                   </Typography>
                 </Box>
@@ -379,7 +373,7 @@ function MemberAttendance() {
             minWidth: 0,
           }}
         >
-          <Typography variant="h5" mb={3}>
+          <Typography variant="h5" sx={{ mb: 3 }}>
             Monthly Overview
           </Typography>
 
@@ -393,10 +387,7 @@ function MemberAttendance() {
           >
             {weekdays.map((day) => (
               <Typography
-                key={day}
-                textAlign="center"
-                fontSize={12}
-                fontWeight={600}
+                key={day} sx={{ textAlign: "center", fontSize: 12, fontWeight: 600 }}
                 color="text.secondary"
               >
                 {day}
@@ -457,15 +448,12 @@ function MemberAttendance() {
 
           <Divider sx={{ my: 3 }} />
 
-          <Box display="flex" flexWrap="wrap" gap={2}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
             {Object.entries(statusStyles)
               .filter(([key]) => key !== "Recorded")
               .map(([key, item]) => (
                 <Box
-                  key={key}
-                  display="flex"
-                  alignItems="center"
-                  gap={0.8}
+                  key={key} sx={{ display: "flex", alignItems: "center", gap: 0.8 }}
                 >
                   <Box
                     sx={{
@@ -476,7 +464,7 @@ function MemberAttendance() {
                     }}
                   />
 
-                  <Typography fontSize={11} color="text.secondary">
+                  <Typography sx={{ fontSize: 11 }} color="text.secondary">
                     {key}
                   </Typography>
                 </Box>
@@ -495,16 +483,16 @@ function MemberAttendance() {
             minWidth: 0,
           }}
         >
-          <Typography variant="h5" mb={1}>
+          <Typography variant="h5" sx={{ mb: 1 }}>
             Daily Details
           </Typography>
 
-          <Typography fontSize={12} color="text.secondary" mb={2.5}>
+          <Typography sx={{ fontSize: 12, mb: 2.5 }} color="text.secondary">
             {monthLabel} · {selectedDay}
           </Typography>
 
           {loading ? (
-            <Box display="flex" justifyContent="center" py={4}>
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={28} />
             </Box>
           ) : selectedRecord ? (
@@ -541,24 +529,17 @@ function MemberAttendance() {
 
                 return (
                   <Box
-                    key={item.label}
-                    display="flex"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    gap={1}
-                    py={2}
-                    borderBottom="1px solid"
-                    borderColor="divider"
+                    key={item.label} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1, py: 2, borderBottom: "1px solid", borderColor: "divider" }}
                   >
-                    <Box display="flex" alignItems="center" gap={1}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Icon sx={{ fontSize: 19, color: "#64748B" }} />
 
-                      <Typography fontSize={13} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {item.label}
                       </Typography>
                     </Box>
 
-                    <Typography fontSize={13} fontWeight={600}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                       {item.value}
                     </Typography>
                   </Box>
@@ -566,13 +547,13 @@ function MemberAttendance() {
               })}
             </>
           ) : (
-            <Typography color="text.secondary" fontSize={13}>
+            <Typography color="text.secondary" sx={{ fontSize: 13 }}>
               No attendance record is available for this day.
             </Typography>
           )}
 
-          <Box mt={3} p={2} borderRadius="10px" bgcolor="#F5F7FB">
-            <Typography fontSize={12} color="text.secondary">
+          <Box sx={{ mt: 3, p: 2, borderRadius: "10px", bgcolor: "#F5F7FB" }}>
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Select any day from the calendar to view its attendance
               information.
             </Typography>
