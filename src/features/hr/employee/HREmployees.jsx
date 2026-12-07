@@ -37,9 +37,10 @@ const panelStyle = {
   borderRadius: 3,
 };
 
-// The member list lives on the Admin controller (GET /api/Admin/ShowAllMembers).
-// The backend decides which roles may read it: when HR is allowed, this table
-// fills from that endpoint, and when it is not, the 403 is shown as a
+// The member list comes from the shared directory reader, which tries
+// /api/Directory/members, then /api/HR/members, then the Admin controller's
+// ShowAllMembers. Whichever answers, the backend decides which roles may read
+// it: when this account is allowed the table fills, and a 403 is shown as a
 // permission answer rather than an empty company.
 export default function HREmployees() {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -137,7 +138,7 @@ export default function HREmployees() {
             </Typography>
 
             <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
-              GET /api/Admin/ShowAllMembers answered 403 for this account.
+              The backend refused the employee list for this account (403).
               Adding an employee below still works.
             </Typography>
           </TableCell>
@@ -231,7 +232,7 @@ export default function HREmployees() {
 
       {!loading && !error && !forbidden && (
         <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-          The directory reads GET /api/Admin/ShowAllMembers. Editing and
+          The directory is read from the backend member list. Editing and
           deleting employees still have no endpoint; Add Employee creates the
           account for real.
         </Alert>
