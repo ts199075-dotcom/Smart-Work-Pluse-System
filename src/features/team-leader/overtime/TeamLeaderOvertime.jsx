@@ -196,7 +196,7 @@ function TeamLeaderOvertime() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 4 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 4, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>
@@ -290,7 +290,7 @@ function TeamLeaderOvertime() {
                 Team Overtime Requests
               </Typography>
 
-              <Typography color="text.secondary" sx={{ mt: 0.5 , fontSize: 13}}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13}}>
                 Track and review overtime requests from your team.
               </Typography>
             </Box>

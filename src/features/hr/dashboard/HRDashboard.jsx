@@ -250,14 +250,14 @@ export default function HRDashboard() {
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
-          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Latest Attendance
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
               The most recent records returned by the backend.
             </Typography>
           </Box>
@@ -313,7 +313,7 @@ export default function HRDashboard() {
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 1.5 , fontSize: 13}}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading attendance...
                     </Typography>
@@ -378,7 +378,7 @@ export default function HRDashboard() {
         onClose={() => setAddDialogOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee

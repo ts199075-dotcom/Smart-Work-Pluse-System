@@ -235,12 +235,12 @@ function UserDialog({
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      PaperProps={{
+      slotProps={{ paper: {
         sx: {
           borderRadius: 3,
           p: 0.5,
         },
-      }}
+      } }}
     >
       <DialogTitle sx={{ pb: 1 }}>
         <Stack
@@ -255,7 +255,7 @@ function UserDialog({
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5 , fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 12}}
             >
               {editingUser
                 ? "Update the employee's information."
@@ -784,7 +784,7 @@ export default function AdminUsers() {
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={2}
-          sx={{ mb: 2.5 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
+          sx={{ mb: 2.5, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 17, fontWeight: 700 }}
@@ -795,7 +795,7 @@ export default function AdminUsers() {
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5 , fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 12}}
             >
               View and manage all company employees.
             </Typography>
@@ -885,7 +885,7 @@ export default function AdminUsers() {
 
         <Typography
           color="text.secondary"
-          sx={{ mb: 1.5 , fontSize: 12}}
+          sx={{ mb: 1.5, fontSize: 12}}
         >
           Showing {filteredUsers.length} of {totalUsers} users
         </Typography>
@@ -925,7 +925,7 @@ export default function AdminUsers() {
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 1.5 , fontSize: 13}}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading users...
                     </Typography>
@@ -1177,7 +1177,7 @@ export default function AdminUsers() {
         onClose={() => setAddDialogOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee
@@ -1267,9 +1267,9 @@ export default function AdminUsers() {
         onClose={() => setDeleteDialogOpen(false)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{
+        slotProps={{ paper: {
           sx: { borderRadius: 3 },
-        }}
+        } }}
       >
         <DialogTitle>
           <Typography sx={{ fontWeight: 800, fontSize: 18 }}

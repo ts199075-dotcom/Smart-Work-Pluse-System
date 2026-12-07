@@ -108,7 +108,7 @@ function SectionTitle({ title, subtitle }) {
       {subtitle && (
         <Typography
           color="text.secondary"
-          sx={{ lineHeight: 1.7 , fontSize: 12}}
+          sx={{ lineHeight: 1.7, fontSize: 12}}
         >
           {subtitle}
         </Typography>
@@ -368,7 +368,7 @@ function MemberOvertime() {
 
           <Typography
             color="text.secondary"
-            sx={{ lineHeight: 1.7 , fontSize: 13}}
+            sx={{ lineHeight: 1.7, fontSize: 13}}
           >
             Submit extra hours for approval. Only approved hours are paid.
           </Typography>
@@ -466,7 +466,7 @@ function MemberOvertime() {
 
               <Typography
                 color="text.secondary"
-                sx={{ lineHeight: 1.6 , fontSize: 11, mt: 2}}
+                sx={{ lineHeight: 1.6, fontSize: 11, mt: 2}}
               >
                 {card.description}
               </Typography>
@@ -657,7 +657,7 @@ function MemberOvertime() {
                     <Typography
                       key={heading}
                       color="text.secondary"
-                      sx={{ lineHeight: 1.5 , fontSize: 10, fontWeight: 700}}
+                      sx={{ lineHeight: 1.5, fontSize: 10, fontWeight: 700}}
                     >
                       {heading}
                     </Typography>
@@ -754,7 +754,7 @@ function MemberOvertime() {
 
                   <Typography
                     color="text.secondary"
-                    sx={{ lineHeight: 1.6 , fontSize: 11, mt: 0.75}}
+                    sx={{ lineHeight: 1.6, fontSize: 11, mt: 0.75}}
                   >
                     Your submitted requests will appear here.
                   </Typography>
@@ -776,7 +776,7 @@ function MemberOvertime() {
 
             <Typography
               color="text.secondary"
-              sx={{ lineHeight: 1.7 , fontSize: 11}}
+              sx={{ lineHeight: 1.7, fontSize: 11}}
             >
               Only approved overtime requests are added to your payroll.
             </Typography>

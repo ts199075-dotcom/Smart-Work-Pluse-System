@@ -149,7 +149,7 @@ function ChartCard({
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.5 , fontSize: 12}}
+            sx={{ mt: 0.5, fontSize: 12}}
           >
             {subtitle}
           </Typography>
@@ -203,7 +203,7 @@ function ProjectRow({ project }) {
         <Stack
           direction="row"
           spacing={0.5}
-          sx={{ mt: 0.5 , alignItems: "center"}}
+          sx={{ mt: 0.5, alignItems: "center"}}
         >
           <Typography sx={{ fontSize: 10 }}
             color="text.secondary"
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 3 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -604,7 +604,7 @@ export default function AdminDashboard() {
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.7 , fontSize: 14}}
+            sx={{ mt: 0.7, fontSize: 14}}
           >
             Monitor company performance and overall progress.
           </Typography>
@@ -1039,12 +1039,12 @@ export default function AdminDashboard() {
                         <Stack
                           direction="row"
                           spacing={1}
-                          sx={{ mb: 0.8 , justifyContent: "space-between", alignItems: "center"}}
+                          sx={{ mb: 0.8, justifyContent: "space-between", alignItems: "center"}}
                         >
                           <Stack
                             direction="row"
                             spacing={0.7}
-                            sx={{ minWidth: 0 , alignItems: "center"}}
+                            sx={{ minWidth: 0, alignItems: "center"}}
                           >
                             <Typography sx={{ fontSize: 13, fontWeight: 600 }}
                               noWrap
@@ -1094,7 +1094,7 @@ export default function AdminDashboard() {
                         {overdue && (
                           <Typography
                             color="error.main"
-                            sx={{ mt: 0.5 , fontSize: 10}}
+                            sx={{ mt: 0.5, fontSize: 10}}
                           >
                             Deadline has passed
                           </Typography>
@@ -1125,7 +1125,7 @@ export default function AdminDashboard() {
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={2}
-          sx={{ mb: 2.5 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
+          sx={{ mb: 2.5, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
             <Typography sx={{ fontWeight: 700, fontSize: 17 }}
@@ -1136,7 +1136,7 @@ export default function AdminDashboard() {
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5 , fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 12}}
             >
               Track and monitor projects across the company.
             </Typography>
@@ -1210,7 +1210,7 @@ export default function AdminDashboard() {
 
         <Stack
           direction="row"
-          sx={{ mb: 1.5 , justifyContent: "space-between", alignItems: "center"}}
+          sx={{ mb: 1.5, justifyContent: "space-between", alignItems: "center"}}
         >
           <Typography sx={{ fontSize: 12 }}
             color="text.secondary"
@@ -1320,7 +1320,7 @@ export default function AdminDashboard() {
 
               <Typography
                 color="text.secondary"
-                sx={{ mt: 0.5 , fontSize: 12}}
+                sx={{ mt: 0.5, fontSize: 12}}
               >
                 Latest updates from company projects.
               </Typography>
@@ -1365,7 +1365,7 @@ export default function AdminDashboard() {
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 0.3 , fontSize: 12}}
+                      sx={{ mt: 0.3, fontSize: 12}}
                     >
                       {activity.userName} ·{" "}
                       {activity.projectName}
@@ -1374,7 +1374,7 @@ export default function AdminDashboard() {
                     <Stack
                       direction="row"
                       spacing={0.5}
-                      sx={{ mt: 0.7 , alignItems: "center"}}
+                      sx={{ mt: 0.7, alignItems: "center"}}
                     >
                       <AccessTimeRounded
                         sx={{
@@ -1416,7 +1416,7 @@ export default function AdminDashboard() {
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.5 , fontSize: 12}}
+            sx={{ mt: 0.5, fontSize: 12}}
           >
             Current workforce and project summary.
           </Typography>

@@ -201,7 +201,7 @@ export default function AdminProjects() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 3 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -214,7 +214,7 @@ export default function AdminProjects() {
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.7 , fontSize: 14}}
+            sx={{ mt: 0.7, fontSize: 14}}
           >
             Monitor all company projects, progress, and team performance.
           </Typography>
@@ -325,14 +325,14 @@ export default function AdminProjects() {
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1}
-          sx={{ mb: 1.5 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+          sx={{ mb: 1.5, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Overall Project Progress
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.4 , fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.4, fontSize: 12}}>
               Average completion across all company projects.
             </Typography>
           </Box>
@@ -369,14 +369,14 @@ export default function AdminProjects() {
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={2}
-          sx={{ mb: 2.5 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
+          sx={{ mb: 2.5, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 17, fontWeight: 800 }} color="#17365D">
               All Projects
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.5 , fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12}}>
               Track project ownership, progress, and deadlines.
             </Typography>
           </Box>
@@ -425,7 +425,7 @@ export default function AdminProjects() {
           </Stack>
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5 , fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
           Showing {filteredProjects.length} of {totalProjects} projects
         </Typography>
 
@@ -466,7 +466,7 @@ export default function AdminProjects() {
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 1.5 , fontSize: 13}}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading projects...
                     </Typography>
@@ -679,7 +679,7 @@ export default function AdminProjects() {
       <Stack
         direction="row"
         spacing={1}
-        sx={{ mt: 2 , alignItems: "center"}}
+        sx={{ mt: 2, alignItems: "center"}}
       >
         <AssignmentOutlined sx={{ fontSize: 16, color: "#94A3B8" }} />
 

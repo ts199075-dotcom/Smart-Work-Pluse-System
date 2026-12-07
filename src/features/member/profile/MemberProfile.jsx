@@ -669,7 +669,7 @@ function MemberProfile() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 3.5 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 3.5, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -801,7 +801,7 @@ function MemberProfile() {
               <Stack
                 direction="row"
                 spacing={0.8}
-                sx={{ mt: 0.7 , alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }}}
+                sx={{ mt: 0.7, alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }}}
               >
                 <EmailRounded
                   sx={{ fontSize: 16, color: COLORS.secondary }}
@@ -821,7 +821,7 @@ function MemberProfile() {
               <Stack
                 direction="row"
                 spacing={1}
-                sx={{ mt: 1.5, gap: 1 , alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, flexWrap: "wrap"}}
+                sx={{ mt: 1.5, gap: 1, alignItems: "center", justifyContent: { xs: "center", sm: "flex-start" }, flexWrap: "wrap"}}
               >
                 <Box
                   sx={{
@@ -1094,7 +1094,7 @@ function MemberProfile() {
               <Stack
                 direction="row"
                 spacing={1}
-                sx={{ mt: 2 , alignItems: "center"}}
+                sx={{ mt: 2, alignItems: "center"}}
               >
                 <LockRounded
                   sx={{ fontSize: 16, color: COLORS.green }}
@@ -1121,12 +1121,12 @@ function MemberProfile() {
         onClose={handleCancelEdit}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
+        slotProps={{ paper: {
           sx: {
             borderRadius: "16px",
             overflow: "hidden",
           },
-        }}
+        } }}
       >
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack
@@ -1402,12 +1402,12 @@ function MemberProfile() {
         onClose={handleClosePasswordDialog}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
+        slotProps={{ paper: {
           sx: {
             borderRadius: "16px",
             overflow: "hidden",
           },
-        }}
+        } }}
       >
         <DialogTitle sx={{ p: 3, pb: 2 }}>
           <Stack

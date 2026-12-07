@@ -418,14 +418,14 @@ export default function AdminDisciplinary({
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={1.5}
-          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               {isCardsTab ? "Attendance Cards" : "Issued Fines"}
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
               {isCardsTab
                 ? "Filter by employee, card colour, status or date."
                 : "Filter by employee, fine type, status or date."}
@@ -503,7 +503,7 @@ export default function AdminDisciplinary({
           />
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5 , fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
           {isCardsTab
             ? `Showing ${filteredCards.length} of ${cards.length} cards`
             : `Showing ${filteredFines.length} of ${fines.length} fines`}
@@ -552,7 +552,7 @@ export default function AdminDisciplinary({
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 1.5 , fontSize: 13}}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading {isCardsTab ? "cards" : "fines"}...
                     </Typography>
@@ -797,7 +797,7 @@ export default function AdminDisciplinary({
         onClose={() => setCancelTarget(null)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Cancel this card?

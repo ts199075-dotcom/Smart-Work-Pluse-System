@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -566,16 +566,27 @@ export default function FinanceFinesRewards() {
     }
   };
 
+  // One payment per confirmation. The button is disabled while the request is
+  // in flight, but that only happens on the next render, so a fast second click
+  // in the same tick would send a second PUT; this guard closes that gap.
+  const payingRef = useRef(false);
+
   const handleConfirmPay = async () => {
-    if (!confirmFine) return;
+    if (!confirmFine || payingRef.current) return;
 
-    const paid = await payFineForEmployee(
-      confirmFine.employeeId,
-      confirmFine.employee
-    );
+    payingRef.current = true;
 
-    if (paid) {
-      setConfirmFine(null);
+    try {
+      const paid = await payFineForEmployee(
+        confirmFine.employeeId,
+        confirmFine.employee
+      );
+
+      if (paid) {
+        setConfirmFine(null);
+      }
+    } finally {
+      payingRef.current = false;
     }
   };
 
@@ -852,7 +863,7 @@ export default function FinanceFinesRewards() {
               <Stack
                 direction="row"
                 spacing={1}
-                sx={{ mb: 2 , justifyContent: "space-between", alignItems: "center"}}
+                sx={{ mb: 2, justifyContent: "space-between", alignItems: "center"}}
               >
                 <Box sx={{ minWidth: 0 }}>
                   <Typography
@@ -984,7 +995,7 @@ export default function FinanceFinesRewards() {
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
-            sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
+            sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
           >
             <Box>
               <Typography sx={{ fontWeight: 700 }} color="#17365D">
@@ -1161,7 +1172,7 @@ export default function FinanceFinesRewards() {
 
                           {item.status === "Unpaid" && item.blocksCheckIn && (
                             <Typography
-                              sx={{ color: "#B45309", mt: 0.25 , fontSize: 11, fontWeight: 600}}
+                              sx={{ color: "#B45309", mt: 0.25, fontSize: 11, fontWeight: 600}}
                             >
                               Blocks check-in
                             </Typography>
@@ -1550,7 +1561,7 @@ export default function FinanceFinesRewards() {
 
         <DialogContent dividers>
           {rewardDetailsLoading && (
-            <Stack spacing={1.5} sx={{ py: 2 , alignItems: "center"}}>
+            <Stack spacing={1.5} sx={{ py: 2, alignItems: "center"}}>
               <CircularProgress size={22} />
               <Typography variant="body2" color="text.secondary">
                 Loading the reward...
@@ -1613,7 +1624,7 @@ export default function FinanceFinesRewards() {
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography color="text.secondary" sx={{ mb: 2 , fontSize: 13}}>
+          <Typography color="text.secondary" sx={{ mb: 2, fontSize: 13}}>
             PUT /api/Finance/PaidFine/{"{userid}"} marks this employee&apos;s
             first unpaid fine as paid. If they have more than one unpaid fine,
             an older one is cleared before this row, so pay again to clear the
@@ -1640,7 +1651,7 @@ export default function FinanceFinesRewards() {
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.75 , fontSize: 11.5}}
+              sx={{ mt: 0.75, fontSize: 11.5}}
             >
               {confirmFine?.type} · Due {confirmFine?.dueDate} · Employee id{" "}
               {String(confirmFine?.employeeId || "").slice(0, 8)}...
@@ -1648,7 +1659,7 @@ export default function FinanceFinesRewards() {
 
             {confirmFine?.blocksCheckIn && (
               <Typography
-                sx={{ color: "#B45309", mt: 0.5 , fontSize: 11.5, fontWeight: 600}}
+                sx={{ color: "#B45309", mt: 0.5, fontSize: 11.5, fontWeight: 600}}
               >
                 This fine blocks check-in until it is paid.
               </Typography>

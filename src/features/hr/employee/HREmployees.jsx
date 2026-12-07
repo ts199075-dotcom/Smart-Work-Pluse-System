@@ -75,7 +75,7 @@ export default function HREmployees() {
             Employee Directory
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
+          <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
             The directory will fill in once the backend exposes the member list
             to HR.
           </Typography>
@@ -123,7 +123,7 @@ export default function HREmployees() {
         onClose={handleCloseAdd}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee

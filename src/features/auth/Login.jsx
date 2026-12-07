@@ -224,7 +224,7 @@ const Login = () => {
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ mt: 4 , textAlign: "center", display: "block"}}
+            sx={{ mt: 4, textAlign: "center", display: "block"}}
           >
             Smart WorkSpace Management System
           </Typography>

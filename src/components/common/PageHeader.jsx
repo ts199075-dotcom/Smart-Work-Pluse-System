@@ -27,7 +27,7 @@ function PageHeader({ title, subtitle, action, sx = {} }) {
         {subtitle ? (
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.7 , fontSize: 14}}
+            sx={{ mt: 0.7, fontSize: 14}}
           >
             {subtitle}
           </Typography>

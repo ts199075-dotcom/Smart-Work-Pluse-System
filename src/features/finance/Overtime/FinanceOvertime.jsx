@@ -258,13 +258,13 @@ export default function FinanceOvertime() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 3 , justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
       >
         <Box>
           <Typography
             variant="h4"
             color="#17365D"
-            sx={{ mb: 0.7 , fontWeight: 800}}
+            sx={{ mb: 0.7, fontWeight: 800}}
           >
             Overtime
           </Typography>
@@ -349,7 +349,7 @@ export default function FinanceOvertime() {
               <Stack
                 direction="row"
                 spacing={1}
-                sx={{ mb: 2 , justifyContent: "space-between", alignItems: "center"}}
+                sx={{ mb: 2, justifyContent: "space-between", alignItems: "center"}}
               >
                 <Typography
                   color="text.secondary" sx={{ fontWeight: 600, fontSize: 13 }}
@@ -395,7 +395,7 @@ export default function FinanceOvertime() {
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1}
-          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
             <Typography sx={{ fontWeight: 700 }} color="#17365D">

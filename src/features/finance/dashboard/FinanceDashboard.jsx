@@ -250,7 +250,7 @@ function FinanceDashboard() {
             <Stack
               direction="row"
               spacing={2}
-              sx={{ mb: 0.5 , alignItems: "center", justifyContent: "space-between"}}
+              sx={{ mb: 0.5, alignItems: "center", justifyContent: "space-between"}}
             >
               <Typography
                 variant="h6" sx={{ fontWeight: 800 }}
@@ -394,7 +394,7 @@ function FinanceDashboard() {
             <Stack
               direction="row"
               spacing={1.5}
-              sx={{ mb: 1 , alignItems: "center"}}
+              sx={{ mb: 1, alignItems: "center"}}
             >
               <Box
                 sx={{

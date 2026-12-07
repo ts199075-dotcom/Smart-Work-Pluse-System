@@ -404,7 +404,7 @@ function TeamLeaderProjectDetails() {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
-        sx={{ mb: 3 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography variant="h4" sx={{ color: "#17365D", mb: 1 }}>
@@ -527,7 +527,7 @@ function TeamLeaderProjectDetails() {
           <Typography
             variant="h3"
             color="#2563EB"
-            sx={{ mt: 2 , fontWeight: 700}}
+            sx={{ mt: 2, fontWeight: 700}}
           >
             {projectProgress}%
           </Typography>
@@ -804,11 +804,11 @@ function TeamLeaderProjectDetails() {
         onClose={() => setManageTeamOpen(false)}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
+        slotProps={{ paper: {
           sx: {
             borderRadius: 3,
           },
-        }}
+        } }}
       >
         <DialogTitle
           sx={{
@@ -835,7 +835,7 @@ function TeamLeaderProjectDetails() {
         <Divider />
 
         <DialogContent sx={{ pt: 3 }}>
-          <Typography color="#17365D" sx={{ mb: 1.5 , fontWeight: 700}}>
+          <Typography color="#17365D" sx={{ mb: 1.5, fontWeight: 700}}>
             Current Team Members
           </Typography>
 
@@ -996,7 +996,7 @@ function TeamLeaderProjectDetails() {
           <Stack
             direction="row"
             spacing={1}
-            sx={{ mt: 2 , alignItems: "center"}}
+            sx={{ mt: 2, alignItems: "center"}}
           >
             <Tooltip title="No remove-member endpoint exists: reassign the member's tasks instead">
               <span>

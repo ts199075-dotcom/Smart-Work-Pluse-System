@@ -677,7 +677,7 @@ function TeamLeaderAttendance() {
                 Attendance Rate
               </Typography>
 
-              <Typography variant="h4" sx={{ mt: 1 , fontWeight: 700}}>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700}}>
                 {summary.attendanceRate}%
               </Typography>
 
@@ -696,7 +696,7 @@ function TeamLeaderAttendance() {
                 }}
               />
 
-              <Typography color="text.secondary" sx={{ mt: 1 , fontSize: 12}}>
+              <Typography color="text.secondary" sx={{ mt: 1, fontSize: 12}}>
                 Based on recorded attendance
               </Typography>
             </Box>
@@ -715,7 +715,7 @@ function TeamLeaderAttendance() {
           borderRadius: 3,
         }}
       >
-        <Typography sx={{ mb: 2 , fontWeight: 700}}>
+        <Typography sx={{ mb: 2, fontWeight: 700}}>
           Attendance Time Rules
         </Typography>
 
@@ -827,7 +827,7 @@ function TeamLeaderAttendance() {
                 Attendance History
               </Typography>
 
-              <Typography color="text.secondary" sx={{ mt: 0.5 , fontSize: 13}}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13}}>
                 Your daily attendance records for {getMonthLabel(selectedMonthDate)}.
               </Typography>
             </Box>

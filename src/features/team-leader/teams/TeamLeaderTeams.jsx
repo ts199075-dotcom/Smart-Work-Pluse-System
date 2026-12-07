@@ -438,11 +438,11 @@ function TeamLeaderTeams() {
             >
               <ScheduleOutlined sx={{ fontSize: 36, color: "text.disabled" }} />
 
-              <Typography sx={{ mt: 1 , fontSize: 14, fontWeight: 700}}>
+              <Typography sx={{ mt: 1, fontSize: 14, fontWeight: 700}}>
                 No attendance to show yet
               </Typography>
 
-              <Typography color="text.secondary" sx={{ mt: 0.5 , fontSize: 12.5}}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12.5}}>
                 The backend has no manager endpoint for team attendance. This
                 table will show each member&apos;s check-in, check-out and status
                 once GET /api/Manager/ShowMYTeamAttendance?date=&#123;yyyy-mm-dd&#125;

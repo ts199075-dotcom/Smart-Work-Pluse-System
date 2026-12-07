@@ -300,7 +300,7 @@ function TaskCard({ task, onEdit, onDelete }) {
             <Stack
               direction="row"
               spacing={1}
-              sx={{ minWidth: 0, flex: 1 , alignItems: "center"}}
+              sx={{ minWidth: 0, flex: 1, alignItems: "center"}}
             >
               <Avatar
                 sx={{
@@ -329,7 +329,7 @@ function TaskCard({ task, onEdit, onDelete }) {
             <Stack
               direction="row"
               spacing={0.7}
-              sx={{ flexShrink: 0 , alignItems: "center"}}
+              sx={{ flexShrink: 0, alignItems: "center"}}
             >
               <CalendarTodayOutlined
                 sx={{ fontSize: 14, color: "text.secondary" }}
@@ -1023,7 +1023,7 @@ function TeamLeaderTasks() {
             <Box>
               <Typography
                 variant="body2"
-                sx={{ mb: 1 , fontWeight: 600}}
+                sx={{ mb: 1, fontWeight: 600}}
               >
                 Due Date
               </Typography>

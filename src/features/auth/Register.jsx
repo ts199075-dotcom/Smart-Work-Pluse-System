@@ -105,7 +105,7 @@ const Register = () => {
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ mt: 3 , textAlign: "center", display: "block"}}
+            sx={{ mt: 3, textAlign: "center", display: "block"}}
           >
             Smart WorkSpace Management System
           </Typography>

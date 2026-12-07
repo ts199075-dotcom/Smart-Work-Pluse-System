@@ -253,7 +253,7 @@ function ValueText({ value, unit, size = 13.5, color = "#17365D" }) {
       <Typography
         component="span"
         color={color}
-        sx={{ fontSize: size , fontWeight: 800, lineHeight: 1.2}}
+        sx={{ fontSize: size, fontWeight: 800, lineHeight: 1.2}}
       >
         {value}
       </Typography>
@@ -288,7 +288,7 @@ function MoneyText({
       <Typography
         component="span"
         color={unitColor || "text.secondary"}
-        sx={{ fontSize: unitSize , fontWeight: 700, letterSpacing: 0.4}}
+        sx={{ fontSize: unitSize, fontWeight: 700, letterSpacing: 0.4}}
       >
         EGP
       </Typography>
@@ -296,7 +296,7 @@ function MoneyText({
       <Typography
         component="span"
         color={color}
-        sx={{ fontSize: size , fontWeight: 800, lineHeight: 1.2}}
+        sx={{ fontSize: size, fontWeight: 800, lineHeight: 1.2}}
       >
         {moneyText(value)}
       </Typography>
@@ -496,7 +496,7 @@ function HeroStrip({ record }) {
           >
             <Typography
               color="rgba(255, 255, 255, 0.62)"
-              sx={{ mb: 0.75 , fontSize: 10.5, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase"}}
+              sx={{ mb: 0.75, fontSize: 10.5, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase"}}
             >
               {item.label}
             </Typography>
@@ -589,7 +589,7 @@ function PairCell({ label, children }) {
     >
       <Typography
         color="text.secondary"
-        sx={{ minWidth: 0 , fontSize: 12.5, lineHeight: 1.5}}
+        sx={{ minWidth: 0, fontSize: 12.5, lineHeight: 1.5}}
       >
         {label}
       </Typography>
@@ -1216,7 +1216,7 @@ export default function CompanySettings() {
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7 , fontSize: 13}}
+            sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7, fontSize: 13}}
           >
             The backend has no settings record, so attendance, cards, fines and
             overtime have no configuration to read.

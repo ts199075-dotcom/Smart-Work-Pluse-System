@@ -316,14 +316,14 @@ export default function AdminAttendance({
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={1.5}
-          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
             <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Attendance Records
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3 , fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
               Filter by employee, status or date.
             </Typography>
           </Box>
@@ -384,7 +384,7 @@ export default function AdminAttendance({
           />
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5 , fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
           Showing {filteredRecords.length} of {records.length} records
         </Typography>
 
@@ -419,7 +419,7 @@ export default function AdminAttendance({
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 1.5 , fontSize: 13}}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading attendance records...
                     </Typography>
@@ -573,7 +573,7 @@ export default function AdminAttendance({
         onClose={() => setSelectedRecord(null)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Delete attendance record?

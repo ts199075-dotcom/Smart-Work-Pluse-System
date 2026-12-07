@@ -124,7 +124,7 @@ const ChartCard = ({ title, subtitle, children }) => (
       </Typography>
 
       {subtitle && (
-        <Typography color="#94A3B8" sx={{ mt: 0.5 , fontSize: 11}}>
+        <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
           {subtitle}
         </Typography>
       )}
@@ -145,7 +145,7 @@ const SectionHeading = ({ title, subtitle }) => (
     </Typography>
 
     {subtitle && (
-      <Typography color="#94A3B8" sx={{ mt: 0.4 , fontSize: 12}}>
+      <Typography color="#94A3B8" sx={{ mt: 0.4, fontSize: 12}}>
         {subtitle}
       </Typography>
     )}
@@ -440,7 +440,7 @@ const CompanyAnalytics = () => {
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1.5}
-        sx={{ mb: 3.5 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+        sx={{ mb: 3.5, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -454,7 +454,7 @@ const CompanyAnalytics = () => {
             Company Analytics
           </Typography>
 
-          <Typography color="#64748B" sx={{ mt: 0.6 , fontSize: 13}}>
+          <Typography color="#64748B" sx={{ mt: 0.6, fontSize: 13}}>
             Monitor company performance and business insights.
           </Typography>
         </Box>
@@ -580,14 +580,14 @@ const CompanyAnalytics = () => {
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
-          sx={{ mb: 2 , justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
             <Typography sx={{ fontWeight: 700, fontSize: 15 }} color="#17365D">
               Overall Project Progress
             </Typography>
 
-            <Typography color="#94A3B8" sx={{ mt: 0.5 , fontSize: 11}}>
+            <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
               Average completion across all company projects
             </Typography>
           </Box>
@@ -611,7 +611,7 @@ const CompanyAnalytics = () => {
           }}
         />
 
-        <Stack direction="row" sx={{ mt: 1 , justifyContent: "space-between"}}>
+        <Stack direction="row" sx={{ mt: 1, justifyContent: "space-between"}}>
           <Typography sx={{ fontSize: 10 }} color="#94A3B8">
             0%
           </Typography>
@@ -951,7 +951,7 @@ const CompanyAnalytics = () => {
 
             <Typography
               color="#94A3B8"
-              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6 , fontSize: 10}}
+              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6, fontSize: 10}}
             >
               Present and late records are counted as attendance.
               Missing records are not automatically counted as absences.
