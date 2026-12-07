@@ -1,67 +1,73 @@
 
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Box, CircularProgress } from "@mui/material";
 
 import DashboardLayout from "./layouts/DashboardLayout";
 import PlaceholderPage from "./components/common/PlaceholderPage";
 
 // Authentication
-import Login from "./features/auth/Login";
 import ProtectedRoute from "./guards/ProtectedRoute";
 import PublicRoute from "./guards/PublicRoute";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import RoleProtectedRoute from "./guards/RoleProtectedRoute";
-import Register from "./features/auth/Register";
+
+// Every page is loaded on demand. The shell (layout, guards, navigation) stays
+// in the first bundle, so signing in is fast and each role only downloads the
+// screens it can open.
+const Login = lazy(() => import("./features/auth/Login"));
+const Register = lazy(() => import("./features/auth/Register"));
 
 // Shared Features
-import Notifications from "./features/notifications/Notifications";
+const Notifications = lazy(() => import("./features/notifications/Notifications"));
 
 // Member Pages
-import MemberDashboard from "./features/member/dashboard/MemberDashboard";
-import MemberAttendance from "./features/member/attendance/MemberAttendance";
-import MemberOvertime from "./features/member/overtime/MemberOvertime";
-import MemberPayslip from "./features/member/payroll/MemberPayslip";
-import MemberFinesRewards from "./features/member/cards-fines/MemberFinesRewards";
-import MemberProjectsTasks from "./features/member/tasks/MemberProjectsTasks";
-import MemberProfile from "./features/member/profile/MemberProfile";
+const MemberDashboard = lazy(() => import("./features/member/dashboard/MemberDashboard"));
+const MemberAttendance = lazy(() => import("./features/member/attendance/MemberAttendance"));
+const MemberOvertime = lazy(() => import("./features/member/overtime/MemberOvertime"));
+const MemberPayslip = lazy(() => import("./features/member/payroll/MemberPayslip"));
+const MemberFinesRewards = lazy(() => import("./features/member/cards-fines/MemberFinesRewards"));
+const MemberProjectsTasks = lazy(() => import("./features/member/tasks/MemberProjectsTasks"));
+const MemberProfile = lazy(() => import("./features/member/profile/MemberProfile"));
 
 // Team Leader Pages
-import TeamLeaderDashboard from "./features/team-leader/dashboard/TeamLeaderDashboard";
-import TeamLeaderProjects from "./features/team-leader/projects/TeamLeaderProjects";
-import TeamLeaderProjectDetails from "./features/team-leader/projects/TeamLeaderProjectDetails";
-import TeamLeaderTeams from "./features/team-leader/teams/TeamLeaderTeams";
-import TeamLeaderTasks from "./features/team-leader/tasks/TeamLeaderTasks";
-import TeamLeaderPerformance from "./features/team-leader/performance/TeamLeaderPerformance";
-import TeamLeaderReports from "./features/team-leader/reports/TeamLeaderReports";
-import TeamLeaderOvertime from "./features/team-leader/overtime/TeamLeaderOvertime";
-import TeamLeaderAttendance from "./features/team-leader/attendance/TeamLeaderAttendance";
+const TeamLeaderDashboard = lazy(() => import("./features/team-leader/dashboard/TeamLeaderDashboard"));
+const TeamLeaderProjects = lazy(() => import("./features/team-leader/projects/TeamLeaderProjects"));
+const TeamLeaderProjectDetails = lazy(() => import("./features/team-leader/projects/TeamLeaderProjectDetails"));
+const TeamLeaderTeams = lazy(() => import("./features/team-leader/teams/TeamLeaderTeams"));
+const TeamLeaderTasks = lazy(() => import("./features/team-leader/tasks/TeamLeaderTasks"));
+const TeamLeaderPerformance = lazy(() => import("./features/team-leader/performance/TeamLeaderPerformance"));
+const TeamLeaderReports = lazy(() => import("./features/team-leader/reports/TeamLeaderReports"));
+const TeamLeaderOvertime = lazy(() => import("./features/team-leader/overtime/TeamLeaderOvertime"));
+const TeamLeaderAttendance = lazy(() => import("./features/team-leader/attendance/TeamLeaderAttendance"));
 
 // HR Pages
-import HRDashboard from "./features/hr/dashboard/HRDashboard";
-import HREmployees from "./features/hr/employee/HREmployees";
-import HRAttendance from "./features/hr/attendance/HRAttendance";
-import HROvertime from "./features/hr/overtime/HROvertime";
-import HRPayroll from "./features/hr/payroll/HRPayroll";
-import HRLeaves from "./features/hr/leaves/HRLeaves";
-import HRFinesRewards from "./features/hr/fines-rewards/HRFinesRewards";
-import HRReports from "./features/hr/reports/HRReports";
+const HRDashboard = lazy(() => import("./features/hr/dashboard/HRDashboard"));
+const HREmployees = lazy(() => import("./features/hr/employee/HREmployees"));
+const HRAttendance = lazy(() => import("./features/hr/attendance/HRAttendance"));
+const HROvertime = lazy(() => import("./features/hr/overtime/HROvertime"));
+const HRPayroll = lazy(() => import("./features/hr/payroll/HRPayroll"));
+const HRLeaves = lazy(() => import("./features/hr/leaves/HRLeaves"));
+const HRFinesRewards = lazy(() => import("./features/hr/fines-rewards/HRFinesRewards"));
+const HRReports = lazy(() => import("./features/hr/reports/HRReports"));
 
 // Admin Pages
-import AdminDashboard from "./features/admin/dashboard/AdminDashboard";
-import AdminUsers from "./features/admin/users/AdminUsers";
-import AdminRoles from "./features/admin/roles/AdminRoles";
-import AdminProjects from "./features/admin/projects/AdminProjects";
-import CompanyAnalytics from "./features/admin/analytics/CompanyAnalytics";
-import CompanySettings from "./features/admin/settings/CompanySettings";
-import AdminAttendance from "./features/admin/attendance/AdminAttendance";
-import AdminDisciplinary from "./features/admin/disciplinary/AdminDisciplinary";
+const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
+const AdminUsers = lazy(() => import("./features/admin/users/AdminUsers"));
+const AdminRoles = lazy(() => import("./features/admin/roles/AdminRoles"));
+const AdminProjects = lazy(() => import("./features/admin/projects/AdminProjects"));
+const CompanyAnalytics = lazy(() => import("./features/admin/analytics/CompanyAnalytics"));
+const CompanySettings = lazy(() => import("./features/admin/settings/CompanySettings"));
+const AdminAttendance = lazy(() => import("./features/admin/attendance/AdminAttendance"));
+const AdminDisciplinary = lazy(() => import("./features/admin/disciplinary/AdminDisciplinary"));
 
 // Finance Pages
-import FinanceDashboard from "./features/finance/dashboard/FinanceDashboard";
-import FinanceAttendance from "./features/finance/attendance/FinanceAttendance";
-import FinanceSalaries from "./features/finance/salaries/FinanceSalaries";
-import FinancePayroll from "./features/finance/Payroll/FinancePayroll";
-import FinanceOvertime from "./features/finance/Overtime/FinanceOvertime";
-import FinanceFinesRewards from "./features/finance/fines-rewards/FinanceFinesRewards";
+const FinanceDashboard = lazy(() => import("./features/finance/dashboard/FinanceDashboard"));
+const FinanceAttendance = lazy(() => import("./features/finance/attendance/FinanceAttendance"));
+const FinanceSalaries = lazy(() => import("./features/finance/salaries/FinanceSalaries"));
+const FinancePayroll = lazy(() => import("./features/finance/Payroll/FinancePayroll"));
+const FinanceOvertime = lazy(() => import("./features/finance/Overtime/FinanceOvertime"));
+const FinanceFinesRewards = lazy(() => import("./features/finance/fines-rewards/FinanceFinesRewards"));
 
 // Shared Context
 
@@ -165,7 +171,21 @@ function AppContent() {
 
   return (
     <BrowserRouter>
-      <Routes>
+      <Suspense
+        fallback={
+          <Box
+            sx={{
+              minHeight: "100vh",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        }
+      >
+        <Routes>
         {/* Public Routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
@@ -231,6 +251,7 @@ function AppContent() {
           }
         />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
