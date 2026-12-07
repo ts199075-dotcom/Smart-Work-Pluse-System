@@ -42,6 +42,7 @@ import {
 import { useAuth } from "../../../contexts/AuthContext";
 
 import { getMyProjectDetails } from "../../../services/managerService";
+import { getProjectMembers } from "../../../services/projectService";
 
 const statusStyles = {
   NotStarted: {
@@ -169,6 +170,9 @@ function TeamLeaderProjectDetails() {
   const [error, setError] = useState("");
 
   const [manageTeamOpen, setManageTeamOpen] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [membersLoading, setMembersLoading] = useState(false);
+  const [membersError, setMembersError] = useState("");
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -228,6 +232,45 @@ function TeamLeaderProjectDetails() {
 
     return () => clearTimeout(timer);
   }, [loadProjectDetails]);
+
+  // GET /api/Project/{id}/members when the team dialog opens.
+  useEffect(() => {
+    if (!manageTeamOpen || !projectId) return undefined;
+
+    let active = true;
+
+    const loadMembers = async () => {
+      setMembersLoading(true);
+      setMembersError("");
+
+      try {
+        const response = await getProjectMembers(projectId);
+
+        if (active) {
+          setMembers(Array.isArray(response) ? response : []);
+        }
+      } catch (membersLoadError) {
+        if (active) {
+          console.error("Failed to load project members:", membersLoadError);
+
+          setMembers([]);
+          setMembersError(
+            membersLoadError.message || "Failed to load the project members."
+          );
+        }
+      } finally {
+        if (active) {
+          setMembersLoading(false);
+        }
+      }
+    };
+
+    loadMembers();
+
+    return () => {
+      active = false;
+    };
+  }, [manageTeamOpen, projectId]);
 
   if (loading) {
     return (
@@ -801,36 +844,109 @@ function TeamLeaderProjectDetails() {
             Current Team Members
           </Typography>
 
-          <Box
-            sx={{
-              minHeight: 120,
-              border: "1px dashed #CBD5E1",
-              borderRadius: 2,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              p: 3,
-            }}
-          >
-            <GroupsRounded
+          {membersLoading && (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+              <CircularProgress size={26} />
+            </Box>
+          )}
+
+          {!membersLoading && membersError && (
+            <Alert severity="error" sx={{ borderRadius: 2 }}>
+              {membersError}
+            </Alert>
+          )}
+
+          {!membersLoading && !membersError && members.length > 0 && (
+            <Stack spacing={1}>
+              {members.map((member) => (
+                <Box
+                  key={member.employeeId}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 2,
+                    p: 1.5,
+                    borderRadius: 2,
+                    border: "1px solid #E2E8F0",
+                    backgroundColor: "#FFFFFF",
+                  }}
+                >
+                  <Stack direction="row" alignItems="center" spacing={1.5}>
+                    <Box
+                      sx={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: "50%",
+                        bgcolor: "#EFF6FF",
+                        color: "#2563EB",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {String(member.fullName || "?")
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((part) => part.charAt(0).toUpperCase())
+                        .join("")}
+                    </Box>
+
+                    <Box>
+                      <Typography fontWeight={600} color="#17365D" fontSize={14}>
+                        {member.fullName || member.employeeId}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {member.email || member.employeeId}
+                      </Typography>
+                    </Box>
+                  </Stack>
+
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    label={`${member.assignedTasksCount ?? 0} task(s)`}
+                  />
+                </Box>
+              ))}
+            </Stack>
+          )}
+
+          {!membersLoading && !membersError && members.length === 0 && (
+            <Box
               sx={{
-                fontSize: 35,
-                color: "#94A3B8",
-                mb: 1,
+                minHeight: 120,
+                border: "1px dashed #CBD5E1",
+                borderRadius: 2,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                p: 3,
               }}
-            />
+            >
+              <GroupsRounded
+                sx={{
+                  fontSize: 35,
+                  color: "#94A3B8",
+                  mb: 1,
+                }}
+              />
 
-            <Typography color="text.secondary" fontWeight={600}>
-              No team members to display yet.
-            </Typography>
+              <Typography color="text.secondary" fontWeight={600}>
+                No team members on this project yet.
+              </Typography>
 
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-              Member information will be loaded from the backend when the
-              team management APIs are available.
-            </Typography>
-          </Box>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                A member appears here as soon as a task on this project is
+                assigned to them.
+              </Typography>
+            </Box>
+          )}
 
           <Divider sx={{ my: 3 }} />
 
@@ -850,7 +966,7 @@ function TeamLeaderProjectDetails() {
               </Typography>
             </Box>
 
-            <Tooltip title="Waiting for backend API">
+            <Tooltip title="There is no add-member endpoint: membership comes from the tasks assigned on this project">
               <span>
                 <Button
                   variant="contained"
@@ -877,8 +993,9 @@ function TeamLeaderProjectDetails() {
             }}
           >
             <Typography variant="body2" color="text.secondary">
-              Employee selection and member removal will be enabled once the
-              backend endpoints are ready.
+              The team on this project is whoever has a task assigned here. To
+              add someone, assign them a task; there is no separate membership
+              endpoint.
             </Typography>
           </Box>
 
@@ -889,7 +1006,7 @@ function TeamLeaderProjectDetails() {
             spacing={1}
             sx={{ mt: 2 }}
           >
-            <Tooltip title="Waiting for backend API">
+            <Tooltip title="No remove-member endpoint exists: reassign the member's tasks instead">
               <span>
                 <Button
                   color="error"

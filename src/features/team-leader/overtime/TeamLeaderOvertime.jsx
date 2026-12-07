@@ -176,11 +176,11 @@ function TeamLeaderOvertime() {
     <Box>
       {/* Preview notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        Preview only: the backend has no endpoint that lists a manager&apos;s
-        team overtime, so the table below is empty. The approve and reject
-        actions are wired to PUT /api/OvertimeSession/&#123;id&#125;/approve and
-        /reject, but they need a real session id, which only a listing endpoint
-        can provide.
+        Waiting on one endpoint: approve and reject are live and Manager-only
+        (PUT /api/OvertimeSession/&#123;id&#125;/approve and /reject), but the
+        backend still has no endpoint that lists a manager&apos;s overtime, so
+        there is no way to know a session id here. Until it exists this table
+        stays empty rather than showing sample rows that cannot be decided.
       </Alert>
 
       {feedback && (

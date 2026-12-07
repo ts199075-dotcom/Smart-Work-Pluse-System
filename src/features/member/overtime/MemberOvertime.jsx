@@ -26,6 +26,7 @@ import {
   getMyOvertimeSessions,
   getMyOvertimeSummary,
   createOvertimeSession,
+  stopOvertimeSession,
 } from "../../../services/overtimeService";
 import { formatCurrency } from "../../../utils/formatters";
 
@@ -45,24 +46,15 @@ const statusStyles = {
 };
 
 function formatDuration(minutes = 0) {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
+  const total = Number(minutes || 0);
+
+  // A session that has not been stopped yet has no duration to show.
+  if (total <= 0) return "—";
+
+  const hours = Math.floor(total / 60);
+  const remainingMinutes = total % 60;
 
   return `${hours}h ${String(remainingMinutes).padStart(2, "0")}m`;
-}
-
-function getDuration(start, end) {
-  if (!start || !end) return 0;
-
-  const [startHour, startMinute] = start.split(":").map(Number);
-  const [endHour, endMinute] = end.split(":").map(Number);
-
-  const startTotal = startHour * 60 + startMinute;
-  const endTotal = endHour * 60 + endMinute;
-
-  if (endTotal <= startTotal) return 0;
-
-  return endTotal - startTotal;
 }
 
 function formatDate(date) {
@@ -136,12 +128,10 @@ function MemberOvertime() {
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [stoppingId, setStoppingId] = useState(null);
 
   const [formData, setFormData] = useState({
     projectId: "",
-    date: "",
-    startTime: "18:00",
-    endTime: "20:30",
     reason: "",
   });
 
@@ -178,18 +168,38 @@ function MemberOvertime() {
     return () => clearTimeout(timer);
   }, []);
 
+  // A session is running once the manager approved it and it has not been
+  // stopped yet: status 1 is Approved in OvertimeStatus.
+  const isRunning = (request) =>
+    Number(request.status) === 1 &&
+    Boolean(request.startedAt) &&
+    !request.endedAt;
+
+  // PUT /api/OvertimeSession/{id}/stop closes the running clock.
+  const handleStop = async (request) => {
+    setStoppingId(request.id);
+    setMessage("");
+
+    try {
+      await stopOvertimeSession(request.id);
+
+      setMessage("Your overtime session was stopped and sent for payment.");
+
+      await loadOvertimeData();
+    } catch (stopError) {
+      console.error("Failed to stop the overtime session:", stopError);
+
+      setMessage(stopError.message || "Failed to stop the session.");
+    } finally {
+      setStoppingId(null);
+    }
+  };
+
   const handleRetry = () => {
     setLoading(true);
     setError("");
     loadOvertimeData();
   };
-
-  const durationMinutes = getDuration(
-    formData.startTime,
-    formData.endTime
-  );
-
-  const duration = formatDuration(durationMinutes);
 
   const normalizedRequests = useMemo(() => {
     return requests.map((request) => ({
@@ -289,13 +299,8 @@ function MemberOvertime() {
       return;
     }
 
-    if (
-      !formData.date ||
-      !formData.startTime ||
-      !formData.endTime ||
-      !formData.reason.trim()
-    ) {
-      setMessage("Please complete all required fields.");
+    if (!formData.reason.trim()) {
+      setMessage("Please describe the extra work.");
       return;
     }
 
@@ -309,15 +314,11 @@ function MemberOvertime() {
       return;
     }
 
-    if (durationMinutes <= 0) {
-      setMessage("End time must be later than start time.");
-      return;
-    }
-
+    // CreateOvertimeSessionRequest carries only the project and the reason:
+    // the backend starts the clock when the project manager approves and stops
+    // it when the employee stops it, so there is no time window to send.
     const payload = {
       projectId: Number(formData.projectId),
-      startedAt: `${formData.date}T${formData.startTime}:00`,
-      endedAt: `${formData.date}T${formData.endTime}:00`,
       reason: formData.reason.trim(),
     };
 
@@ -327,7 +328,7 @@ function MemberOvertime() {
       await createOvertimeSession(payload);
 
       setMessage(
-        "Your overtime request has been submitted successfully."
+        "Your overtime request has been sent to your project manager for approval."
       );
 
       resetForm();
@@ -574,80 +575,6 @@ function MemberOvertime() {
               ))}
             </TextField>
 
-            <Box>
-              <Typography
-                fontSize={12}
-                fontWeight={600}
-                color="text.secondary"
-                mb={0.75}
-              >
-                Date
-              </Typography>
-
-              <TextField
-                fullWidth
-                size="small"
-                type="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                required
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "10px",
-                    backgroundColor: "#FFFFFF",
-                  },
-                  "& input": {
-                    fontSize: "13px",
-                    padding: "10px 12px",
-                  },
-                }}
-              />
-            </Box>
-
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                gap: 1.5,
-                mt: 2,
-              }}
-            >
-              <TextField
-                fullWidth
-                size="small"
-                type="time"
-                label="Start time"
-                name="startTime"
-                value={formData.startTime}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-                required
-                sx={{
-                  "& .MuiInputBase-root": {
-                    minHeight: 44,
-                  },
-                }}
-              />
-
-              <TextField
-                fullWidth
-                size="small"
-                type="time"
-                label="End time"
-                name="endTime"
-                value={formData.endTime}
-                onChange={handleChange}
-                InputLabelProps={{ shrink: true }}
-                required
-                sx={{
-                  "& .MuiInputBase-root": {
-                    minHeight: 44,
-                  },
-                }}
-              />
-            </Box>
-
             <TextField
               fullWidth
               multiline
@@ -680,33 +607,12 @@ function MemberOvertime() {
 
             <Divider />
 
-            <Box>
-              <Typography
-                fontSize={11}
-                color="text.secondary"
-                mb={0.75}
-              >
-                Duration
-              </Typography>
-
-              <Typography
-                fontSize={20}
-                fontWeight={700}
-                sx={{ lineHeight: 1.4 }}
-              >
-                {duration}
-              </Typography>
-
-              <Typography
-                fontSize={11}
-                color="text.secondary"
-                mt={1}
-                sx={{ lineHeight: 1.7 }}
-              >
-                The final duration and payment amount will be calculated
-                by the server according to company settings.
-              </Typography>
-            </Box>
+            <Alert severity="info" sx={{ lineHeight: 1.7 }}>
+              A request starts empty: your project manager approves it, the
+              clock starts at that moment, and you stop it from the history
+              below when the extra work ends. The server works out the duration
+              and the amount from the company settings.
+            </Alert>
 
             {message && (
               <Alert
@@ -821,17 +727,38 @@ function MemberOvertime() {
                         {formatAmount(request.amount)}
                       </Typography>
 
-                      <Chip
-                        label={status}
-                        size="small"
-                        sx={{
-                          width: "fit-content",
-                          fontSize: 10,
-                          fontWeight: 600,
-                          backgroundColor: style.background,
-                          color: style.color,
-                        }}
-                      />
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75 }}>
+                        <Chip
+                          label={status}
+                          size="small"
+                          sx={{
+                            width: "fit-content",
+                            fontSize: 10,
+                            fontWeight: 600,
+                            backgroundColor: style.background,
+                            color: style.color,
+                          }}
+                        />
+
+                        {isRunning(request) && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="warning"
+                            disabled={stoppingId === request.id}
+                            onClick={() => handleStop(request)}
+                            sx={{
+                              fontSize: 10,
+                              py: 0.2,
+                              px: 1,
+                              minWidth: 0,
+                              textTransform: "none",
+                            }}
+                          >
+                            {stoppingId === request.id ? "Stopping..." : "Stop"}
+                          </Button>
+                        )}
+                      </Box>
                     </Box>
                   );
                 })
