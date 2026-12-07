@@ -77,28 +77,30 @@ const adminService = {
   getMembers: async ({ fullName, role, isActive } = {}) => {
     const query = buildQueryString({ FullName: fullName, Role: role, isActive });
 
-    // GET /api/Directory/members is the directory open to Admin, HR and
-    // Finance. It is not under the Admin controller, so it is called on its
-    // own path; until that controller is deployed it 404s, and then the Admin
-    // controller's ShowAllMembers is the only route left, which only Admin can
-    // read.
-    try {
-      const response = await apiRequest(`/Directory/members${query}`, {
-        method: "GET",
-      });
+    // The directory is served by whichever controller is deployed: the
+    // Directory controller (Admin, HR and Finance), then HR's members action
+    // (Admin and HR), and last the Admin controller's ShowAllMembers, which
+    // only Admin can read. A bare 404 means the route is not registered, so
+    // the next one is tried; "No ... found." is an empty directory.
+    const DIRECTORY_PATHS = ["/Directory/members", "/HR/members"];
 
-      return unwrap(response);
-    } catch (directoryError) {
-      // An empty directory answers 404 with "No ... found.", which is a real
-      // empty list rather than a route that is not there yet.
-      if (isEmptyAnswer(directoryError?.message)) return [];
+    for (let index = 0; index < DIRECTORY_PATHS.length; index += 1) {
+      try {
+        const response = await apiRequest(`${DIRECTORY_PATHS[index]}${query}`, {
+          method: "GET",
+        });
 
-      if (directoryError?.status !== 404) throw directoryError;
+        return unwrap(response);
+      } catch (directoryError) {
+        if (isEmptyAnswer(directoryError?.message)) return [];
 
-      return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" }, {
-        emptyOn404: true,
-      });
+        if (directoryError?.status !== 404) throw directoryError;
+      }
     }
+
+    return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" }, {
+      emptyOn404: true,
+    });
   },
 
   // Only users whose role is HR or Finance can be given a basic salary here.
