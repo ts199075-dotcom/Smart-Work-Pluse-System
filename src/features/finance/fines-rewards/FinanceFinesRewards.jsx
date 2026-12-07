@@ -595,6 +595,41 @@ export default function FinanceFinesRewards() {
     [fines]
   );
 
+  // PUT /api/Finance/PaidFine/{userid} settles that employee's oldest unpaid
+  // fine and nothing else, and the backend applies no ordering of its own. So
+  // only the row that is that employee's oldest unpaid fine can be paid. Every
+  // other row is disabled with the reason instead of sending a request that
+  // would settle a different fine than the one that was clicked.
+  const oldestUnpaidFineByEmployee = useMemo(() => {
+    const oldest = new Map();
+
+    unpaidFines.forEach((fine) => {
+      const employeeKey = String(fine.employeeId || "").trim();
+
+      if (!employeeKey) return;
+
+      const current = oldest.get(employeeKey);
+
+      if (!current) {
+        oldest.set(employeeKey, fine);
+        return;
+      }
+
+      const currentIssued = new Date(current.issuedAt || 0).getTime() || 0;
+      const nextIssued = new Date(fine.issuedAt || 0).getTime() || 0;
+
+      const isOlder =
+        nextIssued < currentIssued ||
+        (nextIssued === currentIssued && Number(fine.id) < Number(current.id));
+
+      if (isOlder) {
+        oldest.set(employeeKey, fine);
+      }
+    });
+
+    return oldest;
+  }, [unpaidFines]);
+
   const unpaidTotal = useMemo(
     () => unpaidFines.reduce((sum, item) => sum + item.amount, 0),
     [unpaidFines]
@@ -656,8 +691,8 @@ export default function FinanceFinesRewards() {
       >
         {activeTab === "fines"
           ? finesMissingEmployeeId === 0
-            ? "The fines table and the two fine summary cards are live data. Pay works from the row: it sends that row's employee id (the userId on the fine) to PUT /api/Finance/PaidFine/{userid}, and the backend marks that employee's first unpaid fine as paid, so one call pays one fine."
-            : `${finesMissingEmployeeId} of these fines came back without an employee account id, so those rows cannot be paid from this screen. Every other row pays straight from its own id.`
+            ? "The fines table and the two fine summary cards are live data. Pay is enabled only on each employee's oldest unpaid fine, because PUT /api/Finance/PaidFine/{userid} settles that employee's oldest unpaid fine and cannot be aimed at a specific row; the other unpaid rows are disabled and say why. One call pays one fine, and the table reloads after every payment."
+            : `${finesMissingEmployeeId} of these fines came back without an employee account id, so those rows cannot be paid from this screen. Pay is also limited to each employee's oldest unpaid fine, because the backend settles that one and cannot be aimed at a specific row.`
 
           : "Rewards are live: the table and its two cards come from GET /api/Reward/all. Rewards are created from settled green cards by POST /api/Reward/evaluate-all (or one employee at a time), and each one moves into a payroll when Finance generates that month."}
       </Alert>
@@ -1163,7 +1198,27 @@ export default function FinanceFinesRewards() {
 
                   {!finesLoading &&
                     !finesError &&
-                    filteredFines.map((item) => (
+                    filteredFines.map((item) => {
+                      const employeeKey = String(item.employeeId || "").trim();
+                      const nextUnpaidForEmployee =
+                        oldestUnpaidFineByEmployee.get(employeeKey);
+                      const isNextUnpaid =
+                        item.status === "Unpaid" &&
+                        nextUnpaidForEmployee !== undefined &&
+                        nextUnpaidForEmployee.id === item.id;
+
+                      const payDisabled =
+                        item.status === "Paid" || !employeeKey || !isNextUnpaid;
+
+                      const payTooltip = item.status === "Paid"
+                        ? "This fine is already paid."
+                        : !employeeKey
+                          ? "This fine came back without an employee account id, so it cannot be paid from this screen."
+                          : isNextUnpaid
+                            ? `Pay ${item.employee}'s next unpaid fine (${formatCurrency(item.amount)}). The backend settles this row.`
+                            : `${item.employee} has an older unpaid fine. The backend always settles the oldest one first, so pay that row before this one.`;
+
+                      return (
                       <TableRow key={item.id} hover>
                         <TableCell>
                           <Typography sx={{ fontWeight: 600 }} color="#17365D">
@@ -1223,22 +1278,14 @@ export default function FinanceFinesRewards() {
                           </Tooltip>
 
                           <Tooltip
-                            title={
-                              item.status === "Paid"
-                                ? "This fine is already paid."
-                                : item.employeeId
-                                  ? `Pay ${item.employee}'s next unpaid fine. This row's amount is ${formatCurrency(item.amount)}.`
-                                  : "This fine came back without an employee account id, so it cannot be paid from this screen."
-                            }
+                            title={payTooltip}
                           >
                             <span>
                               <Button
                                 size="small"
                                 variant="outlined"
                                 color="success"
-                                disabled={
-                                  item.status === "Paid" || !item.employeeId
-                                }
+                                disabled={payDisabled}
                                 onClick={() => handleRowPayClick(item)}
                                 sx={{
                                   ml: 1,
@@ -1253,7 +1300,8 @@ export default function FinanceFinesRewards() {
                           </Tooltip>
                         </TableCell>
                       </TableRow>
-                    ))}
+                      );
+                    })}
 
                   {!finesLoading && !finesError && filteredFines.length === 0 && (
                     <TableRow>
@@ -1625,10 +1673,10 @@ export default function FinanceFinesRewards() {
 
         <DialogContent dividers>
           <Typography color="text.secondary" sx={{ mb: 2, fontSize: 13}}>
-            PUT /api/Finance/PaidFine/{"{userid}"} marks this employee&apos;s
-            first unpaid fine as paid. If they have more than one unpaid fine,
-            an older one is cleared before this row, so pay again to clear the
-            rest.
+            This is {confirmFine?.employee}&apos;s oldest unpaid fine, so it is
+            the one PUT /api/Finance/PaidFine/{"{userid}"} will settle. The
+            backend cannot be aimed at a specific fine id, so a newer unpaid
+            fine can only be paid after this one is cleared.
           </Typography>
 
           <Box
