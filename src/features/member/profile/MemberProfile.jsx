@@ -55,9 +55,11 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { formatCurrency } from "../../../utils/formatters";
 
 /* Backend URL */
-// Set VITE_API_ORIGIN when the backend is hosted somewhere else.
-const API_ORIGIN =
-  import.meta.env.VITE_API_ORIGIN || "https://localhost:7295";
+// Uploaded pictures are served by the API out of wwwroot/images. The Vite dev
+// server proxies /images to the backend, so the default stays relative and the
+// browser never has to trust the backend's self-signed certificate. Set
+// VITE_API_ORIGIN only when the backend is hosted somewhere else.
+const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || "";
 
 const COLORS = {
   primary: "#2563EB",
@@ -105,7 +107,10 @@ function getImageUrl(path) {
     .split("/")
     .pop();
 
-  return `${API_ORIGIN}/images/${fileName}`;
+  // Accounts created before the backend shortened the stored name keep the
+  // original file name, which can contain spaces, # or %. Encode it, or the
+  // request lands on the wrong path and the avatar silently falls back.
+  return `${API_ORIGIN}/images/${encodeURIComponent(fileName)}`;
 }
 
 function getInitials(name) {
@@ -486,6 +491,7 @@ function MemberProfile() {
         gavernate: formData.gavernate,
         city: formData.city,
         gender: formData.gender,
+        image: formData.image,
       });
 
       const response = await getMyProfile();
@@ -1222,7 +1228,7 @@ function MemberProfile() {
               <IconButton
                 component="label"
                 htmlFor="profile-image-upload"
-                disabled
+                disabled={saving}
                 sx={{
                   position: "absolute",
                   bottom: -4,
