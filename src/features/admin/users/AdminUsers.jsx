@@ -38,9 +38,9 @@ import {
   SearchRounded,
   EditOutlined,
   PaidOutlined,
-  DeleteOutlineRounded,
+  LockOutlined,
+  LockOpenOutlined,
   CheckCircleOutlineRounded,
-  BlockOutlined,
   CloseRounded,
   RestartAlt,
 } from "@mui/icons-material";
@@ -640,7 +640,7 @@ export default function AdminUsers() {
   };
 
   // ==============================
-  // Delete User
+  // Deactivate User (confirmation)
   // ==============================
 
   const handleOpenDelete = (user) => {
@@ -648,18 +648,15 @@ export default function AdminUsers() {
     setDeleteDialogOpen(true);
   };
 
-  const handleDeleteUser = () => {
+  const handleDeleteUser = async () => {
     if (!selectedUser) return;
+
+    const userId = selectedUser.id;
 
     setDeleteDialogOpen(false);
     setSelectedUser(null);
 
-    setSnackbar({
-      open: true,
-      message:
-        "Preview only: the backend has no endpoint to delete a user, so nothing was removed.",
-      severity: "info",
-    });
+    await handleToggleStatus(userId);
   };
 
   // ==============================
@@ -715,9 +712,10 @@ export default function AdminUsers() {
         severity="info"
         sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
       >
-        The user list and the lock/unlock action are live from the backend.
-        Adding, editing and deleting a user are preview only: the backend has
-        no endpoint for them yet.
+        The user list and the deactivate/re-activate action are live from the
+        backend. Accounts are deactivated, not deleted: the backend has no
+        delete endpoint. Adding and editing a user are preview only: the
+        backend has no endpoint for them yet.
       </Alert>
 
       {/* Statistics */}
@@ -1059,8 +1057,8 @@ export default function AdminUsers() {
                               user.role === "admin"
                                 ? "Admin accounts cannot be locked"
                                 : user.status === "Active"
-                                  ? "Deactivate User"
-                                  : "Activate User"
+                                  ? "Deactivate account / قفل الحساب"
+                                  : "Re-activate account"
                             }
                           >
                             <span>
@@ -1068,7 +1066,9 @@ export default function AdminUsers() {
                                 size="small"
                                 disabled={user.role === "admin"}
                                 onClick={() =>
-                                  handleToggleStatus(user.id)
+                                  user.status === "Active"
+                                    ? handleOpenDelete(user)
+                                    : handleToggleStatus(user.id)
                                 }
                                 sx={{
                                   color:
@@ -1081,9 +1081,9 @@ export default function AdminUsers() {
                                 }}
                               >
                                 {user.status === "Active" ? (
-                                  <BlockOutlined fontSize="small" />
+                                  <LockOutlined fontSize="small" />
                                 ) : (
-                                  <CheckCircleOutlineRounded fontSize="small" />
+                                  <LockOpenOutlined fontSize="small" />
                                 )}
                               </IconButton>
                             </span>
@@ -1100,27 +1100,6 @@ export default function AdminUsers() {
                               </IconButton>
                             </Tooltip>
                           )}
-
-                          <Tooltip
-                            title="Delete User"
-                          >
-                            <span>
-                              <IconButton
-                                size="small"
-                                onClick={() =>
-                                  handleOpenDelete(user)
-                                }
-                                sx={{
-                                  color: "#DC2626",
-                                  "&.Mui-disabled": {
-                                    color: "#CBD5E1",
-                                  },
-                                }}
-                              >
-                                <DeleteOutlineRounded fontSize="small" />
-                              </IconButton>
-                            </span>
-                          </Tooltip>
                         </Stack>
                       </TableCell>
                     </TableRow>
@@ -1170,7 +1149,7 @@ export default function AdminUsers() {
         users={employees}
       />
 
-      {/* Delete Confirmation */}
+      {/* Deactivate Confirmation */}
 
       <Dialog
         open={addDialogOpen}
@@ -1275,7 +1254,7 @@ export default function AdminUsers() {
           <Typography sx={{ fontWeight: 800, fontSize: 18 }}
             color="#17365D"
           >
-            Delete Employee
+            Deactivate account / قفل الحساب
           </Typography>
         </DialogTitle>
 
@@ -1283,13 +1262,14 @@ export default function AdminUsers() {
           <Typography sx={{ fontSize: 14 }}
             color="text.secondary"
           >
-            Are you sure you want to delete{" "}
-            <strong>{selectedUser?.name}</strong>?
+            Deactivate <strong>{selectedUser?.name}</strong>?
 
             <br />
 
-            This will also remove their attendance records,
-            project memberships, and task assignments.
+            The account will be disabled and this person will not be able to
+            sign in. Nothing is deleted: their attendance, tasks and project
+            history stay as they are, and you can re-activate the account at
+            any time.
           </Typography>
         </DialogContent>
 
@@ -1312,7 +1292,7 @@ export default function AdminUsers() {
               textTransform: "none",
             }}
           >
-            Delete Employee
+            Deactivate
           </Button>
         </DialogActions>
       </Dialog>
