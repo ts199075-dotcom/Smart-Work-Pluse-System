@@ -22,11 +22,31 @@ export const listEmployees = async ({ fullName, role, isActive } = {}) => {
 
   const query = params.toString();
 
+  const queryString = query ? `?${query}` : "";
+
+  // GET /api/Directory/members is the company directory open to Admin, HR and
+  // Finance. Until that controller is deployed the request 404s, so fall back
+  // to the Admin controller's ShowAllMembers, which only Admin can read.
+  const readDirectory = async () => {
+    try {
+      return await apiRequest(`/Directory/members${queryString}`, {
+        method: "GET",
+      });
+    } catch (directoryError) {
+      // An empty directory answers 404 with "No ... found.", which is a real
+      // empty list rather than a route that is not there yet.
+      if (/^No .+ found\.$/i.test(directoryError?.message || "")) return null;
+
+      if (directoryError?.status !== 404) throw directoryError;
+
+      return apiRequest(`/Admin/ShowAllMembers${queryString}`, {
+        method: "GET",
+      });
+    }
+  };
+
   try {
-    const response = await apiRequest(
-      `/Admin/ShowAllMembers${query ? `?${query}` : ""}`,
-      { method: "GET" }
-    );
+    const response = await readDirectory();
 
     return {
       employees: Array.isArray(response) ? response : [],
