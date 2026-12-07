@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Autocomplete,
@@ -46,7 +46,6 @@ import {
 
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
-import adminService from "../../../services/adminService";
 import cardService from "../../../services/cardService";
 import financeService from "../../../services/financeService";
 import {
@@ -70,6 +69,11 @@ const getFineTypeLabel = (type) => {
 
 const mapFine = (fine) => ({
   id: fine.id,
+  // The employee's account id is what PUT /api/Finance/PaidFine/{id} pays
+  // with, so the row carries it. FineAllResponse returns it as
+  // applicationUserId; a response without that field leaves this empty and the
+  // row falls back to the employee picker.
+  employeeId: fine.applicationUserId || fine.ApplicationUserId || "",
   employee: fine.userFullName || "—",
   type: getFineTypeLabel(fine.type),
   amount: Number(fine.amount || 0),
@@ -341,22 +345,6 @@ export default function FinanceFinesRewards() {
   const [settling, setSettling] = useState(false);
   const [cardsMessage, setCardsMessage] = useState("");
 
-  // Paying a fine: PUT /api/Finance/PaidFine/{userid} needs the employee's
-  // account id. The fines list only returns names, so the id comes from the
-  // Admin member list and the Finance user picks the employee by name.
-  const [members, setMembers] = useState([]);
-  const [membersLoading, setMembersLoading] = useState(false);
-  const [membersLoaded, setMembersLoaded] = useState(false);
-  const [membersError, setMembersError] = useState(null);
-  const [payDialogOpen, setPayDialogOpen] = useState(false);
-  const [paySearchText, setPaySearchText] = useState("");
-  const [selectedMember, setSelectedMember] = useState(null);
-  const [payNameAmbiguous, setPayNameAmbiguous] = useState(false);
-  const [payingFine, setPayingFine] = useState(false);
-  const [payFineMessage, setPayFineMessage] = useState("");
-  const [payFineError, setPayFineError] = useState("");
-  const pendingNameRef = useRef("");
-
   useEffect(() => {
     const timer = setTimeout(async () => {
       setCardsLoading(true);
@@ -399,93 +387,106 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  const resolveMemberByName = (list, name) => {
-    const target = normalizeName(name);
+  // Paying a fine: PUT /api/Finance/PaidFine/{userid} takes the employee's
+  // account id. GET /api/Finance/ShowAllFines returns it as applicationUserId,
+  // so a row pays its own fine. When the response carries no ids yet, Pay falls
+  // back to picking the employee from the ids the fines list does have.
+  const [payDialogOpen, setPayDialogOpen] = useState(false);
+  const [paySearchText, setPaySearchText] = useState("");
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
+  const [confirmFine, setConfirmFine] = useState(null);
+  const [payingFine, setPayingFine] = useState(false);
+  const [payFineMessage, setPayFineMessage] = useState("");
+  const [payFineError, setPayFineError] = useState("");
 
-    if (!target) return { member: null, ambiguous: false };
+  // Distinct employees on the loaded fines, keyed by the account id the backend
+  // pays with. A fine whose response has no id cannot be paid from here yet, so
+  // it is left out of the picker.
+  const fineEmployees = useMemo(() => {
+    const byId = new Map();
 
-    const matches = list.filter(
-      (member) => normalizeName(member.fullName) === target
-    );
+    fines.forEach((item) => {
+      const id = String(item.employeeId || "").trim();
 
-    return {
-      member: matches.length === 1 ? matches[0] : null,
-      ambiguous: matches.length > 1,
-    };
-  };
+      if (!id) return;
 
-  // GET /api/Admin/ShowAllMembers is the only endpoint that returns members
-  // with their ids, and it is Admin only: a Finance login gets 403.
-  const loadMembers = async () => {
-    setMembersLoading(true);
+      const entry = byId.get(id) || {
+        id,
+        fullName: item.employee,
+        unpaidCount: 0,
+        unpaidTotal: 0,
+      };
 
-    try {
-      const list = await adminService.getMembers();
-      const nextMembers = Array.isArray(list) ? list : [];
-
-      setMembers(nextMembers);
-      setMembersError(null);
-
-      const pendingName = pendingNameRef.current;
-
-      if (pendingName) {
-        const { member, ambiguous } = resolveMemberByName(
-          nextMembers,
-          pendingName
-        );
-
-        setSelectedMember(member);
-        setPayNameAmbiguous(ambiguous);
+      if (item.status === "Unpaid") {
+        entry.unpaidCount += 1;
+        entry.unpaidTotal += item.amount;
       }
-    } catch (loadError) {
-      setMembers([]);
-      setMembersError({
-        forbidden: loadError?.status === 403,
-        message: loadError?.message || "Failed to load the employee list.",
-      });
-    } finally {
-      setMembersLoading(false);
-      setMembersLoaded(true);
-    }
-  };
 
-  const openPayDialog = (employeeName = "") => {
-    const name = employeeName || "";
+      byId.set(id, entry);
+    });
 
-    pendingNameRef.current = name;
-    setPayDialogOpen(true);
+    return [...byId.values()].sort((left, right) =>
+      String(left.fullName || "").localeCompare(String(right.fullName || ""))
+    );
+  }, [fines]);
+
+  const finesHaveEmployeeIds = fineEmployees.length > 0;
+
+  const selectedEmployee =
+    fineEmployees.find((item) => item.id === selectedEmployeeId) || null;
+
+  const openPayPicker = (employeeName = "") => {
+    const name = String(employeeName || "");
+    const match = name
+      ? fineEmployees.find(
+          (item) => normalizeName(item.fullName) === normalizeName(name)
+        )
+      : null;
+
+    setPaySearchText(name);
+    setSelectedEmployeeId(match ? match.id : "");
     setPayFineMessage("");
     setPayFineError("");
-    setPaySearchText(name);
-
-    if (membersLoaded) {
-      const { member, ambiguous } = resolveMemberByName(members, name);
-
-      setSelectedMember(member);
-      setPayNameAmbiguous(ambiguous);
-    } else {
-      setSelectedMember(null);
-      setPayNameAmbiguous(false);
-    }
-
-    if (!membersLoaded && !membersLoading) {
-      loadMembers();
-    }
+    setPayDialogOpen(true);
   };
 
   const closePayDialog = () => {
     setPayDialogOpen(false);
     setPayingFine(false);
     setPayFineError("");
-    pendingNameRef.current = "";
   };
 
-  // Live: PUT /api/Finance/PaidFine/{userid}. The backend takes the employee's
-  // first unpaid fine, so one call pays one fine.
-  const handlePayFine = async () => {
-    if (!selectedMember) {
-      setPayFineError("Pick the employee whose fine is being paid.");
+  const closeConfirmPay = () => {
+    setConfirmFine(null);
+    setPayingFine(false);
+    setPayFineError("");
+  };
+
+  // A row pays itself when the fines response carries its employee id.
+  // Otherwise Pay opens the picker instead of ever sending an empty id.
+  const handleRowPayClick = (fine) => {
+    setPayFineMessage("");
+    setPayFineError("");
+
+    if (String(fine.employeeId || "").trim()) {
+      setConfirmFine(fine);
       return;
+    }
+
+    openPayPicker(fine.employee);
+  };
+
+  // Live: PUT /api/Finance/PaidFine/{userid}. The backend takes that employee's
+  // first unpaid fine, so one call pays one fine.
+  const payFineForEmployee = async (employeeId, employeeName) => {
+    const id = String(employeeId || "").trim();
+
+    if (!id) {
+      setPayFineError(
+        "This fine has no employee account id in the fines response, so it cannot be paid from this screen yet."
+      );
+
+      return false;
     }
 
     setPayingFine(true);
@@ -493,20 +494,48 @@ export default function FinanceFinesRewards() {
     setPayFineError("");
 
     try {
-      const response = await financeService.payFine(selectedMember.id);
+      const response = await financeService.payFine(id);
       const answer =
         typeof response === "string" ? response : response?.message;
 
       setPayFineMessage(
-        answer || `A fine was marked as paid for ${selectedMember.fullName}.`
+        answer ||
+          `A fine was marked as paid for ${employeeName || "this employee"}.`
       );
 
       await loadFines();
+
+      return true;
     } catch (payError) {
       setPayFineError(payError.message || "Failed to mark the fine as paid.");
+
+      return false;
     } finally {
       setPayingFine(false);
     }
+  };
+
+  const handleConfirmPay = async () => {
+    if (!confirmFine) return;
+
+    const paid = await payFineForEmployee(
+      confirmFine.employeeId,
+      confirmFine.employee
+    );
+
+    if (paid) {
+      setConfirmFine(null);
+    }
+  };
+
+  const handlePaySelectedEmployee = async () => {
+    if (!selectedEmployee) {
+      setPayFineError("Pick the employee whose fine is being paid.");
+
+      return;
+    }
+
+    await payFineForEmployee(selectedEmployee.id, selectedEmployee.fullName);
   };
 
   const unpaidFines = useMemo(
@@ -517,33 +546,6 @@ export default function FinanceFinesRewards() {
   const unpaidTotal = useMemo(
     () => unpaidFines.reduce((sum, item) => sum + item.amount, 0),
     [unpaidFines]
-  );
-
-  const memberOptions = useMemo(
-    () =>
-      [...members].sort((left, right) =>
-        String(left.fullName || "").localeCompare(String(right.fullName || ""))
-      ),
-    [members]
-  );
-
-  // The fines list carries names only, so the selected employee's fines are
-  // matched by name against what is loaded on this page.
-  const selectedMemberFines = useMemo(() => {
-    if (!selectedMember) return [];
-
-    const target = normalizeName(selectedMember.fullName);
-
-    return fines.filter((item) => normalizeName(item.employee) === target);
-  }, [fines, selectedMember]);
-
-  const selectedMemberUnpaid = selectedMemberFines.filter(
-    (item) => item.status === "Unpaid"
-  );
-
-  const selectedMemberUnpaidTotal = selectedMemberUnpaid.reduce(
-    (sum, item) => sum + item.amount,
-    0
   );
 
   const handleResetFilters = () => {
@@ -591,7 +593,7 @@ export default function FinanceFinesRewards() {
             <Button
               variant="contained"
               startIcon={<AccountBalanceWallet />}
-              onClick={() => openPayDialog()}
+              onClick={() => openPayPicker()}
               sx={{
                 borderRadius: 2,
                 textTransform: "none",
@@ -618,7 +620,10 @@ export default function FinanceFinesRewards() {
         }}
       >
         {activeTab === "fines"
-          ? "The fines table and the two fine summary cards are live data. The fines list does not return the employee's account id, so paying a fine starts by picking the employee by name."
+          ? finesHaveEmployeeIds
+            ? "The fines table and the two fine summary cards are live data. Pay works from the row: it sends that row's employee id to PUT /api/Finance/PaidFine/{id}, and the backend marks that employee's first unpaid fine as paid, so one call pays one fine."
+            : "The fines table and the two fine summary cards are live data. This response carries no employee account id, so a row cannot pay itself yet: the fines endpoint needs to return ApplicationUserId with each fine. Until then, Pay opens the employee picker built from the ids the list does carry."
+
           : "Rewards are not available yet: the backend has no rewards endpoint, so the rewards table and its two summary cards are empty. Once it exists they will show each employee, the reward amount, the used amount and the remaining balance."}
       </Alert>
 
@@ -740,7 +745,7 @@ export default function FinanceFinesRewards() {
         )}
       </Card>
 
-      {payFineMessage && !payDialogOpen && (
+      {payFineMessage && !payDialogOpen && !confirmFine && (
         <Alert
           severity="success"
           onClose={() => setPayFineMessage("")}
@@ -1187,7 +1192,9 @@ export default function FinanceFinesRewards() {
                             title={
                               item.status === "Paid"
                                 ? "This fine is already paid."
-                                : "Pick this employee and mark one of their unpaid fines as paid."
+                                : item.employeeId
+                                  ? `Pay this ${formatCurrency(item.amount)} fine for ${item.employee}.`
+                                  : "This fine has no employee account id in the response yet, so Pay opens the employee picker."
                             }
                           >
                             <span>
@@ -1196,7 +1203,7 @@ export default function FinanceFinesRewards() {
                                 variant="outlined"
                                 color="success"
                                 disabled={item.status === "Paid"}
-                                onClick={() => openPayDialog(item.employee)}
+                                onClick={() => handleRowPayClick(item)}
                                 sx={{
                                   ml: 1,
                                   textTransform: "none",
@@ -1363,8 +1370,101 @@ export default function FinanceFinesRewards() {
         </Box>
       </Paper>
 
-      {/* Pay a fine: pick the employee by name, send their id to
-          PUT /api/Finance/PaidFine/{userid}. */}
+      {/* Pay one fine straight from its row: PUT /api/Finance/PaidFine/{id}
+          with the employee id that fine carries. */}
+      <Dialog
+        open={Boolean(confirmFine)}
+        onClose={() => {
+          if (!payingFine) closeConfirmPay();
+        }}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ fontWeight: 800, color: "#17365D", pb: 1 }}>
+          Pay this fine?
+        </DialogTitle>
+
+        <DialogContent dividers>
+          <Typography fontSize={13} color="text.secondary" sx={{ mb: 2 }}>
+            PUT /api/Finance/PaidFine/{"{id}"} marks this employee&apos;s first
+            unpaid fine as paid. One call pays one fine, so pay again to clear
+            the rest.
+          </Typography>
+
+          <Box
+            sx={{
+              p: 2,
+              borderRadius: 2,
+              border: "1px solid #E2E8F0",
+              bgcolor: "#F8FAFC",
+            }}
+          >
+            <Stack direction="row" justifyContent="space-between" spacing={2}>
+              <Typography fontSize={14} fontWeight={700} color="#17365D">
+                {confirmFine?.employee || "—"}
+              </Typography>
+
+              <Typography fontSize={14} fontWeight={800} color="#B45309">
+                {formatCurrency(confirmFine?.amount || 0)}
+              </Typography>
+            </Stack>
+
+            <Typography
+              fontSize={11.5}
+              color="text.secondary"
+              sx={{ mt: 0.75 }}
+            >
+              {confirmFine?.type} · Due {confirmFine?.dueDate} · Employee id{" "}
+              {String(confirmFine?.employeeId || "").slice(0, 8)}...
+            </Typography>
+
+            {confirmFine?.blocksCheckIn && (
+              <Typography
+                fontSize={11.5}
+                fontWeight={600}
+                sx={{ color: "#B45309", mt: 0.5 }}
+              >
+                This fine blocks check-in until it is paid.
+              </Typography>
+            )}
+          </Box>
+
+          {payFineError && (
+            <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>
+              {payFineError}
+            </Alert>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button
+            onClick={closeConfirmPay}
+            disabled={payingFine}
+            sx={{ textTransform: "none" }}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleConfirmPay}
+            disabled={payingFine}
+            sx={{
+              borderRadius: 2,
+              textTransform: "none",
+              fontWeight: 700,
+              bgcolor: "#17365D",
+              boxShadow: "none",
+              "&:hover": { bgcolor: "#102A49", boxShadow: "none" },
+            }}
+          >
+            {payingFine ? "Marking as paid..." : "Mark as paid"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Fallback: the fines response has no employee id, so the employee is
+          picked from the ids the list does carry. */}
       <Dialog
         open={payDialogOpen}
         onClose={closePayDialog}
@@ -1376,61 +1476,22 @@ export default function FinanceFinesRewards() {
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography fontSize={13} color="text.secondary" sx={{ mb: 2.5 }}>
-            PUT /api/Finance/PaidFine/{"{userid}"} needs the employee&apos;s
-            account id, and the fines list returns names only, so the employee
-            is picked by name here.
-          </Typography>
-
-          {membersLoading && (
-            <Stack alignItems="center" spacing={1.5} sx={{ py: 3 }}>
-              <CircularProgress size={24} />
-
-              <Typography fontSize={12} color="text.secondary">
-                Loading employees...
-              </Typography>
-            </Stack>
-          )}
-
-          {!membersLoading && membersError && (
-            <Alert
-              severity={membersError.forbidden ? "warning" : "error"}
-              sx={{ borderRadius: 2, alignItems: "flex-start" }}
-            >
-              <Typography fontSize={13} fontWeight={700} sx={{ mb: 0.5 }}>
-                {membersError.forbidden
-                  ? "The employee list is not available to this role"
-                  : "Could not load the employee list"}
-              </Typography>
-
-              <Typography fontSize={12.5}>
-                {membersError.forbidden
-                  ? "GET /api/Admin/ShowAllMembers is restricted to the Admin role, so the server answers 403 Forbidden for a Finance account. Paying a fine needs the employee's account id, so the backend has to expose a member list to Finance: allow Finance on ShowAllMembers, or add a Finance-visible list such as GET /api/Finance/GetEmployees that returns each employee's id and name."
-                  : membersError.message}
-              </Typography>
-
-              <Button
-                size="small"
-                startIcon={<RestartAlt />}
-                onClick={loadMembers}
-                sx={{ mt: 1, textTransform: "none" }}
-              >
-                Retry
-              </Button>
-            </Alert>
-          )}
-
-          {!membersLoading && !membersError && (
+          {finesHaveEmployeeIds ? (
             <>
+              <Typography fontSize={13} color="text.secondary" sx={{ mb: 2.5 }}>
+                Pick the employee. PUT /api/Finance/PaidFine/{"{id}"} marks that
+                employee&apos;s first unpaid fine as paid, so one call pays one
+                fine.
+              </Typography>
+
               <Autocomplete
                 size="small"
-                options={memberOptions}
-                value={selectedMember}
+                options={fineEmployees}
+                value={selectedEmployee}
                 inputValue={paySearchText}
                 onInputChange={(event, value) => setPaySearchText(value)}
                 onChange={(event, value) => {
-                  setSelectedMember(value || null);
-                  setPayNameAmbiguous(false);
+                  setSelectedEmployeeId(value ? value.id : "");
                 }}
                 getOptionLabel={(option) => option.fullName || ""}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -1439,13 +1500,11 @@ export default function FinanceFinesRewards() {
 
                   if (!term) return options;
 
-                  return options.filter(
-                    (option) =>
-                      normalizeName(option.fullName).includes(term) ||
-                      normalizeName(option.email).includes(term)
+                  return options.filter((option) =>
+                    normalizeName(option.fullName).includes(term)
                   );
                 }}
-                noOptionsText="No employee matches that name."
+                noOptionsText="No employee with a fine matches that name."
                 renderOption={(props, option) => {
                   const { key, ...optionProps } = props;
 
@@ -1484,24 +1543,15 @@ export default function FinanceFinesRewards() {
                           {option.fullName || "—"}
                         </Typography>
 
-                        <Typography fontSize={11.5} color="text.secondary" noWrap>
-                          {option.email || "No email"} · {option.role || "No role"}
+                        <Typography
+                          fontSize={11.5}
+                          color="text.secondary"
+                          noWrap
+                        >
+                          {option.unpaidCount} unpaid ·{" "}
+                          {formatCurrency(option.unpaidTotal)}
                         </Typography>
                       </Box>
-
-                      {option.isActive === false && (
-                        <Chip
-                          label="Inactive"
-                          size="small"
-                          sx={{
-                            height: 20,
-                            fontSize: 10.5,
-                            fontWeight: 700,
-                            bgcolor: "#FEE2E2",
-                            color: "#B91C1C",
-                          }}
-                        />
-                      )}
                     </Box>
                   );
                 }}
@@ -1532,14 +1582,7 @@ export default function FinanceFinesRewards() {
                 }}
               />
 
-              {payNameAmbiguous && (
-                <Alert severity="info" sx={{ mt: 1.5, borderRadius: 2 }}>
-                  More than one employee has this name. Pick the right one from
-                  the list.
-                </Alert>
-              )}
-
-              {selectedMember ? (
+              {selectedEmployee && (
                 <Box
                   sx={{
                     mt: 2,
@@ -1560,7 +1603,7 @@ export default function FinanceFinesRewards() {
                         fontWeight: 700,
                       }}
                     >
-                      {initialsOf(selectedMember.fullName)}
+                      {initialsOf(selectedEmployee.fullName)}
                     </Avatar>
 
                     <Box sx={{ minWidth: 0 }}>
@@ -1570,12 +1613,16 @@ export default function FinanceFinesRewards() {
                         color="#17365D"
                         noWrap
                       >
-                        {selectedMember.fullName}
+                        {selectedEmployee.fullName}
                       </Typography>
 
-                      <Typography fontSize={11.5} color="text.secondary" noWrap>
-                        {selectedMember.email || "No email"} · Account id{" "}
-                        {String(selectedMember.id || "").slice(0, 8)}...
+                      <Typography
+                        fontSize={11.5}
+                        color="text.secondary"
+                        noWrap
+                      >
+                        Account id{" "}
+                        {String(selectedEmployee.id || "").slice(0, 8)}...
                       </Typography>
                     </Box>
                   </Stack>
@@ -1594,12 +1641,12 @@ export default function FinanceFinesRewards() {
                         fontSize={16}
                         fontWeight={800}
                         color={
-                          selectedMemberUnpaid.length > 0
+                          selectedEmployee.unpaidCount > 0
                             ? "#B45309"
                             : "#15803D"
                         }
                       >
-                        {selectedMemberUnpaid.length}
+                        {selectedEmployee.unpaidCount}
                       </Typography>
                     </Box>
 
@@ -1608,26 +1655,55 @@ export default function FinanceFinesRewards() {
                         Outstanding amount
                       </Typography>
 
-                      <Typography fontSize={16} fontWeight={800} color="#17365D">
-                        {formatCurrency(selectedMemberUnpaidTotal)}
+                      <Typography
+                        fontSize={16}
+                        fontWeight={800}
+                        color="#17365D"
+                      >
+                        {formatCurrency(selectedEmployee.unpaidTotal)}
                       </Typography>
                     </Box>
                   </Stack>
 
-                  <Typography fontSize={11} color="text.secondary" sx={{ mt: 1.25 }}>
-                    Matched by name against the fines loaded on this page. One
-                    call marks one unpaid fine as paid: the backend takes that
+                  <Typography
+                    fontSize={11}
+                    color="text.secondary"
+                    sx={{ mt: 1.25 }}
+                  >
+                    Counted from the fines loaded on this page. One call marks
+                    one unpaid fine as paid: the backend takes that
                     employee&apos;s first unpaid fine, so pay again to clear the
                     rest.
                   </Typography>
                 </Box>
-              ) : (
+              )}
+
+              {!selectedEmployee && (
                 <Typography fontSize={12} color="text.secondary" sx={{ mt: 2 }}>
                   Start typing a name, then pick the employee whose fine is
                   being paid.
                 </Typography>
               )}
             </>
+          ) : (
+            <Alert
+              severity="info"
+              sx={{ borderRadius: 2, alignItems: "flex-start" }}
+            >
+              <Typography fontSize={13} fontWeight={700} sx={{ mb: 0.5 }}>
+                This response has no employee account id
+              </Typography>
+
+              <Typography fontSize={12.5}>
+                Paying a fine sends the employee&apos;s account id to PUT
+                /api/Finance/PaidFine/{"{id}"}, and GET
+                /api/Finance/ShowAllFines does not return that id today: the id
+                on each fine is the fine&apos;s own id. One field closes this on
+                the backend: add ApplicationUserId to FineAllResponse, filled
+                from fine.ApplicationUserId. This screen then pays straight from
+                the row with no other change.
+              </Typography>
+            </Alert>
           )}
 
           {payFineMessage && (
@@ -1650,13 +1726,8 @@ export default function FinanceFinesRewards() {
 
           <Button
             variant="contained"
-            onClick={handlePayFine}
-            disabled={
-              !selectedMember ||
-              payingFine ||
-              membersLoading ||
-              Boolean(membersError)
-            }
+            onClick={handlePaySelectedEmployee}
+            disabled={!selectedEmployee || payingFine || !finesHaveEmployeeIds}
             sx={{
               borderRadius: 2,
               textTransform: "none",
