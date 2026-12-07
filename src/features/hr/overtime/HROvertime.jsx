@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -28,7 +28,10 @@ import Search from "@mui/icons-material/Search";
 import RestartAlt from "@mui/icons-material/RestartAlt";
 
 import PageHeader from "../../../components/common/PageHeader";
-import { getAllOvertimeSessions } from "../../../services/overtimeService";
+import {
+  getAllOvertimeSessions,
+  getOvertimeSessionsByEmployee,
+} from "../../../services/overtimeService";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 // OvertimeStatus in the backend: 0 Pending, 1 Approved, 2 Rejected.
@@ -70,6 +73,13 @@ export default function HROvertime() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // One employee's sessions, loaded from
+  // GET /api/OvertimeSession/member/{employeeId}.
+  const [employeeFilter, setEmployeeFilter] = useState("All");
+  const [employeeSessions, setEmployeeSessions] = useState([]);
+  const [employeeLoading, setEmployeeLoading] = useState(false);
+  const [employeeError, setEmployeeError] = useState("");
+
   // GET /api/OvertimeSession - Admin and HR. The response carries the employee
   // id, the project and the money, but no employee name.
   const loadRequests = useCallback(async () => {
@@ -99,6 +109,45 @@ export default function HROvertime() {
     return () => clearTimeout(timer);
   }, [loadRequests]);
 
+  // The employee ids present in the company list, for the employee picker.
+  const employeeIds = useMemo(
+    () => [...new Set(requests.map((row) => row.employeeId).filter(Boolean))],
+    [requests]
+  );
+
+  const handleEmployeeChange = async (event) => {
+    const employeeId = event.target.value;
+
+    setEmployeeFilter(employeeId);
+    setEmployeeError("");
+
+    if (employeeId === "All") {
+      setEmployeeSessions([]);
+      return;
+    }
+
+    setEmployeeLoading(true);
+
+    try {
+      const response = await getOvertimeSessionsByEmployee(employeeId);
+
+      setEmployeeSessions(Array.isArray(response) ? response : []);
+    } catch (loadError) {
+      console.error("Failed to load the employee's overtime sessions:", loadError);
+
+      setEmployeeSessions([]);
+      setEmployeeError(
+        loadError.status === 404
+          ? "This employee has no overtime sessions."
+          : loadError.status === 403
+            ? "Your role is not allowed to read this employee's sessions."
+            : loadError.message || "Failed to load this employee's sessions."
+      );
+    } finally {
+      setEmployeeLoading(false);
+    }
+  };
+
   const pending = requests.filter((r) => Number(r.status) === 0).length;
 
   const approved = requests.filter((r) => Number(r.status) === 1).length;
@@ -111,7 +160,12 @@ export default function HROvertime() {
     .filter((r) => Number(r.status) === 1)
     .reduce((sum, r) => sum + Number(r.amount || 0), 0);
 
-  const filtered = requests.filter((row) => {
+  // Picking an employee swaps the table to that employee's sessions.
+  const sourceRows = employeeFilter === "All" ? requests : employeeSessions;
+
+  const tableLoading = loading || employeeLoading;
+
+  const filtered = sourceRows.filter((row) => {
     const needle = search.trim().toLowerCase();
     const matchesSearch =
       !needle ||
@@ -254,7 +308,7 @@ export default function HROvertime() {
       >
         <CardContent>
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 8 }}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
                 size="small"
@@ -271,7 +325,7 @@ export default function HROvertime() {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, md: 4 }}>
+            <Grid size={{ xs: 12, md: 3 }}>
               <TextField
                 select
                 fullWidth
@@ -284,6 +338,26 @@ export default function HROvertime() {
                 <MenuItem value="Pending">Pending</MenuItem>
                 <MenuItem value="Approved">Approved</MenuItem>
                 <MenuItem value="Rejected">Rejected</MenuItem>
+              </TextField>
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 3 }}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label="Employee"
+                value={employeeFilter}
+                onChange={handleEmployeeChange}
+                helperText="Loads one employee's sessions"
+              >
+                <MenuItem value="All">All employees</MenuItem>
+
+                {employeeIds.map((employeeId) => (
+                  <MenuItem key={employeeId} value={employeeId}>
+                    {shortId(employeeId)}
+                  </MenuItem>
+                ))}
               </TextField>
             </Grid>
           </Grid>
@@ -307,7 +381,7 @@ export default function HROvertime() {
               Overtime Sessions
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {loading
+              {tableLoading
                 ? "Loading from the backend..."
                 : `${filtered.length} session(s) · ${totalHours.toFixed(1)} approved hour(s)`}
             </Typography>
@@ -332,7 +406,7 @@ export default function HROvertime() {
             </TableHead>
 
             <TableBody>
-              {loading && (
+              {tableLoading && (
                 <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
                     <Stack spacing={1.5} sx={{ alignItems: "center" }}>
@@ -345,7 +419,7 @@ export default function HROvertime() {
                 </TableRow>
               )}
 
-              {!loading &&
+              {!tableLoading &&
                 filtered.map((request) => (
                   <TableRow key={request.id} hover>
                     <TableCell>
@@ -384,12 +458,16 @@ export default function HROvertime() {
                   </TableRow>
                 ))}
 
-              {!loading && filtered.length === 0 && (
+              {!tableLoading && filtered.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={8} align="center" sx={{ py: 5 }}>
-                    {requests.length === 0
-                      ? "No overtime session has been created yet."
-                      : "No session matches this search or status filter."}
+                    {employeeError
+                      ? employeeError
+                      : employeeFilter !== "All"
+                        ? "This employee has no overtime session yet."
+                        : requests.length === 0
+                          ? "No overtime session has been created yet."
+                          : "No session matches this search or status filter."}
                   </TableCell>
                 </TableRow>
               )}

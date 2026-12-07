@@ -21,10 +21,13 @@ import {
   AddRounded,
 } from "@mui/icons-material";
 
+import DetailsDialog from "../../../components/common/DetailsDialog";
+
 import {
   getProjects,
   getMyOvertimeSessions,
   getMyOvertimeSummary,
+  getOvertimeSessionById,
   createOvertimeSession,
   stopOvertimeSession,
 } from "../../../services/overtimeService";
@@ -69,6 +72,22 @@ function formatDate(date) {
     day: "2-digit",
     month: "short",
     year: "numeric",
+  });
+}
+
+function formatDateTime(date) {
+  if (!date) return "—";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "—";
+
+  return parsedDate.toLocaleString("en-US", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -129,6 +148,10 @@ function MemberOvertime() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [stoppingId, setStoppingId] = useState(null);
+
+  const [sessionDetails, setSessionDetails] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
 
   const [formData, setFormData] = useState({
     projectId: "",
@@ -222,6 +245,34 @@ function MemberOvertime() {
     setLoading(true);
     setError("");
     loadOvertimeData();
+  };
+
+  // GET /api/OvertimeSession/{id} - the full record behind one history row.
+  // The endpoint only answers for the signed-in employee, so a 404 means the
+  // session is gone and a 403 means the role may not read it; both stay inside
+  // the dialog.
+  const openSessionDetails = async (request) => {
+    setSessionDetails(request);
+    setDetailsLoading(true);
+    setDetailsError("");
+
+    try {
+      const fullSession = await getOvertimeSessionById(request.id);
+
+      setSessionDetails({ ...request, ...(fullSession || {}) });
+    } catch (detailsLoadError) {
+      console.error("Failed to load the overtime session:", detailsLoadError);
+
+      setDetailsError(
+        detailsLoadError.status === 404
+          ? "This overtime session no longer exists."
+          : detailsLoadError.status === 403
+            ? "You are not allowed to open this session."
+            : detailsLoadError.message || "Failed to load the session details."
+      );
+    } finally {
+      setDetailsLoading(false);
+    }
   };
 
   const normalizedRequests = useMemo(() => {
@@ -698,6 +749,8 @@ function MemberOvertime() {
                   return (
                     <Box
                       key={request.id}
+                      onClick={() => openSessionDetails(request)}
+                      title="Open this overtime session"
                       sx={{
                         display: "grid",
                         gridTemplateColumns: "1fr 1.5fr 0.9fr 1fr 0.9fr",
@@ -706,6 +759,8 @@ function MemberOvertime() {
                         py: 2.5,
                         borderBottom: "1px solid",
                         borderColor: "divider",
+                        cursor: "pointer",
+                        "&:hover": { backgroundColor: "#F8FAFC" },
                       }}
                     >
                       <Typography sx={{ fontSize: 12 }}>
@@ -747,7 +802,11 @@ function MemberOvertime() {
                             variant="outlined"
                             color="warning"
                             disabled={stoppingId === request.id}
-                            onClick={() => handleStop(request)}
+                            onClick={(event) => {
+                              // Stopping a session must not also open its details.
+                              event.stopPropagation();
+                              handleStop(request);
+                            }}
                             sx={{
                               fontSize: 10,
                               py: 0.2,
@@ -808,6 +867,28 @@ function MemberOvertime() {
           </Box>
         </Paper>
       </Box>
+
+      <DetailsDialog
+        open={Boolean(sessionDetails)}
+        onClose={() => setSessionDetails(null)}
+        title="Overtime session"
+        loading={detailsLoading}
+        error={detailsError}
+        fields={
+          sessionDetails
+            ? [
+                { label: "Project", value: sessionDetails.projectName },
+                { label: "Status", value: getStatus(sessionDetails.status) },
+                { label: "Started", value: formatDateTime(sessionDetails.startedAt) },
+                { label: "Ended", value: formatDateTime(sessionDetails.endedAt) },
+                { label: "Duration", value: formatDuration(sessionDetails.durationMinutes) },
+                { label: "Rate / minute", value: formatAmount(sessionDetails.ratePerMinute) },
+                { label: "Amount", value: formatAmount(sessionDetails.amount) },
+                { label: "Reason", value: sessionDetails.reason },
+              ]
+            : []
+        }
+      />
     </Box>
   );
 }
