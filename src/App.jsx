@@ -38,6 +38,7 @@ const TeamLeaderTeams = lazy(() => import("./features/team-leader/teams/TeamLead
 const TeamLeaderTasks = lazy(() => import("./features/team-leader/tasks/TeamLeaderTasks"));
 const TeamLeaderReports = lazy(() => import("./features/team-leader/reports/TeamLeaderReports"));
 const TeamLeaderAttendance = lazy(() => import("./features/team-leader/attendance/TeamLeaderAttendance"));
+const TeamLeaderOvertime = lazy(() => import("./features/team-leader/overtime/TeamLeaderOvertime"));
 
 // HR Pages
 const HRDashboard = lazy(() => import("./features/hr/dashboard/HRDashboard"));
@@ -96,6 +97,7 @@ function getPageByRole(
       case "/tasks": return <TeamLeaderTasks />;
       case "/reports": return <TeamLeaderReports />;
       case "/attendance": return <TeamLeaderAttendance />;
+      case "/overtime": return <TeamLeaderOvertime />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;

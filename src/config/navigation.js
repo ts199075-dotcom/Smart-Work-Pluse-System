@@ -23,6 +23,7 @@ export const navigationConfig = {
     { label: "Projects", path: "/projects" },
     { label: "Tasks", path: "/tasks" },
     { label: "Teams", path: "/teams" },
+    { label: "Overtime", path: "/overtime" },
     { label: "My Attendance", path: "/attendance" },
     { label: "Reports", path: "/reports" },
     { label: "My Profile", path: "/profile" },
