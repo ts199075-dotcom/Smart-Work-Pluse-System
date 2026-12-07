@@ -23,9 +23,10 @@ import {
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
+import DetailsDialog from "../../../components/common/DetailsDialog";
 import { formatDate } from "../../../utils/formatters";
 
-import { getProjects } from "../../../services/projectService";
+import { getProjectById, getProjects } from "../../../services/projectService";
 
 import {
   getMyTasks,
@@ -137,6 +138,10 @@ function MemberProjectsTasks() {
 
   const [error, setError] = useState("");
 
+  const [projectDetails, setProjectDetails] = useState(null);
+  const [projectDetailsLoading, setProjectDetailsLoading] = useState(false);
+  const [projectDetailsError, setProjectDetailsError] = useState("");
+
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -209,12 +214,37 @@ function MemberProjectsTasks() {
   const activeProjectsCount = projects.filter(
     (project) => project.status !== "Completed"
   ).length;
-
   const openTasksCount = memberTasks.filter(
     (task) => task.status !== "Done"
   ).length;
 
   const overdueTasksCount = memberTasks.filter(isOverdue).length;
+
+  // GET /api/Project/{id} - the single project behind a row of the portfolio.
+  // A 404 means the project is gone, a 403 means this role may not read it.
+  const openProjectDetails = async (project) => {
+    setProjectDetails(project);
+    setProjectDetailsLoading(true);
+    setProjectDetailsError("");
+
+    try {
+      const fullProject = await getProjectById(project.id);
+
+      setProjectDetails({ ...project, ...(fullProject || {}) });
+    } catch (projectError) {
+      console.error("Failed to load the project:", projectError);
+
+      setProjectDetailsError(
+        projectError.status === 404
+          ? "This project no longer exists."
+          : projectError.status === 403
+            ? "You are not allowed to open this project."
+            : projectError.message || "Failed to load the project details."
+      );
+    } finally {
+      setProjectDetailsLoading(false);
+    }
+  };
 
   // Update task status
   const handleStatusChange = async (task, newStatus) => {
@@ -461,12 +491,16 @@ function MemberProjectsTasks() {
                   return (
                     <Box key={project.id}>
                       <Box
+                        onClick={() => openProjectDetails(project)}
+                        title="Open this project"
                         sx={{
                           display: "grid",
                           gridTemplateColumns: "1.5fr 0.7fr 0.7fr 0.8fr",
                           gap: 1,
                           alignItems: "center",
                           py: 2,
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "#F8FAFC" },
                         }}
                       >
                         <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
@@ -678,6 +712,27 @@ function MemberProjectsTasks() {
       </Card>
 
       {/* Snackbar */}
+      <DetailsDialog
+        open={Boolean(projectDetails)}
+        onClose={() => setProjectDetails(null)}
+        title="Project details"
+        loading={projectDetailsLoading}
+        error={projectDetailsError}
+        fields={
+          projectDetails
+            ? [
+                { label: "Project", value: projectDetails.name },
+                { label: "Team leader", value: projectDetails.leaderName },
+                { label: "Status", value: projectDetails.status },
+                { label: "Start", value: formatDate(projectDetails.startDate, "—") },
+                { label: "Expected end", value: formatDate(projectDetails.expectedEndDate, "—") },
+                { label: "Tasks", value: projectDetails.totalTasks },
+                { label: "Completed tasks", value: projectDetails.completedTasks },
+              ]
+            : []
+        }
+      />
+
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3500}

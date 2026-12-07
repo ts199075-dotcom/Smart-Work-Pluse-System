@@ -24,10 +24,11 @@ import {
 } from "@mui/icons-material";
 
 import PageHeader from "../../../components/common/PageHeader";
+import DetailsDialog from "../../../components/common/DetailsDialog";
 import StatCard from "../../../components/common/StatCard";
 import { formatCurrency } from "../../../utils/formatters";
 import financeService from "../../../services/financeService";
-import { getProjects } from "../../../services/projectService";
+import { getProjectById, getProjects } from "../../../services/projectService";
 import { formatDate } from "../../../utils/formatters";
 
 const financeModules = [
@@ -65,6 +66,10 @@ function FinanceDashboard() {
   const [projectsLoading, setProjectsLoading] = useState(true);
   const [projectsError, setProjectsError] = useState("");
 
+  const [projectDetails, setProjectDetails] = useState(null);
+  const [projectDetailsLoading, setProjectDetailsLoading] = useState(false);
+  const [projectDetailsError, setProjectDetailsError] = useState("");
+
   useEffect(() => {
     const timer = setTimeout(async () => {
       setProjectsLoading(true);
@@ -85,6 +90,32 @@ function FinanceDashboard() {
 
     return () => clearTimeout(timer);
   }, []);
+
+  // GET /api/Project/{id} - the single project behind a row of the list.
+  // A 404 means the project is gone, a 403 means this role may not read it.
+  const openProjectDetails = async (project) => {
+    setProjectDetails(project);
+    setProjectDetailsLoading(true);
+    setProjectDetailsError("");
+
+    try {
+      const fullProject = await getProjectById(project.id);
+
+      setProjectDetails({ ...project, ...(fullProject || {}) });
+    } catch (projectError) {
+      console.error("Failed to load the project:", projectError);
+
+      setProjectDetailsError(
+        projectError.status === 404
+          ? "This project no longer exists."
+          : projectError.status === 403
+            ? "You are not allowed to open this project."
+            : projectError.message || "Failed to load the project details."
+      );
+    } finally {
+      setProjectDetailsLoading(false);
+    }
+  };
 
   const [finesError, setFinesError] = useState("");
 
@@ -516,13 +547,17 @@ function FinanceDashboard() {
                 key={project.id}
                 direction={{ xs: "column", sm: "row" }}
                 spacing={1}
+                onClick={() => openProjectDetails(project)}
+                title="Open this project"
                 sx={{
                   p: 1.5,
                   border: "1px solid",
                   borderColor: "divider",
                   borderRadius: 2,
                   alignItems: { xs: "flex-start", sm: "center" },
-                  justifyContent: "space-between"
+                  justifyContent: "space-between",
+                  cursor: "pointer",
+                  "&:hover": { backgroundColor: "#F8FAFC" },
                 }}
               >
                 <Box sx={{ minWidth: 0 }}>
@@ -556,6 +591,27 @@ function FinanceDashboard() {
           </Stack>
         )}
       </Card>
+
+      <DetailsDialog
+        open={Boolean(projectDetails)}
+        onClose={() => setProjectDetails(null)}
+        title="Project details"
+        loading={projectDetailsLoading}
+        error={projectDetailsError}
+        fields={
+          projectDetails
+            ? [
+                { label: "Project", value: projectDetails.name },
+                { label: "Team leader", value: projectDetails.leaderName },
+                { label: "Status", value: projectDetails.status },
+                { label: "Start", value: formatDate(projectDetails.startDate, "—") },
+                { label: "Expected end", value: formatDate(projectDetails.expectedEndDate, "—") },
+                { label: "Tasks", value: projectDetails.totalTasks },
+                { label: "Completed tasks", value: projectDetails.completedTasks },
+              ]
+            : []
+        }
+      />
     </Box>
   );
 }
