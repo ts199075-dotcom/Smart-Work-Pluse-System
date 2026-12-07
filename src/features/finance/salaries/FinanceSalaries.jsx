@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   Chip,
@@ -40,33 +41,33 @@ import {
 import PageHeader from "../../../components/common/PageHeader";
 import StatCard from "../../../components/common/StatCard";
 import financeService from "../../../services/financeService";
+import { listEmployees } from "../../../services/employeeDirectoryService";
 import { formatCurrency } from "../../../utils/formatters";
-
-const PREVIEW_SALARIES = [];
 
 function FinanceSalaries() {
   const [employees, setEmployees] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [forbidden, setForbidden] = useState(false);
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All");
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [editedSalary, setEditedSalary] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
 
   const [salaryUserId, setSalaryUserId] = useState("");
   const [salaryAmount, setSalaryAmount] = useState("");
   const [salarySaving, setSalarySaving] = useState(false);
 
-  // Live: GET /api/Finance/AddBasicSalaryToUser?userId&basicSalary. Finance
-  // has no endpoint to list employees, so the user id is entered by hand.
+  // Live: PUT /api/Finance/AddBasicSalaryToUser for the employee picked above.
   const handleSaveSalary = async () => {
     const amount = Number(salaryAmount);
 
     if (!salaryUserId.trim()) {
-      setMessage({ severity: "warning", text: "Enter the employee user id." });
+      setMessage({ severity: "warning", text: "Pick an employee first." });
       return;
     }
 
@@ -85,7 +86,10 @@ function FinanceSalaries() {
 
       setMessage({
         severity: "success",
-        text: `Basic salary set to ${amount} for user ${salaryUserId.trim()}.`,
+        text: `Basic salary set to ${formatCurrency(amount)} for ${
+          employees.find((employee) => employee.id === salaryUserId)?.name ||
+          "the selected employee"
+        }.`,
       });
       setSalaryUserId("");
       setSalaryAmount("");
@@ -101,21 +105,27 @@ function FinanceSalaries() {
 
   const [message, setMessage] = useState(null);
 
-  // Same shape a backend call will have. Swap the mock for
-  // financeService.getEmployees() when the endpoint exists.
+  // Live: GET /api/Admin/ShowAllMembers. The member list is the only company
+  // directory the backend exposes, and each row carries the employee's basic
+  // salary, so the table and the picker below both read it.
   const loadEmployees = async () => {
     setLoading(true);
 
     try {
-      const response = await Promise.resolve(PREVIEW_SALARIES);
+      const result = await listEmployees();
 
-      setEmployees(Array.isArray(response) ? response : []);
-      setError("");
-    } catch (loadError) {
-      console.error("Failed to load salaries:", loadError);
-
-      setEmployees([]);
-      setError(loadError.message || "Failed to load salaries.");
+      setEmployees(
+        result.employees.map((employee) => ({
+          id: employee.id,
+          name: employee.fullName || "Unnamed employee",
+          email: employee.email || "",
+          department: employee.department || "-",
+          role: employee.role || "-",
+          salary: Number(employee.basicSalary) || 0,
+        }))
+      );
+      setForbidden(result.forbidden);
+      setError(result.error);
     } finally {
       setLoading(false);
     }
@@ -169,7 +179,8 @@ function FinanceSalaries() {
     setEditedSalary("");
   };
 
-  const handleLocalUpdate = () => {
+  // Live: PUT /api/Finance/AddBasicSalaryToUser for the row that was opened.
+  const handleLocalUpdate = async () => {
     const salary = Number(editedSalary);
 
     if (!editedSalary.trim() || !Number.isFinite(salary) || salary <= 0) {
@@ -180,20 +191,34 @@ function FinanceSalaries() {
       return;
     }
 
-    setEmployees((previous) =>
-      previous.map((employee) =>
-        employee.id === selectedEmployee.id
-          ? { ...employee, salary }
-          : employee
-      )
-    );
+    if (!selectedEmployee?.id) {
+      setMessage({
+        severity: "warning",
+        text: "This row came back without an employee id, so its salary cannot be saved.",
+      });
+      return;
+    }
 
-    setMessage({
-      severity: "success",
-      text: `Preview only: ${selectedEmployee.name}'s salary was not saved.`,
-    });
+    setEditSaving(true);
 
-    closeEditDialog();
+    try {
+      await financeService.updateBasicSalary(selectedEmployee.id, salary);
+
+      setMessage({
+        severity: "success",
+        text: `${selectedEmployee.name}'s basic salary is now ${formatCurrency(salary)}.`,
+      });
+
+      closeEditDialog();
+      await loadEmployees();
+    } catch (saveError) {
+      setMessage({
+        severity: "error",
+        text: saveError.message || "Failed to set the basic salary.",
+      });
+    } finally {
+      setEditSaving(false);
+    }
   };
 
   const stats = [
@@ -259,11 +284,20 @@ function FinanceSalaries() {
         </Alert>
       )}
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        Finance has no endpoint that lists employees yet, so the table below is
-        empty. It will show each employee&apos;s basic salary once that endpoint
-        exists. Setting a basic salary is live through the form above.
-      </Alert>
+      {forbidden ? (
+        <Alert severity="warning" sx={{ mb: 3, borderRadius: 2 }}>
+          Finance is not allowed to read the employee list yet:
+          GET /api/Admin/ShowAllMembers answered 403 for this account. Setting a
+          basic salary still works if you pick the employee once the backend
+          allows the list.
+        </Alert>
+      ) : (
+        <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+          The table and the picker read GET /api/Admin/ShowAllMembers, which
+          carries each employee&apos;s basic salary. Setting a basic salary
+          calls PUT /api/Finance/AddBasicSalaryToUser for the employee you pick.
+        </Alert>
+      )}
 
       {/* Live: set a basic salary by user id */}
       <Paper
@@ -290,17 +324,36 @@ function FinanceSalaries() {
         </Stack>
 
         <Typography sx={{ fontSize: 12, mb: 2 }} color="text.secondary">
-          Calls the backend directly. Finance has no endpoint to list
-          employees, so copy the user id from Admin &gt; Users.
+          Calls the backend directly for the employee you pick from the list.
         </Typography>
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-          <TextField
+          <Autocomplete
             fullWidth
             size="small"
-            label="Employee user id"
-            value={salaryUserId}
-            onChange={(event) => setSalaryUserId(event.target.value)}
+            options={employees}
+            value={
+              employees.find((employee) => employee.id === salaryUserId) || null
+            }
+            getOptionLabel={(option) =>
+              option.email ? `${option.name} (${option.email})` : option.name
+            }
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            noOptionsText={
+              forbidden
+                ? "The employee list is not available to Finance yet"
+                : "No employees found"
+            }
+            onChange={(event, option) => {
+              setSalaryUserId(option ? option.id : "");
+
+              if (option) {
+                setSalaryAmount(String(option.salary || ""));
+              }
+            }}
+            renderInput={(params) => (
+              <TextField {...params} label="Employee" placeholder="Search by name" />
+            )}
           />
 
           <TextField
@@ -570,8 +623,7 @@ function FinanceSalaries() {
                       <Typography sx={{ fontWeight: 600 }} color="#475569">
                         {employees.length === 0
                           ? "No salary records yet"
-                          : "No employees match your filters"}
-                      </Typography>
+                          : "No employees match your filters"}                      </Typography>
 
                       <Typography
                         variant="body2"
@@ -579,7 +631,9 @@ function FinanceSalaries() {
                         sx={{ mt: 0.5 }}
                       >
                         {employees.length === 0
-                          ? "Employee salaries will appear here once the employee list is connected."
+                          ? forbidden
+                            ? "The backend does not allow Finance to read the employee list yet."
+                            : "The member list came back empty."
                           : "Try changing your search or department filter."}
                       </Typography>
                     </Box>
@@ -648,8 +702,8 @@ function FinanceSalaries() {
             severity="info"
             sx={{ mt: 2, borderRadius: 2 }}
           >
-            This is a frontend preview. Changes are stored locally
-            and are not saved to the database.
+            This saves for real through
+            PUT /api/Finance/AddBasicSalaryToUser.
           </Alert>
         </DialogContent>
 
@@ -666,6 +720,7 @@ function FinanceSalaries() {
             variant="contained"
             onClick={handleLocalUpdate}
             disabled={
+              editSaving ||
               !editedSalary.trim() ||
               !Number.isFinite(Number(editedSalary)) ||
               Number(editedSalary) <= 0
@@ -679,8 +734,7 @@ function FinanceSalaries() {
               },
             }}
           >
-            Save Changes
-          </Button>
+            Save Changes          </Button>
         </DialogActions>
       </Dialog>
     </Box>

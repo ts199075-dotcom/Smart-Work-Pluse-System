@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Alert,
   Box,
   Button,
+  Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -22,28 +24,180 @@ import {
 import {
   GroupsOutlined,
   PersonAddAltOutlined,
+  Refresh,
+  RestartAlt,
 } from "@mui/icons-material";
 
 import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
 import PageHeader from "../../../components/common/PageHeader";
+import { listEmployees } from "../../../services/employeeDirectoryService";
 
 const panelStyle = {
   border: "1px solid #E8EDF5",
   borderRadius: 3,
 };
 
-// The backend gives HR no way to list, edit or delete employees: the member
-// list belongs to the Admin controller. The one thing HR can do for real is
-// create an account through the registration form.
+// The member list lives on the Admin controller (GET /api/Admin/ShowAllMembers).
+// The backend decides which roles may read it: when HR is allowed, this table
+// fills from that endpoint, and when it is not, the 403 is shown as a
+// permission answer rather than an empty company.
 export default function HREmployees() {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
+
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [forbidden, setForbidden] = useState(false);
+
+  const loadEmployees = useCallback(async () => {
+    setLoading(true);
+
+    const result = await listEmployees();
+
+    setEmployees(
+      result.employees.map((employee) => ({
+        id: employee.id,
+        fullName: employee.fullName || "Unnamed employee",
+        email: employee.email || "",
+        department: employee.department || "—",
+        role: employee.role || "—",
+        isActive: Boolean(employee.isActive),
+      }))
+    );
+    setForbidden(result.forbidden);
+    setError(result.error);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadEmployees();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadEmployees]);
 
   const handleAdd = () => {
     setAddDialogOpen(true);
   };
 
+  // Adding an employee creates the account for real, so the list is read again
+  // when the form closes.
   const handleCloseAdd = () => {
     setAddDialogOpen(false);
+    loadEmployees();
+  };
+
+  const renderTableBody = () => {
+    if (loading) {
+      return (
+        <TableRow>
+          <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
+            <Stack sx={{ alignItems: "center" }} spacing={1.5}>
+              <CircularProgress size={26} />
+
+              <Typography color="text.secondary" sx={{ fontSize: 13 }}>
+                Loading employees...
+              </Typography>
+            </Stack>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (error) {
+      return (
+        <TableRow>
+          <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
+            <Alert severity="error" sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}>
+              {error}
+            </Alert>
+
+            <Button
+              size="small"
+              startIcon={<RestartAlt />}
+              onClick={loadEmployees}
+              sx={{ textTransform: "none" }}
+            >
+              Retry
+            </Button>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (forbidden) {
+      return (
+        <TableRow>
+          <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
+            <GroupsOutlined sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }} />
+
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }} color="#475569">
+              HR is not allowed to read the employee list yet
+            </Typography>
+
+            <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
+              GET /api/Admin/ShowAllMembers answered 403 for this account.
+              Adding an employee below still works.
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (employees.length === 0) {
+      return (
+        <TableRow>
+          <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
+            <GroupsOutlined sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }} />
+
+            <Typography sx={{ fontSize: 13 }} color="text.secondary">
+              No employees found.
+            </Typography>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    return employees.map((employee) => (
+      <TableRow key={employee.id} hover>
+        <TableCell>
+          <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="#17365D">
+            {employee.fullName}
+          </Typography>
+
+          <Typography sx={{ fontSize: 11.5 }} color="text.secondary">
+            {employee.email}
+          </Typography>
+        </TableCell>
+
+        <TableCell>
+          <Chip
+            label={employee.department}
+            size="small"
+            sx={{ bgcolor: "#F1F5F9", color: "#475569", fontWeight: 600 }}
+          />
+        </TableCell>
+
+        <TableCell>
+          <Typography sx={{ fontSize: 13 }} color="#17365D">
+            {employee.role}
+          </Typography>
+        </TableCell>
+
+        <TableCell>
+          <Chip
+            label={employee.isActive ? "Active" : "Inactive"}
+            size="small"
+            sx={{
+              bgcolor: employee.isActive ? "#DCFCE7" : "#FEE2E2",
+              color: employee.isActive ? "#15803D" : "#B91C1C",
+              fontWeight: 700,
+            }}
+          />
+        </TableCell>
+      </TableRow>
+    ));
   };
 
   return (
@@ -52,22 +206,36 @@ export default function HREmployees() {
         title="Employees"
         subtitle="Create employee accounts and review your workforce."
         action={
-          <Button
-            variant="contained"
-            startIcon={<PersonAddAltOutlined />}
-            onClick={handleAdd}
-            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
-          >
-            Add Employee
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<Refresh />}
+              onClick={loadEmployees}
+              disabled={loading}
+              sx={{ borderRadius: 2, textTransform: "none" }}
+            >
+              Refresh
+            </Button>
+
+            <Button
+              variant="contained"
+              startIcon={<PersonAddAltOutlined />}
+              onClick={handleAdd}
+              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            >
+              Add Employee
+            </Button>
+          </Stack>
         }
       />
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Preview only: the backend has no endpoint that lets HR list, edit or
-        delete employees yet. Adding an employee works: it opens the same
-        account form as Register and creates the account for real.
-      </Alert>
+      {!loading && !error && !forbidden && (
+        <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+          The directory reads GET /api/Admin/ShowAllMembers. Editing and
+          deleting employees still have no endpoint; Add Employee creates the
+          account for real.
+        </Alert>
+      )}
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack sx={{ mb: 2 }}>
@@ -75,9 +243,10 @@ export default function HREmployees() {
             Employee Directory
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
-            The directory will fill in once the backend exposes the member list
-            to HR.
+          <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
+            {loading
+              ? "Reading the member list from the backend."
+              : `${employees.length} employee${employees.length === 1 ? "" : "s"} in the company.`}
           </Typography>
         </Stack>
 
@@ -102,22 +271,11 @@ export default function HREmployees() {
               </TableRow>
             </TableHead>
 
-            <TableBody>
-              <TableRow>
-                <TableCell colSpan={4} align="center" sx={{ py: 6 }}>
-                  <GroupsOutlined
-                    sx={{ fontSize: 35, color: "#CBD5E1", mb: 1 }}
-                  />
-
-                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
-                    No employee list is available to HR yet.
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            </TableBody>
+            <TableBody>{renderTableBody()}</TableBody>
           </Table>
         </TableContainer>
       </Paper>
+
       <Dialog
         open={addDialogOpen}
         onClose={handleCloseAdd}
