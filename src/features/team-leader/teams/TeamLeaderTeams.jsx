@@ -10,14 +10,12 @@ import {
   CircularProgress,
   Divider,
   LinearProgress,
-  Paper,
   Stack,
   Typography,
 } from "@mui/material";
 
 import {
   AssignmentRounded,
-  CheckCircleRounded,
   GroupsRounded,
   ScheduleOutlined,
   TaskAltRounded,
@@ -204,10 +202,7 @@ function TeamLeaderTeams() {
         The roster is built from the projects you lead: every task assignee is
         listed with their tasks and progress, through
         GET /api/Manager/ShowMYAllProject and
-        GET /api/Manager/ShowMYProjectWithDetails/&#123;projectId&#125;. There is
-        no manager endpoint that returns team attendance yet, so the attendance
-        section below stays empty until GET
-        /api/Manager/ShowMYTeamAttendance?date=&#123;yyyy-mm-dd&#125; exists.
+        GET /api/Manager/ShowMYProjectWithDetails/&#123;projectId&#125;.
       </Alert>
 
       {error ? (
@@ -407,49 +402,6 @@ function TeamLeaderTeams() {
             ))}
           </Stack>
 
-          <Paper
-            elevation={0}
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              border: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
-              <CheckCircleRounded color="disabled" />
-              <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                Team attendance
-              </Typography>
-            </Stack>
-
-            <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
-              Who is present and who is absent among your team members.
-            </Typography>
-
-            <Box
-              sx={{
-                p: 4,
-                borderRadius: 2,
-                border: "1px dashed",
-                borderColor: "divider",
-                textAlign: "center",
-              }}
-            >
-              <ScheduleOutlined sx={{ fontSize: 36, color: "text.disabled" }} />
-
-              <Typography sx={{ mt: 1, fontSize: 14, fontWeight: 700}}>
-                No attendance to show yet
-              </Typography>
-
-              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12.5}}>
-                The backend has no manager endpoint for team attendance. This
-                table will show each member&apos;s check-in, check-out and status
-                once GET /api/Manager/ShowMYTeamAttendance?date=&#123;yyyy-mm-dd&#125;
-                exists.
-              </Typography>
-            </Box>
-          </Paper>
         </>
       ) : null}
     </Box>
