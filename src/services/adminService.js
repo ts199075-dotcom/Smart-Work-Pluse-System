@@ -74,12 +74,31 @@ const adminService = {
   // Members: bare array of
   // { id, fullName, phone, email, basicSalary, department, isActive,
   //   gavernate, city, gender, imageUrl, managerName, role }
-  getMembers: ({ fullName, role, isActive } = {}) => {
+  getMembers: async ({ fullName, role, isActive } = {}) => {
     const query = buildQueryString({ FullName: fullName, Role: role, isActive });
 
-    return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" }, {
-      emptyOn404: true,
-    });
+    // GET /api/Directory/members is the directory open to Admin, HR and
+    // Finance. It is not under the Admin controller, so it is called on its
+    // own path; until that controller is deployed it 404s, and then the Admin
+    // controller's ShowAllMembers is the only route left, which only Admin can
+    // read.
+    try {
+      const response = await apiRequest(`/Directory/members${query}`, {
+        method: "GET",
+      });
+
+      return unwrap(response);
+    } catch (directoryError) {
+      // An empty directory answers 404 with "No ... found.", which is a real
+      // empty list rather than a route that is not there yet.
+      if (isEmptyAnswer(directoryError?.message)) return [];
+
+      if (directoryError?.status !== 404) throw directoryError;
+
+      return requestAdmin(`/ShowAllMembers${query}`, { method: "GET" }, {
+        emptyOn404: true,
+      });
+    }
   },
 
   // Only users whose role is HR or Finance can be given a basic salary here.
