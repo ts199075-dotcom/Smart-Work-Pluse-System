@@ -42,6 +42,7 @@ import { getMyProjects } from "../../../services/managerService";
 import {
   getProjectTasks,
   createProjectTask,
+  deleteProjectTask,
 } from "../../../services/projectTaskService";
 
 // --------------------------------------------------
@@ -145,7 +146,7 @@ function formatDate(date) {
 // Task Card
 // --------------------------------------------------
 
-function TaskCard({ task, onEdit, onDelete }) {
+function TaskCard({ task, onEdit, onDelete, canDelete, deleteReason }) {
   const progress = Math.min(
     100,
     Math.max(0, Number(task.percentComplete) || 0)
@@ -203,15 +204,18 @@ function TaskCard({ task, onEdit, onDelete }) {
                 </IconButton>
               </Tooltip>
 
-              <Tooltip title="Delete Task">
-                <IconButton
-                  size="small"
-                  color="error"
-                  onClick={() => onDelete(task)}
-                  aria-label="Delete task"
-                >
-                  <DeleteOutlineRounded fontSize="small" />
-                </IconButton>
+              <Tooltip title={canDelete ? "Delete Task" : deleteReason}>
+                <span>
+                  <IconButton
+                    size="small"
+                    color="error"
+                    onClick={() => onDelete(task)}
+                    disabled={!canDelete}
+                    aria-label="Delete task"
+                  >
+                    <DeleteOutlineRounded fontSize="small" />
+                  </IconButton>
+                </span>
               </Tooltip>
             </Stack>
           </Stack>
@@ -359,6 +363,9 @@ function TeamLeaderTasks() {
 
   const [loading, setLoading] = useState(true);
   const [creatingTask, setCreatingTask] = useState(false);
+
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(false);
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -671,11 +678,40 @@ function TeamLeaderTasks() {
     );
   };
 
+  // Deleting is a real request now (ProjectTaskController gained
+  // [HttpDelete("{id:int}")]), and the backend only accepts it from the
+  // employee the task is assigned to.
   const handleDeleteTask = (task) => {
-    showMessage(
-      `Delete endpoint is not available yet. Task ID: ${task.id}`,
-      "info"
-    );
+    setTaskToDelete(task);
+  };
+
+  const handleCancelDelete = () => {
+    if (deletingTask) return;
+    setTaskToDelete(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!taskToDelete) return;
+
+    setDeletingTask(true);
+
+    try {
+      await deleteProjectTask(taskToDelete.id);
+
+      showMessage("Task deleted.");
+      setTaskToDelete(null);
+
+      // Refresh after a successful delete.
+      setLoading(true);
+      await loadTasks();
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+
+      showMessage(error.message || "Failed to delete task.", "error");
+      setTaskToDelete(null);
+    } finally {
+      setDeletingTask(false);
+    }
   };
 
   // --------------------------------------------------
@@ -891,6 +927,12 @@ function TeamLeaderTasks() {
               task={task}
               onEdit={handleEditTask}
               onDelete={handleDeleteTask}
+              canDelete={Boolean(userId) && task.assignedToId === userId}
+              deleteReason={
+                userId
+                  ? "Only the employee this task is assigned to can delete it."
+                  : "Sign in again to manage tasks."
+              }
             />
           ))}
         </Box>
@@ -1084,6 +1126,47 @@ function TeamLeaderTasks() {
               <CircularProgress size={22} color="inherit" />
             ) : (
               "Create Task"
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete confirmation */}
+
+      <Dialog
+        open={Boolean(taskToDelete)}
+        onClose={handleCancelDelete}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ pb: 1 }}>Delete task</DialogTitle>
+
+        <DialogContent>
+          <Typography sx={{ fontSize: 14 }}>
+            {`Delete "${taskToDelete?.title || "this task"}"? It is removed for everyone and cannot be undone.`}
+          </Typography>
+
+          <Typography color="text.secondary" sx={{ fontSize: 12, mt: 1 }}>
+            The backend only lets the assigned employee delete a task.
+          </Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={handleCancelDelete} disabled={deletingTask}>
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDelete}
+            disabled={deletingTask}
+            sx={{ minWidth: 110 }}
+          >
+            {deletingTask ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Delete"
             )}
           </Button>
         </DialogActions>
