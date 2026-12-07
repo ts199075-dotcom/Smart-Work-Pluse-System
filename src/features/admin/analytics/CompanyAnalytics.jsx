@@ -140,7 +140,11 @@ const ChartCard = ({ title, subtitle, children }) => (
 
 const SectionHeading = ({ title, subtitle }) => (
   <Box sx={{ mb: 2 }}>
-    <Typography sx={{ fontSize: 17, fontWeight: 700 }} color="#17365D">
+    <Typography
+      component="h2"
+      sx={{ fontSize: 17, fontWeight: 700 }}
+      color="#17365D"
+    >
       {title}
     </Typography>
 
@@ -444,6 +448,7 @@ const CompanyAnalytics = () => {
       >
         <Box>
           <Typography
+            component="h1"
             sx={{
               fontSize: { xs: 24, md: 28 },
               fontWeight: 700,

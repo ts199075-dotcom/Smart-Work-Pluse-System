@@ -28,6 +28,7 @@ import {
   createOvertimeSession,
   stopOvertimeSession,
 } from "../../../services/overtimeService";
+import { getMyTasks } from "../../../services/projectTaskService";
 import { formatCurrency } from "../../../utils/formatters";
 
 const statusStyles = {
@@ -136,14 +137,37 @@ function MemberOvertime() {
 
   const loadOvertimeData = async () => {
     try {
-      const [projectsData, sessionsData, summaryData] =
+      const [projectsData, tasksData, sessionsData, summaryData] =
         await Promise.all([
           getProjects(),
+          getMyTasks(),
           getMyOvertimeSessions(),
           getMyOvertimeSummary(),
         ]);
 
-      setProjects(Array.isArray(projectsData) ? projectsData : []);
+      // GET /api/Project is not scoped to the caller, so the dropdown may only
+      // offer the projects this employee actually has tasks in - the same
+      // filter the Projects & Tasks screen applies. No tasks means no options.
+      const allProjects = Array.isArray(projectsData) ? projectsData : [];
+      const myTasks = Array.isArray(tasksData) ? tasksData : [];
+      const assignedProjectIds = [
+        ...new Set(myTasks.map((task) => Number(task.projectId))),
+      ];
+      const assignedProjects = allProjects.filter((project) =>
+        assignedProjectIds.includes(Number(project.id))
+      );
+
+      setProjects(assignedProjects);
+
+      setFormData((previous) =>
+        previous.projectId &&
+        !assignedProjects.some(
+          (project) => String(project.id) === String(previous.projectId)
+        )
+          ? { ...previous, projectId: "" }
+          : previous
+      );
+
       setRequests(Array.isArray(sessionsData) ? sessionsData : []);
       setSummary(summaryData || null);
 
@@ -530,8 +554,9 @@ function MemberOvertime() {
 
           {projects.length === 0 && (
             <Alert severity="warning" sx={{ mb: 2 }}>
-              No projects are currently available. You need an existing
-              project before submitting an overtime request.
+              You have no project with a task assigned to you yet, so there is
+              nothing to charge overtime to. Ask your team leader to add you to
+              a project first.
             </Alert>
           )}
 

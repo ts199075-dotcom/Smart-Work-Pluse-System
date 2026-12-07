@@ -60,9 +60,18 @@ export const getOvertimeSessionsByEmployee = (employeeId) => {
   });
 };
 
+// The sessions charged to the projects the signed-in team leader leads -
+// GET /api/OvertimeSession/my-team, Manager role only. Until that action is
+// deployed the route answers 404, and the caller treats that as "not there
+// yet" rather than as a failure.
+export const getMyTeamOvertimeSessions = () => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/my-team`, {
+    method: "GET",
+  });
+};
+
 // Approve or reject a session. Both are Manager-only in
-// OvertimeSessionController, so only the project manager's screen can call
-// them, and it still needs a listing endpoint to know the ids.
+// OvertimeSessionController.
 export const approveOvertimeSession = (id) => {
   return apiRequest(`${OVERTIME_ENDPOINT}/${id}/approve`, {
     method: "PUT",
