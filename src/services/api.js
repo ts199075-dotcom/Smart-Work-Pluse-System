@@ -96,7 +96,7 @@ export async function apiRequest(endpoint, options = {}) {
         : data?.message ||
           data?.title ||
           usablePlainText ||
-          `Request failed: ${response.status}`;
+          `${options.method || "GET"} ${endpoint} failed with ${response.status}`;
 
     const requestError = new Error(errorMessage);
     requestError.status = response.status;
