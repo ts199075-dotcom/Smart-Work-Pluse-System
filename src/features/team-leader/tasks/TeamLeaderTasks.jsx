@@ -30,7 +30,6 @@ import {
   SearchRounded,
   AssignmentOutlined,
   CalendarTodayOutlined,
-  EditRounded,
   DeleteOutlineRounded,
   CloseRounded,
 } from "@mui/icons-material";
@@ -146,7 +145,10 @@ function formatDate(date) {
 // Task Card
 // --------------------------------------------------
 
-function TaskCard({ task, onEdit, onDelete, canDelete, deleteReason }) {
+// The pencil is deliberately not rendered: the backend has no PUT for tasks
+// yet, so the control could only announce that it does nothing. The parent
+// still passes onEdit and handleEditTask is still here for when one lands.
+function TaskCard({ task, onDelete, canDelete, deleteReason }) {
   const progress = Math.min(
     100,
     Math.max(0, Number(task.percentComplete) || 0)
@@ -193,17 +195,6 @@ function TaskCard({ task, onEdit, onDelete, canDelete, deleteReason }) {
             />
 
             <Stack direction="row" spacing={0.5}>
-              <Tooltip title="Edit Task">
-                <IconButton
-                  size="small"
-                  color="primary"
-                  onClick={() => onEdit(task)}
-                  aria-label="Edit task"
-                >
-                  <EditRounded fontSize="small" />
-                </IconButton>
-              </Tooltip>
-
               <Tooltip title={canDelete ? "Delete Task" : deleteReason}>
                 <span>
                   <IconButton
