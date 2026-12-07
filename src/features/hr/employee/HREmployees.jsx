@@ -246,7 +246,11 @@ export default function HREmployees() {
           <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
             {loading
               ? "Reading the member list from the backend."
-              : `${employees.length} employee${employees.length === 1 ? "" : "s"} in the company.`}
+              : forbidden
+                ? "The employee list is not available for this account."
+                : error
+                  ? "The employee list could not be loaded."
+                  : `${employees.length} employee${employees.length === 1 ? "" : "s"} in the company.`}
           </Typography>
         </Stack>
 
