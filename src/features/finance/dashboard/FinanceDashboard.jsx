@@ -556,19 +556,6 @@ function FinanceDashboard() {
           </Stack>
         )}
       </Card>
-
-      {/* Development Notice */}
-      <Alert
-        severity="info"
-        sx={{
-          mt: 3,
-          borderRadius: 2.5,
-          alignItems: "center",
-        }}
-      >
-        Finance totals come from the backend. Salaries, payroll, overtime and
-        rewards have no endpoint yet, so those screens stay empty until they exist.
-      </Alert>
     </Box>
   );
 }

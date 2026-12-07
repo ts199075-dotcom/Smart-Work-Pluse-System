@@ -79,7 +79,9 @@ function StatCard({
             {title}
           </Typography>
 
+          {/* The KPI value is not a heading: the page title is. */}
           <Typography
+            component="p"
             variant="h4"
             color={isStart ? "text.primary" : "#17365D"}
             sx={{ mt: isStart ? 0 : 1, fontWeight: isStart ? 700 : 800}}

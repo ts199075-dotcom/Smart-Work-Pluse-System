@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -34,8 +34,10 @@ import {
 import StatCard from "../../../components/common/StatCard";
 import {
   approveOvertimeSession,
+  getMyTeamOvertimeSessions,
   rejectOvertimeSession,
 } from "../../../services/overtimeService";
+import { getProjectMembers } from "../../../services/projectService";
 
 import {
   AccessTimeRounded,
@@ -51,7 +53,100 @@ import {
   PersonOutlined,
 } from "@mui/icons-material";
 
-const initialRequests = [];
+// The list endpoint answers with the raw session: a status number, the
+// duration in minutes and an employee id, but no employee name. Everything the
+// table shows is derived from those fields here, and the name is looked up from
+// the project members endpoint rather than invented.
+const STATUS_BY_VALUE = { 0: "Pending", 1: "Approved", 2: "Rejected" };
+
+const formatHours = (minutes) => {
+  const total = Number(minutes || 0);
+
+  if (!total) return 0;
+
+  return total % 60 === 0 ? total / 60 : Number((total / 60).toFixed(1));
+};
+
+const formatDate = (value) => {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const initialsOf = (name, fallback) => {
+  const words = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (words.length === 0) {
+    return String(fallback || "?").slice(0, 2).toUpperCase();
+  }
+
+  return words
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+};
+
+// Sessions carry the employee id only, so the names come from the members of
+// the projects those sessions belong to (GET /api/Project/{id}/members, which
+// a team leader may read). A member that cannot be read falls back to the id.
+const loadEmployeeNames = async (sessions) => {
+  const projectIds = [
+    ...new Set(
+      sessions
+        .map((session) => Number(session?.projectId ?? session?.ProjectId))
+        .filter((id) => Number.isFinite(id) && id > 0)
+    ),
+  ];
+
+  const results = await Promise.allSettled(
+    projectIds.map((projectId) => getProjectMembers(projectId))
+  );
+
+  const names = new Map();
+
+  results.forEach((result) => {
+    if (result.status !== "fulfilled" || !Array.isArray(result.value)) return;
+
+    result.value.forEach((member) => {
+      const id = member?.employeeId ?? member?.EmployeeId;
+      const fullName = member?.fullName ?? member?.FullName;
+
+      if (id && fullName) names.set(String(id), fullName);
+    });
+  });
+
+  return names;
+};
+
+const toRequestRow = (session, names) => {
+  const sessionId = session?.id ?? session?.Id;
+  const employeeId = String(session?.employeeId ?? session?.EmployeeId ?? "");
+  const fullName = names.get(employeeId) || "";
+  const status = Number(session?.status ?? session?.Status);
+
+  return {
+    id: sessionId,
+    sessionId,
+    employee: fullName || employeeId || "Unknown employee",
+    avatar: initialsOf(fullName, employeeId),
+    project: session?.projectName ?? session?.ProjectName ?? "—",
+    date: formatDate(session?.startedAt ?? session?.StartedAt ?? session?.endedAt ?? session?.EndedAt),
+    hours: formatHours(session?.durationMinutes ?? session?.DurationMinutes),
+    status: STATUS_BY_VALUE[status] || "Pending",
+    reason: session?.reason ?? session?.Reason ?? "",
+  };
+};
 
 const statusStyles = {
   Pending: {
@@ -88,12 +183,57 @@ function StatusChip({ status }) {
 }
 
 function TeamLeaderOvertime() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState([]);
   const [activeTab, setActiveTab] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [decidingId, setDecidingId] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  // A 404 means the listing endpoint is not deployed yet, which is not an
+  // error to shout about: the page says so in its empty state instead.
+  const [listingMissing, setListingMissing] = useState(false);
+
+  const loadRequests = useCallback(async () => {
+    setLoading(true);
+
+    try {
+      const response = await getMyTeamOvertimeSessions();
+      const sessions = Array.isArray(response) ? response : [];
+      const names = await loadEmployeeNames(sessions);
+
+      setRequests(sessions.map((session) => toRequestRow(session, names)));
+      setListingMissing(false);
+      setLoadError("");
+    } catch (requestError) {
+      setRequests([]);
+
+      if (requestError?.status === 404) {
+        // The listing action is not deployed yet. That is the state the empty
+        // copy describes, so it is not logged or shown as a failure.
+        setListingMissing(true);
+        setLoadError("");
+      } else {
+        console.error("Failed to load team overtime:", requestError);
+
+        setListingMissing(false);
+        setLoadError(
+          requestError?.message || "Failed to load the team overtime requests."
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadRequests();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [loadRequests]);
 
   const summary = useMemo(() => {
     return {
@@ -120,9 +260,8 @@ function TeamLeaderOvertime() {
     });
   }, [requests, activeTab, searchTerm]);
 
-  // Approve and reject call the real endpoints. They only run for a row that
-  // carries a backend session id; the sample rows below have none, because no
-  // endpoint lists a manager's team overtime yet.
+  // Approve and reject call the real endpoints, and every row now carries the
+  // backend session id the list endpoint returned.
   const handleDecision = async (request, approve) => {
     if (!request?.sessionId) return;
 
@@ -261,6 +400,12 @@ function TeamLeaderOvertime() {
         />
       </Box>
 
+      {loadError && (
+        <Alert severity="error" sx={{ mb: 3 }}>
+          {loadError}
+        </Alert>
+      )}
+
       {/* Requests Section */}
       <Card
         elevation={0}
@@ -337,7 +482,13 @@ function TeamLeaderOvertime() {
             </TableHead>
 
             <TableBody>
-              {filteredRequests.length > 0 ? (
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} sx={{ py: 4 }}>
+                    <LinearProgress />
+                  </TableCell>
+                </TableRow>
+              ) : filteredRequests.length > 0 ? (
                 filteredRequests.map((request) => (
                   <TableRow
                     key={request.id}
@@ -364,9 +515,6 @@ function TeamLeaderOvertime() {
                             {request.employee}
                           </Typography>
 
-                          <Typography sx={{ fontSize: 11 }} color="text.secondary">
-                            {request.role}
-                          </Typography>
                         </Box>
                       </Stack>
                     </TableCell>
@@ -467,9 +615,9 @@ function TeamLeaderOvertime() {
                         color="text.secondary"
                         sx={{ fontSize: 13, maxWidth: 470, mx: "auto" }}
                       >
-                        You can approve or reject a session, but the backend has
-                        no endpoint that lists a manager&apos;s team sessions
-                        yet, so nothing appears here until it lands.
+                        {listingMissing
+                          ? "You can approve or reject a session, but the backend has no endpoint that lists a manager's team sessions yet, so nothing appears here until it lands."
+                          : "No overtime session has been charged to the projects you lead yet."}
                       </Typography>
                     </Box>
                   </TableCell>
@@ -530,9 +678,6 @@ function TeamLeaderOvertime() {
                       {selectedRequest.employee}
                     </Typography>
 
-                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-                      {selectedRequest.role}
-                    </Typography>
                   </Box>
                 </Stack>
 
@@ -593,7 +738,7 @@ function TeamLeaderOvertime() {
                     }}
                   >
                     <Typography sx={{ fontSize: 13 }}>
-                      {selectedRequest.reason}
+                      {selectedRequest.reason || "No reason was given."}
                     </Typography>
                   </Box>
                 </Box>
