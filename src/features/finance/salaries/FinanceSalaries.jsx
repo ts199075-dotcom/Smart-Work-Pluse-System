@@ -106,9 +106,9 @@ function FinanceSalaries() {
 
   const [message, setMessage] = useState(null);
 
-  // Live: GET /api/Admin/ShowAllMembers. The member list is the only company
-  // directory the backend exposes, and each row carries the employee's basic
-  // salary, so the table and the picker below both read it.
+  // The member directory, read through the same shared reader as HR >
+  // Employees. Each row carries the employee's basic salary, so the table and
+  // the picker below both come from it.
   const loadEmployees = async () => {
     setLoading(true);
 
@@ -288,17 +288,16 @@ function FinanceSalaries() {
 
       {forbidden ? (
         <Alert severity="warning" sx={{ mb: 3, borderRadius: 2 }}>
-          Finance is not allowed to read the employee list yet:
-          GET /api/Admin/ShowAllMembers answered 403 for this account. Setting a
-          basic salary still works if you pick the employee once the backend
-          allows the list.
+          Finance is not allowed to read the employee list yet: the backend
+          answered 403 for this account. Setting a basic salary still works if
+          you pick the employee once the backend allows the list.
         </Alert>
       ) : (
         <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-          The table and the picker read GET /api/Admin/ShowAllMembers, which
-          carries each employee&apos;s basic salary. Setting a basic salary
-          calls GET /api/Finance/AddBasicSalaryToUser with the employee id and
-          the new salary as query values.
+          The table and the picker read the backend member list, which carries
+          each employee&apos;s basic salary. Setting a basic salary calls
+          GET /api/Finance/AddBasicSalaryToUser with the employee id and the new
+          salary as query values.
         </Alert>
       )}
 
