@@ -66,7 +66,6 @@ const FinanceDashboard = lazy(() => import("./features/finance/dashboard/Finance
 const FinanceAttendance = lazy(() => import("./features/finance/attendance/FinanceAttendance"));
 const FinanceSalaries = lazy(() => import("./features/finance/salaries/FinanceSalaries"));
 const FinancePayroll = lazy(() => import("./features/finance/Payroll/FinancePayroll"));
-const FinanceOvertime = lazy(() => import("./features/finance/Overtime/FinanceOvertime"));
 const FinanceFinesRewards = lazy(() => import("./features/finance/fines-rewards/FinanceFinesRewards"));
 
 // Shared Context
@@ -151,7 +150,6 @@ function getPageByRole(
       case "/attendance": return <FinanceAttendance />;
       case "/salaries": return <FinanceSalaries />;
       case "/payroll": return <FinancePayroll />;
-      case "/overtime": return <FinanceOvertime />;
       case "/fines-rewards": return <FinanceFinesRewards />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;

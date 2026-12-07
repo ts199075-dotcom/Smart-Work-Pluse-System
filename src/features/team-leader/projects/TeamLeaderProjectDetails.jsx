@@ -24,7 +24,6 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
-  Tooltip,
 } from "@mui/material";
 
 import {
@@ -34,8 +33,6 @@ import {
   GroupsRounded,
   TaskAltRounded,
   AccessTimeRounded,
-  PersonAddAlt1Rounded,
-  PersonRemoveRounded,
   CloseRounded,
 } from "@mui/icons-material";
 
@@ -942,77 +939,6 @@ function TeamLeaderProjectDetails() {
               </Typography>
             </Box>
           )}
-
-          <Divider sx={{ my: 3 }} />
-
-          <Stack
-            direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}
-            spacing={2}
-          >
-            <Box>
-              <Typography sx={{ fontWeight: 700 }} color="#17365D">
-                Add Team Member
-              </Typography>
-
-              <Typography variant="body2" color="text.secondary">
-                Assign an employee to this project.
-              </Typography>
-            </Box>
-
-            <Tooltip title="There is no add-member endpoint: membership comes from the tasks assigned on this project">
-              <span>
-                <Button
-                  variant="contained"
-                  startIcon={<PersonAddAlt1Rounded />}
-                  disabled
-                  sx={{
-                    textTransform: "none",
-                    borderRadius: 2,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Add Member
-                </Button>
-              </span>
-            </Tooltip>
-          </Stack>
-
-          <Box
-            sx={{
-              mt: 2,
-              p: 2,
-              borderRadius: 2,
-              backgroundColor: "#F8FAFC",
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              The team on this project is whoever has a task assigned here. To
-              add someone, assign them a task; there is no separate membership
-              endpoint.
-            </Typography>
-          </Box>
-
-          {/* Reserved UI action for removing members once real member data is available */}
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ mt: 2, alignItems: "center"}}
-          >
-            <Tooltip title="No remove-member endpoint exists: reassign the member's tasks instead">
-              <span>
-                <Button
-                  color="error"
-                  variant="outlined"
-                  size="small"
-                  startIcon={<PersonRemoveRounded />}
-                  disabled
-                  sx={{ textTransform: "none" }}
-                >
-                  Remove Member
-                </Button>
-              </span>
-            </Tooltip>
-          </Stack>
         </DialogContent>
 
         <DialogActions sx={{ px: 3, pb: 2 }}>

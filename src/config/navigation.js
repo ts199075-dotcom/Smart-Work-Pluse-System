@@ -63,7 +63,6 @@ export const navigationConfig = {
     { label: "My Attendance", path: "/attendance" },
     { label: "Salaries", path: "/salaries" },
     { label: "Payroll", path: "/payroll" },
-    { label: "Overtime", path: "/overtime" },
     { label: "Fines & Rewards", path: "/fines-rewards" },
     { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },

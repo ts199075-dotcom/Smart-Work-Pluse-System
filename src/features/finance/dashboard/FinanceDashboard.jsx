@@ -18,7 +18,6 @@ import {
   NotificationsActiveOutlined,
   GroupsOutlined,
   ReceiptLongOutlined,
-  AccessTimeOutlined,
   CardGiftcardOutlined,
   ArrowForwardRounded,
   TrendingUpRounded,
@@ -47,14 +46,6 @@ const financeModules = [
     icon: <ReceiptLongOutlined />,
     color: "#7C3AED",
     background: "#F5F3FF",
-  },
-  {
-    title: "Overtime",
-    description: "Review overtime sessions and payment details.",
-    path: "/overtime",
-    icon: <AccessTimeOutlined />,
-    color: "#D97706",
-    background: "#FFFBEB",
   },
   {
     title: "Fines & Rewards",
