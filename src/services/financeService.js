@@ -44,8 +44,8 @@ const financeService = {
     });
   },
 
-  // Marks the unpaid fines of one user as paid. The fines list does not return
-  // the user id, so this is called with an id typed in by the Finance user.
+  // Marks one unpaid fine of one employee as paid. The employee id comes from
+  // the fine row itself: FineAllResponse returns it as applicationUserId.
   payFine: (userId) => {
     return apiRequest(`${FINANCE_ENDPOINT}/PaidFine/${userId}`, {
       method: "PUT",
