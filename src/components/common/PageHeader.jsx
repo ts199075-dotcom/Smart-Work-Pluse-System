@@ -6,13 +6,16 @@ import { Box, Stack, Typography } from "@mui/material";
 function PageHeader({ title, subtitle, action, sx = {} }) {
   return (
     <Stack
-      direction={{ xs: "column", sm: "row" }}
-      justifyContent="space-between"
-      alignItems={{ xs: "flex-start", sm: "center" }}
       spacing={2}
-      sx={{ mb: 3, ...sx }}
+      sx={{
+        flexDirection: { xs: "column", sm: "row" },
+        justifyContent: "space-between",
+        alignItems: { xs: "flex-start", sm: "center" },
+        mb: 3,
+        ...sx,
+      }}
     >
-      <Box minWidth={0}>
+      <Box sx={{ minWidth: 0 }}>
         <Typography
           variant="h4"
           fontWeight={800}

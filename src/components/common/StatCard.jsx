@@ -64,13 +64,15 @@ function StatCard({
     >
       <Stack
         direction="row"
-        justifyContent={isStart ? "flex-start" : "space-between"}
-        alignItems="center"
         spacing={isStart ? 1.5 : 0}
+        sx={{
+          justifyContent: isStart ? "flex-start" : "space-between",
+          alignItems: "center",
+        }}
       >
         {isStart && iconNode}
 
-        <Box minWidth={0}>
+        <Box sx={{ minWidth: 0 }}>
           <Typography
             color="text.secondary"
             fontSize={isStart ? 12 : 13}
