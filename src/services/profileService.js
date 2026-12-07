@@ -8,20 +8,26 @@ export const getMyProfile = async () => {
 };
 
 // Update current user's profile.
-// The backend action binds [FromQuery] UpdateProfileResponse, so the fields go
-// in the query string. It also marks ImageUrl (IFormFile) as required, which a
-// query string can never satisfy; that is a backend fix, not a frontend one.
+// The backend action binds [FromForm] UpdateProfileResponse and its ImageUrl is
+// an optional IFormFile, so this has to be multipart. The picture is only sent
+// when one was picked: an empty file field would arrive as the string "null"
+// and fail binding.
 export const updateMyProfile = async (profileData) => {
-  const params = new URLSearchParams({
-    FullName: profileData.fullName ?? "",
-    Phone: profileData.phone ?? "",
-    Gavernate: profileData.gavernate ?? "",
-    City: profileData.city ?? "",
-    gender: String(profileData.gender ?? ""),
-  });
+  const formData = new FormData();
 
-  return apiRequest(`/Profile/UpdateProfile?${params.toString()}`, {
+  formData.append("FullName", profileData.fullName ?? "");
+  formData.append("Phone", profileData.phone ?? "");
+  formData.append("Gavernate", profileData.gavernate ?? "");
+  formData.append("City", profileData.city ?? "");
+  formData.append("gender", String(profileData.gender ?? 0));
+
+  if (profileData.image) {
+    formData.append("ImageUrl", profileData.image);
+  }
+
+  return apiRequest("/Profile/UpdateProfile", {
     method: "PUT",
+    body: formData,
   });
 };
 
