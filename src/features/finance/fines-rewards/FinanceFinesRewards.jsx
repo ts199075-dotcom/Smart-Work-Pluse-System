@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
-  Autocomplete,
-  Avatar,
   Box,
   Button,
   Card,
@@ -15,7 +13,6 @@ import {
   DialogTitle,
   FormControl,
   IconButton,
-  InputAdornment,
   InputLabel,
   MenuItem,
   Paper,
@@ -69,11 +66,11 @@ const getFineTypeLabel = (type) => {
 
 const mapFine = (fine) => ({
   id: fine.id,
-  // The employee's account id is what PUT /api/Finance/PaidFine/{id} pays
-  // with, so the row carries it. FineAllResponse returns it as
-  // applicationUserId; a response without that field leaves this empty and the
-  // row falls back to the employee picker.
-  employeeId: fine.applicationUserId || fine.ApplicationUserId || "",
+  // The employee's account id is what PUT /api/Finance/PaidFine/{userid}
+  // pays with, so the row carries it. FineAllResponse returns it as `userId`
+  // (mapped from the fine's ApplicationUserId). A row whose response has no id
+  // cannot be paid from here, and says so instead of guessing.
+  employeeId: fine.userId || fine.UserId || "",
   employee: fine.userFullName || "—",
   type: getFineTypeLabel(fine.type),
   amount: Number(fine.amount || 0),
@@ -84,17 +81,6 @@ const mapFine = (fine) => ({
   blocksCheckIn: Boolean(fine.blocksCheckIn),
   issuedAt: fine.issuedAt,
 });
-
-const normalizeName = (value) => String(value ?? "").trim().toLowerCase();
-
-const initialsOf = (value) =>
-  String(value || "")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("");
 
 // Paid and unpaid are the only two states the backend has, so each one gets
 // its own colour and icon instead of a shared outlined pill.
@@ -388,73 +374,22 @@ export default function FinanceFinesRewards() {
   };
 
   // Paying a fine: PUT /api/Finance/PaidFine/{userid} takes the employee's
-  // account id. GET /api/Finance/ShowAllFines returns it as applicationUserId,
-  // so a row pays its own fine. When the response carries no ids yet, Pay falls
-  // back to picking the employee from the ids the fines list does have.
-  const [payDialogOpen, setPayDialogOpen] = useState(false);
-  const [paySearchText, setPaySearchText] = useState("");
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState("");
+  // account id. GET /api/Finance/ShowAllFines returns it on each fine as
+  // `userId` (mapped from the fine's ApplicationUserId), so a row pays its own
+  // fine with no employee picker anywhere on this screen.
   const [confirmFine, setConfirmFine] = useState(null);
   const [payingFine, setPayingFine] = useState(false);
   const [payFineMessage, setPayFineMessage] = useState("");
   const [payFineError, setPayFineError] = useState("");
 
-  // Distinct employees on the loaded fines, keyed by the account id the backend
-  // pays with. A fine whose response has no id cannot be paid from here yet, so
-  // it is left out of the picker.
-  const fineEmployees = useMemo(() => {
-    const byId = new Map();
-
-    fines.forEach((item) => {
-      const id = String(item.employeeId || "").trim();
-
-      if (!id) return;
-
-      const entry = byId.get(id) || {
-        id,
-        fullName: item.employee,
-        unpaidCount: 0,
-        unpaidTotal: 0,
-      };
-
-      if (item.status === "Unpaid") {
-        entry.unpaidCount += 1;
-        entry.unpaidTotal += item.amount;
-      }
-
-      byId.set(id, entry);
-    });
-
-    return [...byId.values()].sort((left, right) =>
-      String(left.fullName || "").localeCompare(String(right.fullName || ""))
-    );
-  }, [fines]);
-
-  const finesHaveEmployeeIds = fineEmployees.length > 0;
-
-  const selectedEmployee =
-    fineEmployees.find((item) => item.id === selectedEmployeeId) || null;
-
-  const openPayPicker = (employeeName = "") => {
-    const name = String(employeeName || "");
-    const match = name
-      ? fineEmployees.find(
-          (item) => normalizeName(item.fullName) === normalizeName(name)
-        )
-      : null;
-
-    setPaySearchText(name);
-    setSelectedEmployeeId(match ? match.id : "");
-    setPayFineMessage("");
-    setPayFineError("");
-    setPayDialogOpen(true);
-  };
-
-  const closePayDialog = () => {
-    setPayDialogOpen(false);
-    setPayingFine(false);
-    setPayFineError("");
-  };
+  // Rows whose response carries no employee id. The backend fills userId from
+  // the fine's ApplicationUserId, so this is normally zero; when it is not,
+  // those rows say so instead of opening a picker.
+  const finesMissingEmployeeId = useMemo(
+    () =>
+      fines.filter((item) => !String(item.employeeId || "").trim()).length,
+    [fines]
+  );
 
   const closeConfirmPay = () => {
     setConfirmFine(null);
@@ -462,18 +397,21 @@ export default function FinanceFinesRewards() {
     setPayFineError("");
   };
 
-  // A row pays itself when the fines response carries its employee id.
-  // Otherwise Pay opens the picker instead of ever sending an empty id.
+  // A row pays itself with the employee id it carries. A row without one stays
+  // disabled and says why rather than guessing whose fine to pay.
   const handleRowPayClick = (fine) => {
     setPayFineMessage("");
     setPayFineError("");
 
-    if (String(fine.employeeId || "").trim()) {
-      setConfirmFine(fine);
+    if (!String(fine.employeeId || "").trim()) {
+      setPayFineError(
+        "This fine came back without an employee account id, so it cannot be paid from this screen."
+      );
+
       return;
     }
 
-    openPayPicker(fine.employee);
+    setConfirmFine(fine);
   };
 
   // Live: PUT /api/Finance/PaidFine/{userid}. The backend takes that employee's
@@ -483,7 +421,7 @@ export default function FinanceFinesRewards() {
 
     if (!id) {
       setPayFineError(
-        "This fine has no employee account id in the fines response, so it cannot be paid from this screen yet."
+        "This fine came back without an employee account id, so it cannot be paid from this screen."
       );
 
       return false;
@@ -526,16 +464,6 @@ export default function FinanceFinesRewards() {
     if (paid) {
       setConfirmFine(null);
     }
-  };
-
-  const handlePaySelectedEmployee = async () => {
-    if (!selectedEmployee) {
-      setPayFineError("Pick the employee whose fine is being paid.");
-
-      return;
-    }
-
-    await payFineForEmployee(selectedEmployee.id, selectedEmployee.fullName);
   };
 
   const unpaidFines = useMemo(
@@ -590,23 +518,6 @@ export default function FinanceFinesRewards() {
               Refresh
             </Button>
 
-            <Button
-              variant="contained"
-              startIcon={<AccountBalanceWallet />}
-              onClick={() => openPayPicker()}
-              sx={{
-                borderRadius: 2,
-                textTransform: "none",
-                fontWeight: 700,
-                px: 2.5,
-                py: 1,
-                bgcolor: "#17365D",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "#102A49", boxShadow: "none" },
-              }}
-            >
-              Pay a fine
-            </Button>
           </Stack>
         }
       />
@@ -620,9 +531,9 @@ export default function FinanceFinesRewards() {
         }}
       >
         {activeTab === "fines"
-          ? finesHaveEmployeeIds
-            ? "The fines table and the two fine summary cards are live data. Pay works from the row: it sends that row's employee id to PUT /api/Finance/PaidFine/{id}, and the backend marks that employee's first unpaid fine as paid, so one call pays one fine."
-            : "The fines table and the two fine summary cards are live data. This response carries no employee account id, so a row cannot pay itself yet: the fines endpoint needs to return ApplicationUserId with each fine. Until then, Pay opens the employee picker built from the ids the list does carry."
+          ? finesMissingEmployeeId === 0
+            ? "The fines table and the two fine summary cards are live data. Pay works from the row: it sends that row's employee id (the userId on the fine) to PUT /api/Finance/PaidFine/{userid}, and the backend marks that employee's first unpaid fine as paid, so one call pays one fine."
+            : `${finesMissingEmployeeId} of these fines came back without an employee account id, so those rows cannot be paid from this screen. Every other row pays straight from its own id.`
 
           : "Rewards are not available yet: the backend has no rewards endpoint, so the rewards table and its two summary cards are empty. Once it exists they will show each employee, the reward amount, the used amount and the remaining balance."}
       </Alert>
@@ -745,7 +656,7 @@ export default function FinanceFinesRewards() {
         )}
       </Card>
 
-      {payFineMessage && !payDialogOpen && !confirmFine && (
+      {payFineMessage && !confirmFine && (
         <Alert
           severity="success"
           onClose={() => setPayFineMessage("")}
@@ -1193,8 +1104,8 @@ export default function FinanceFinesRewards() {
                               item.status === "Paid"
                                 ? "This fine is already paid."
                                 : item.employeeId
-                                  ? `Pay this ${formatCurrency(item.amount)} fine for ${item.employee}.`
-                                  : "This fine has no employee account id in the response yet, so Pay opens the employee picker."
+                                  ? `Pay ${item.employee}'s next unpaid fine. This row's amount is ${formatCurrency(item.amount)}.`
+                                  : "This fine came back without an employee account id, so it cannot be paid from this screen."
                             }
                           >
                             <span>
@@ -1202,7 +1113,9 @@ export default function FinanceFinesRewards() {
                                 size="small"
                                 variant="outlined"
                                 color="success"
-                                disabled={item.status === "Paid"}
+                                disabled={
+                                  item.status === "Paid" || !item.employeeId
+                                }
                                 onClick={() => handleRowPayClick(item)}
                                 sx={{
                                   ml: 1,
@@ -1386,9 +1299,10 @@ export default function FinanceFinesRewards() {
 
         <DialogContent dividers>
           <Typography fontSize={13} color="text.secondary" sx={{ mb: 2 }}>
-            PUT /api/Finance/PaidFine/{"{id}"} marks this employee&apos;s first
-            unpaid fine as paid. One call pays one fine, so pay again to clear
-            the rest.
+            PUT /api/Finance/PaidFine/{"{userid}"} marks this employee&apos;s
+            first unpaid fine as paid. If they have more than one unpaid fine,
+            an older one is cleared before this row, so pay again to clear the
+            rest.
           </Typography>
 
           <Box
@@ -1449,285 +1363,6 @@ export default function FinanceFinesRewards() {
             variant="contained"
             onClick={handleConfirmPay}
             disabled={payingFine}
-            sx={{
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#17365D",
-              boxShadow: "none",
-              "&:hover": { bgcolor: "#102A49", boxShadow: "none" },
-            }}
-          >
-            {payingFine ? "Marking as paid..." : "Mark as paid"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Fallback: the fines response has no employee id, so the employee is
-          picked from the ids the list does carry. */}
-      <Dialog
-        open={payDialogOpen}
-        onClose={closePayDialog}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle sx={{ fontWeight: 800, color: "#17365D", pb: 1 }}>
-          Pay a fine
-        </DialogTitle>
-
-        <DialogContent dividers>
-          {finesHaveEmployeeIds ? (
-            <>
-              <Typography fontSize={13} color="text.secondary" sx={{ mb: 2.5 }}>
-                Pick the employee. PUT /api/Finance/PaidFine/{"{id}"} marks that
-                employee&apos;s first unpaid fine as paid, so one call pays one
-                fine.
-              </Typography>
-
-              <Autocomplete
-                size="small"
-                options={fineEmployees}
-                value={selectedEmployee}
-                inputValue={paySearchText}
-                onInputChange={(event, value) => setPaySearchText(value)}
-                onChange={(event, value) => {
-                  setSelectedEmployeeId(value ? value.id : "");
-                }}
-                getOptionLabel={(option) => option.fullName || ""}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                filterOptions={(options, state) => {
-                  const term = normalizeName(state.inputValue);
-
-                  if (!term) return options;
-
-                  return options.filter((option) =>
-                    normalizeName(option.fullName).includes(term)
-                  );
-                }}
-                noOptionsText="No employee with a fine matches that name."
-                renderOption={(props, option) => {
-                  const { key, ...optionProps } = props;
-
-                  return (
-                    <Box
-                      component="li"
-                      key={key}
-                      {...optionProps}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 1.25,
-                        py: 1,
-                      }}
-                    >
-                      <Avatar
-                        sx={{
-                          width: 30,
-                          height: 30,
-                          bgcolor: "#E8EEF7",
-                          color: "#17365D",
-                          fontSize: 12,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {initialsOf(option.fullName)}
-                      </Avatar>
-
-                      <Box sx={{ minWidth: 0, flexGrow: 1 }}>
-                        <Typography
-                          fontSize={13.5}
-                          fontWeight={600}
-                          color="#17365D"
-                          noWrap
-                        >
-                          {option.fullName || "—"}
-                        </Typography>
-
-                        <Typography
-                          fontSize={11.5}
-                          color="text.secondary"
-                          noWrap
-                        >
-                          {option.unpaidCount} unpaid ·{" "}
-                          {formatCurrency(option.unpaidTotal)}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  );
-                }}
-                renderInput={(params) => {
-                  const { slotProps, ...inputParams } = params;
-
-                  return (
-                    <TextField
-                      {...inputParams}
-                      label="Employee"
-                      placeholder="Type a name"
-                      slotProps={{
-                        ...slotProps,
-                        input: {
-                          ...slotProps.input,
-                          startAdornment: (
-                            <>
-                              <InputAdornment position="start">
-                                <Search fontSize="small" />
-                              </InputAdornment>
-                              {slotProps.input.startAdornment}
-                            </>
-                          ),
-                        },
-                      }}
-                    />
-                  );
-                }}
-              />
-
-              {selectedEmployee && (
-                <Box
-                  sx={{
-                    mt: 2,
-                    p: 2,
-                    border: "1px solid #E2E8F0",
-                    borderRadius: 2,
-                    bgcolor: "#F8FAFC",
-                  }}
-                >
-                  <Stack direction="row" spacing={1.25} alignItems="center">
-                    <Avatar
-                      sx={{
-                        width: 34,
-                        height: 34,
-                        bgcolor: "#17365D",
-                        color: "#fff",
-                        fontSize: 13,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {initialsOf(selectedEmployee.fullName)}
-                    </Avatar>
-
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography
-                        fontSize={14}
-                        fontWeight={700}
-                        color="#17365D"
-                        noWrap
-                      >
-                        {selectedEmployee.fullName}
-                      </Typography>
-
-                      <Typography
-                        fontSize={11.5}
-                        color="text.secondary"
-                        noWrap
-                      >
-                        Account id{" "}
-                        {String(selectedEmployee.id || "").slice(0, 8)}...
-                      </Typography>
-                    </Box>
-                  </Stack>
-
-                  <Stack
-                    direction="row"
-                    spacing={3}
-                    sx={{ mt: 1.75, pt: 1.5, borderTop: "1px solid #E2E8F0" }}
-                  >
-                    <Box>
-                      <Typography fontSize={11} color="text.secondary">
-                        Unpaid fines on record
-                      </Typography>
-
-                      <Typography
-                        fontSize={16}
-                        fontWeight={800}
-                        color={
-                          selectedEmployee.unpaidCount > 0
-                            ? "#B45309"
-                            : "#15803D"
-                        }
-                      >
-                        {selectedEmployee.unpaidCount}
-                      </Typography>
-                    </Box>
-
-                    <Box>
-                      <Typography fontSize={11} color="text.secondary">
-                        Outstanding amount
-                      </Typography>
-
-                      <Typography
-                        fontSize={16}
-                        fontWeight={800}
-                        color="#17365D"
-                      >
-                        {formatCurrency(selectedEmployee.unpaidTotal)}
-                      </Typography>
-                    </Box>
-                  </Stack>
-
-                  <Typography
-                    fontSize={11}
-                    color="text.secondary"
-                    sx={{ mt: 1.25 }}
-                  >
-                    Counted from the fines loaded on this page. One call marks
-                    one unpaid fine as paid: the backend takes that
-                    employee&apos;s first unpaid fine, so pay again to clear the
-                    rest.
-                  </Typography>
-                </Box>
-              )}
-
-              {!selectedEmployee && (
-                <Typography fontSize={12} color="text.secondary" sx={{ mt: 2 }}>
-                  Start typing a name, then pick the employee whose fine is
-                  being paid.
-                </Typography>
-              )}
-            </>
-          ) : (
-            <Alert
-              severity="info"
-              sx={{ borderRadius: 2, alignItems: "flex-start" }}
-            >
-              <Typography fontSize={13} fontWeight={700} sx={{ mb: 0.5 }}>
-                This response has no employee account id
-              </Typography>
-
-              <Typography fontSize={12.5}>
-                Paying a fine sends the employee&apos;s account id to PUT
-                /api/Finance/PaidFine/{"{id}"}, and GET
-                /api/Finance/ShowAllFines does not return that id today: the id
-                on each fine is the fine&apos;s own id. One field closes this on
-                the backend: add ApplicationUserId to FineAllResponse, filled
-                from fine.ApplicationUserId. This screen then pays straight from
-                the row with no other change.
-              </Typography>
-            </Alert>
-          )}
-
-          {payFineMessage && (
-            <Alert severity="success" sx={{ mt: 2, borderRadius: 2 }}>
-              {payFineMessage}
-            </Alert>
-          )}
-
-          {payFineError && (
-            <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>
-              {payFineError}
-            </Alert>
-          )}
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={closePayDialog} sx={{ textTransform: "none" }}>
-            Close
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handlePaySelectedEmployee}
-            disabled={!selectedEmployee || payingFine || !finesHaveEmployeeIds}
             sx={{
               borderRadius: 2,
               textTransform: "none",
