@@ -31,10 +31,38 @@ export const createOvertimeSession = async (data) => {
     body: JSON.stringify(data),
   });
 };
-// Admin, Manager and HR can approve or reject a session by id
-// (OvertimeSessionController.cs:129 and :158). There is still no endpoint that
-// lists other employees' sessions, so these two are only usable once the
-// caller holds a real session id.
+
+// One session of the signed-in employee - GET /api/OvertimeSession/{id}
+export const getOvertimeSessionById = (id) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/${id}`, {
+    method: "GET",
+  });
+};
+
+// Stops the signed-in employee's running session - PUT /api/OvertimeSession/{id}/stop
+export const stopOvertimeSession = (id) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/${id}/stop`, {
+    method: "PUT",
+  });
+};
+
+// Every session in the company - Admin and HR only.
+export const getAllOvertimeSessions = () => {
+  return apiRequest(OVERTIME_ENDPOINT, {
+    method: "GET",
+  });
+};
+
+// One employee's sessions - Admin and HR only.
+export const getOvertimeSessionsByEmployee = (employeeId) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/member/${employeeId}`, {
+    method: "GET",
+  });
+};
+
+// Approve or reject a session. Both are Manager-only in
+// OvertimeSessionController, so only the project manager's screen can call
+// them, and it still needs a listing endpoint to know the ids.
 export const approveOvertimeSession = (id) => {
   return apiRequest(`${OVERTIME_ENDPOINT}/${id}/approve`, {
     method: "PUT",

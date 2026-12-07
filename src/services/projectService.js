@@ -33,6 +33,14 @@ export const createProject = async (projectData) => {
   });
 };
 
+// Who is working on a project - GET /api/Project/{id}/members (Manager only).
+// The backend builds it from the tasks assigned on that project.
+export const getProjectMembers = async (id) => {
+  return apiRequest(`${PROJECT_ENDPOINT}/${id}/members`, {
+    method: "GET",
+  });
+};
+
 // Update project status
 export const updateProjectStatus = async (id, status) => {
   return apiRequest(`${PROJECT_ENDPOINT}/${id}/status`, {

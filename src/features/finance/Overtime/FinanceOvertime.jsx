@@ -296,8 +296,10 @@ export default function FinanceOvertime() {
           alignItems: "center",
         }}
       >
-        Waiting on the backend: Finance cannot read overtime sessions yet, so
-        the table below is empty. It will show every session with the employee, date, hours and status once that endpoint exists.
+        Blocked on the backend: GET /api/OvertimeSession exists but is
+        restricted to Admin and HR, so a Finance user gets 403. Finance sees an
+        empty table until the backend adds the Finance role to that endpoint, or
+        adds a finance-scoped overtime listing.
       </Alert>
 
       {message && (

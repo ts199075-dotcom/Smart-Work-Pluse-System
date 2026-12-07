@@ -33,6 +33,7 @@ import {
   AccountBalanceWallet,
   CardGiftcard,
   CheckCircleOutlined,
+  EmojiEventsOutlined,
   Search,
   Schedule,
   TrendingDown,
@@ -45,13 +46,12 @@ import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
 import cardService from "../../../services/cardService";
 import financeService from "../../../services/financeService";
+import rewardService from "../../../services/rewardService";
 import {
   getCardColor,
   getCardStatusLabel,
 } from "../../../utils/cardStyles";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
-
-const initialRewards = [];
 
 const FINE_TYPE_LABELS = {
   Blackcard: "Black card",
@@ -80,6 +80,18 @@ const mapFine = (fine) => ({
   method: fine.method || "—",
   blocksCheckIn: Boolean(fine.blocksCheckIn),
   issuedAt: fine.issuedAt,
+});
+
+// RewardResponse from the backend: id, employeeId, employeeName, amount,
+// createdAt, isIncludedInPayroll, payrollId.
+const mapReward = (reward) => ({
+  id: reward.id,
+  employeeId: reward.employeeId || "",
+  employee: reward.employeeName || "—",
+  amount: Number(reward.amount || 0),
+  createdAt: reward.createdAt || null,
+  includedInPayroll: Boolean(reward.isIncludedInPayroll),
+  payrollId: reward.payrollId ?? null,
 });
 
 // Paid and unpaid are the only two states the backend has, so each one gets
@@ -147,15 +159,15 @@ const summaryCards = [
   {
     title: "Total Rewards",
     key: "totalRewards",
-    live: false,
+    live: true,
     icon: <CardGiftcard />,
     color: "#2563EB",
     bgColor: "#DBEAFE",
   },
   {
-    title: "Available Rewards",
-    key: "remainingRewards",
-    live: false,
+    title: "Not yet in payroll",
+    key: "pendingRewards",
+    live: true,
     icon: <TrendingUp />,
     color: "#16A34A",
     bgColor: "#DCFCE7",
@@ -226,15 +238,27 @@ export default function FinanceFinesRewards() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Same shape a backend call will have. Swap the mock for the rewards
-  // endpoint when it exists.
+  const [rewardsMessage, setRewardsMessage] = useState("");
+  const [evaluatingAll, setEvaluatingAll] = useState(false);
+  const [evaluateBusyId, setEvaluateBusyId] = useState(null);
+
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(true);
+  const [leaderboardError, setLeaderboardError] = useState("");
+
+  const [rewardDetails, setRewardDetails] = useState(null);
+  const [rewardDetailsLoading, setRewardDetailsLoading] = useState(false);
+  const [rewardDetailsError, setRewardDetailsError] = useState("");
+
+  // GET /api/Reward/all - Admin and Finance only, the rewards already granted.
   const loadRewards = async () => {
     setRewardsLoading(true);
 
     try {
-      const response = await Promise.resolve(initialRewards);
+      const response = await rewardService.getAll();
+      const list = Array.isArray(response) ? response : [];
 
-      setRewards(Array.isArray(response) ? response : []);
+      setRewards(list.map(mapReward));
       setRewardsError("");
     } catch (loadError) {
       console.error("Failed to load rewards:", loadError);
@@ -246,13 +270,115 @@ export default function FinanceFinesRewards() {
     }
   };
 
+  // GET /api/Reward/leaderboard - who holds the most green cards.
+  const loadLeaderboard = async () => {
+    setLeaderboardLoading(true);
+
+    try {
+      const response = await rewardService.getLeaderboard(5);
+      const list = Array.isArray(response) ? response : [];
+
+      setLeaderboard(list);
+      setLeaderboardError("");
+    } catch (loadError) {
+      console.error("Failed to load the rewards leaderboard:", loadError);
+
+      setLeaderboard([]);
+      setLeaderboardError(
+        loadError.message || "Failed to load the rewards leaderboard."
+      );
+    } finally {
+      setLeaderboardLoading(false);
+    }
+  };
+
   useEffect(() => {
     const timer = setTimeout(() => {
       loadRewards();
+      loadLeaderboard();
     }, 0);
 
     return () => clearTimeout(timer);
   }, []);
+
+  // POST /api/Reward/evaluate-all - turns settled green cards into rewards.
+  const handleEvaluateAll = async () => {
+    setEvaluatingAll(true);
+    setRewardsMessage("");
+
+    try {
+      const result = await rewardService.evaluateAll();
+
+      setRewardsMessage(
+        result
+          ? `${result.employeesEvaluated ?? 0} employee(s) evaluated, ${
+              result.employeesRewarded ?? 0
+            } rewarded with ${
+              result.totalRewardsCreated ?? 0
+            } reward(s) worth ${formatCurrency(result.totalRewardAmount)}.`
+          : "Rewards evaluated."
+      );
+
+      await Promise.all([loadRewards(), loadLeaderboard()]);
+    } catch (evaluateError) {
+      console.error("Reward evaluation failed:", evaluateError);
+
+      setRewardsMessage(
+        evaluateError.message || "Reward evaluation failed."
+      );
+    } finally {
+      setEvaluatingAll(false);
+    }
+  };
+
+  // POST /api/Reward/evaluate/{employeeId} - one employee at a time.
+  const handleEvaluateOne = async (reward) => {
+    if (!reward.employeeId) return;
+
+    setEvaluateBusyId(reward.id);
+    setRewardsMessage("");
+
+    try {
+      const result = await rewardService.evaluateEmployee(reward.employeeId);
+
+      setRewardsMessage(
+        result
+          ? `${result.employeeName || reward.employee}: ${
+              result.rewardsCreated ?? 0
+            } new reward(s), ${formatCurrency(result.totalRewardAmount)}, ${
+              result.remainingGreenCards ?? 0
+            } green card(s) left over.`
+          : `${reward.employee} evaluated.`
+      );
+
+      await Promise.all([loadRewards(), loadLeaderboard()]);
+    } catch (evaluateError) {
+      console.error("Reward evaluation failed:", evaluateError);
+
+      setRewardsMessage(evaluateError.message || "Reward evaluation failed.");
+    } finally {
+      setEvaluateBusyId(null);
+    }
+  };
+
+  // GET /api/Reward/{id} - one reward record in full.
+  const openRewardDetails = async (reward) => {
+    setRewardDetails(reward);
+    setRewardDetailsLoading(true);
+    setRewardDetailsError("");
+
+    try {
+      const full = await rewardService.getById(reward.id);
+
+      setRewardDetails({ ...reward, ...(full ? mapReward(full) : {}) });
+    } catch (detailsLoadError) {
+      setRewardDetailsError(
+        detailsLoadError.message || "Failed to load this reward."
+      );
+    } finally {
+      setRewardDetailsLoading(false);
+    }
+  };
 
   // Summary calculations
   const totalFines = fines.reduce(
@@ -269,20 +395,22 @@ export default function FinanceFinesRewards() {
     0
   );
 
-  const remainingRewards = rewards.reduce(
-    (sum, item) => sum + (item.amount - item.usedAmount),
-    0
-  );
+  // A reward stops being "pending" once a payroll picked it up.
+  const pendingRewards = rewards
+    .filter((item) => !item.includedInPayroll)
+    .reduce((sum, item) => sum + item.amount, 0);
 
   const summaryValues = {
     totalFines: formatCurrency(totalFines),
     pendingFines: formatCurrency(pendingFines),
     totalRewards: formatCurrency(totalRewards),
-    remainingRewards: formatCurrency(remainingRewards),
+    pendingRewards: formatCurrency(pendingRewards),
   };
 
   const isLoadingCard = (card) =>
-    card.live ? finesLoading : rewardsLoading;
+    card.key === "totalFines" || card.key === "pendingFines"
+      ? finesLoading
+      : rewardsLoading;
 
   // Fine filtering
   const filteredFines = useMemo(
@@ -308,21 +436,6 @@ export default function FinanceFinesRewards() {
       ),
     [rewards, search]
   );
-
-  // Toggle Reward claim status
-  const toggleRewardStatus = (id) => {
-    setRewards((previous) =>
-      previous.map((item) =>
-        item.id === id
-          ? { ...item, claimed: !item.claimed }
-          : item
-      )
-    );
-
-    setMessage(
-      "Preview only: the reward status changed on this screen and was not saved."
-    );
-  };
 
   const [myCards, setMyCards] = useState([]);
   const [cardsLoading, setCardsLoading] = useState(true);
@@ -535,8 +648,18 @@ export default function FinanceFinesRewards() {
             ? "The fines table and the two fine summary cards are live data. Pay works from the row: it sends that row's employee id (the userId on the fine) to PUT /api/Finance/PaidFine/{userid}, and the backend marks that employee's first unpaid fine as paid, so one call pays one fine."
             : `${finesMissingEmployeeId} of these fines came back without an employee account id, so those rows cannot be paid from this screen. Every other row pays straight from its own id.`
 
-          : "Rewards are not available yet: the backend has no rewards endpoint, so the rewards table and its two summary cards are empty. Once it exists they will show each employee, the reward amount, the used amount and the remaining balance."}
+          : "Rewards are live: the table and its two cards come from GET /api/Reward/all. Rewards are created from settled green cards by POST /api/Reward/evaluate-all (or one employee at a time), and each one moves into a payroll when Finance generates that month."}
       </Alert>
+
+      {activeTab === "rewards" && rewardsMessage && (
+        <Alert
+          severity={rewardsMessage.toLowerCase().includes("fail") ? "error" : "success"}
+          onClose={() => setRewardsMessage("")}
+          sx={{ mb: 3, borderRadius: 2 }}
+        >
+          {rewardsMessage}
+        </Alert>
+      )}
 
       {message && (
         <Alert
@@ -1147,19 +1270,149 @@ export default function FinanceFinesRewards() {
               </Table>
             </TableContainer>
           ) : (
-            /* Rewards Table */
-            <TableContainer>
+            <>
+              {/* Top green-card holders - GET /api/Reward/leaderboard */}
+              <Box
+                sx={{
+                  mx: 2.5,
+                  mt: 2.5,
+                  p: 2,
+                  borderRadius: 2,
+                  border: "1px solid #E2E8F0",
+                  bgcolor: "#F8FAFC",
+                }}
+              >
+                <Stack
+                  direction="row"
+                 
+                  spacing={2}
+                  sx={{alignItems: "center", justifyContent: "space-between", mb: 1.5, flexWrap: "wrap", rowGap: 1}}
+                >
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <EmojiEventsOutlined fontSize="small" sx={{ color: "#B45309" }} />
+                    <Typography fontWeight={700} color="#17365D">
+                      Green card leaderboard
+                    </Typography>
+                  </Stack>
+
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<RestartAlt fontSize="small" />}
+                    onClick={loadLeaderboard}
+                    disabled={leaderboardLoading}
+                    sx={{ textTransform: "none" }}
+                  >
+                    Refresh
+                  </Button>
+                </Stack>
+
+                {leaderboardLoading && (
+                  <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                    <CircularProgress size={16} />
+                    <Typography variant="body2" color="text.secondary">
+                      Loading the leaderboard...
+                    </Typography>
+                  </Stack>
+                )}
+
+                {!leaderboardLoading && leaderboardError && (
+                  <Typography variant="body2" color="error.main">
+                    {leaderboardError}
+                  </Typography>
+                )}
+
+                {!leaderboardLoading && !leaderboardError && leaderboard.length === 0 && (
+                  <Typography variant="body2" color="text.secondary">
+                    Nobody holds an active green card yet.
+                  </Typography>
+                )}
+
+                {!leaderboardLoading && !leaderboardError && leaderboard.length > 0 && (
+                  <Stack spacing={1}>
+                    {leaderboard.map((entry) => (
+                      <Stack
+                        key={`${entry.rank}-${entry.employeeId}`}
+                        direction="row"
+                       
+                        spacing={2}
+                        sx={{alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", rowGap: 0.5}}
+                      >
+                        <Stack direction="row" spacing={1.2} sx={{ alignItems: "center" }}>
+                          <Chip
+                            size="small"
+                            label={`#${entry.rank}`}
+                            sx={{
+                              height: 22,
+                              fontWeight: 700,
+                              borderRadius: 1.5,
+                              color: entry.rank === 1 ? "#B45309" : "#334155",
+                              bgcolor: entry.rank === 1 ? "#FEF3C7" : "#E2E8F0",
+                            }}
+                          />
+                          <Typography fontSize={13} fontWeight={600} color="#17365D">
+                            {entry.employeeName}
+                          </Typography>
+                        </Stack>
+
+                        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                          <Typography fontSize={12} color="text.secondary">
+                            {entry.netActiveGreenCards ?? 0} green card(s)
+                          </Typography>
+                          <Typography fontSize={13} fontWeight={700} color="success.main">
+                            {formatCurrency(entry.totalRewardsEarned)}
+                          </Typography>
+                        </Stack>
+                      </Stack>
+                    ))}
+                  </Stack>
+                )}
+              </Box>
+
+              <Box sx={{ p: 2.5, pb: 0 }}>
+                <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                 
+                  alignItems={{ xs: "stretch", sm: "center" }}
+                  spacing={1.5} sx={{ justifyContent: "space-between" }}>
+                  <Box>
+                    <Typography fontWeight={700} color="#17365D">
+                      Reward records
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      One row per reward already granted, with whether a payroll
+                      has picked it up yet.
+                    </Typography>
+                  </Box>
+
+                  <Button
+                    variant="contained"
+                    startIcon={<CardGiftcard fontSize="small" />}
+                    onClick={handleEvaluateAll}
+                    disabled={evaluatingAll}
+                    sx={{
+                      textTransform: "none",
+                      fontWeight: 700,
+                      borderRadius: 2,
+                      bgcolor: "#17365D",
+                      "&:hover": { bgcolor: "#102A49" },
+                    }}
+                  >
+                    {evaluatingAll ? "Evaluating..." : "Evaluate green cards"}
+                  </Button>
+                </Stack>
+              </Box>
+
+              <TableContainer>
               <Table sx={{ minWidth: 850 }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: "#F5F7FB" }}>
                     {[
                       "Employee",
-                      "Total Reward",
-                      "Used Amount",
-                      "Remaining",
-                      "Date",
-                      "Status",
-                      "Action",
+                      "Reward amount",
+                      "Created",
+                      "Payroll",
+                      "Actions",
                     ].map((heading) => (
                       <TableCell
                         key={heading}
@@ -1179,7 +1432,7 @@ export default function FinanceFinesRewards() {
                 <TableBody>
                   {rewardsLoading && (
                     <TableRow>
-                      <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
+                      <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
                         <Stack alignItems="center" spacing={1.5}>
                           <CircularProgress size={26} />
 
@@ -1193,7 +1446,7 @@ export default function FinanceFinesRewards() {
 
                   {!rewardsLoading && rewardsError && (
                     <TableRow>
-                      <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                      <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                         <Alert
                           severity="error"
                           sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
@@ -1224,41 +1477,54 @@ export default function FinanceFinesRewards() {
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatCurrency(item.amount)}
-                      </TableCell>
-
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatCurrency(item.usedAmount)}
-                      </TableCell>
-
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
                         <Typography fontWeight={700} color="success.main">
-                          {formatCurrency(item.amount - item.usedAmount)}
+                          {formatCurrency(item.amount)}
                         </Typography>
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {formatDate(item.date, "—")}
+                        {formatDate(item.createdAt, "—")}
                       </TableCell>
 
-                      <TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
                         <Chip
                           size="small"
-                          label={item.claimed ? "Claimed" : "Available"}
-                          color={item.claimed ? "success" : "info"}
                           variant="outlined"
+                          color={item.includedInPayroll ? "success" : "warning"}
+                          label={
+                            item.includedInPayroll
+                              ? `In payroll${item.payrollId ? ` #${item.payrollId}` : ""}`
+                              : "Waiting for payroll"
+                          }
                         />
                       </TableCell>
 
-                      <TableCell align="right">
-                        <Button
-                          size="small"
-                          color={item.claimed ? "warning" : "success"}
-                          onClick={() => toggleRewardStatus(item.id)}
-                          sx={{ textTransform: "none" }}
-                        >
-                          {item.claimed ? "Unclaim" : "Claim"}
-                        </Button>
+                      <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
+                        <Tooltip title="Re-evaluate this employee's cards">
+                          <span>
+                            <Button
+                              size="small"
+                              color="success"
+                              disabled={
+                                !item.employeeId || evaluateBusyId === item.id
+                              }
+                              onClick={() => handleEvaluateOne(item)}
+                              sx={{ textTransform: "none" }}
+                            >
+                              Evaluate
+                            </Button>
+                          </span>
+                        </Tooltip>
+
+                        <Tooltip title="View this reward">
+                          <IconButton
+                            size="small"
+                            onClick={() => openRewardDetails(item)}
+                            sx={{ color: "#2563EB", ml: 0.5 }}
+                          >
+                            <VisibilityOutlined fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -1267,10 +1533,10 @@ export default function FinanceFinesRewards() {
                     !rewardsError &&
                     filteredRewards.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} align="center" sx={{ py: 5 }}>
+                      <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                         <Typography color="text.secondary">
                           {rewards.length === 0
-                            ? "No reward records yet. They will appear here once the rewards endpoint is connected."
+                            ? "No rewards granted yet. Evaluate the green cards to create them."
                             : "No rewards match your search."}
                         </Typography>
                       </TableCell>
@@ -1279,9 +1545,71 @@ export default function FinanceFinesRewards() {
                 </TableBody>
               </Table>
             </TableContainer>
+            </>
           )}
         </Box>
       </Paper>
+
+      {/* One reward record in full - GET /api/Reward/{id} */}
+      <Dialog
+        open={Boolean(rewardDetails)}
+        onClose={() => setRewardDetails(null)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle sx={{ fontWeight: 800, color: "#17365D", pb: 1 }}>
+          {rewardDetails?.employee} · reward
+        </DialogTitle>
+
+        <DialogContent dividers>
+          {rewardDetailsLoading && (
+            <Stack alignItems="center" spacing={1.5} sx={{ py: 2 }}>
+              <CircularProgress size={22} />
+              <Typography variant="body2" color="text.secondary">
+                Loading the reward...
+              </Typography>
+            </Stack>
+          )}
+
+          {rewardDetailsError && (
+            <Alert severity="error">{rewardDetailsError}</Alert>
+          )}
+
+          {rewardDetails && !rewardDetailsLoading && (
+            <Stack spacing={1.2}>
+              {[
+                ["Amount", formatCurrency(rewardDetails.amount)],
+                ["Created", formatDate(rewardDetails.createdAt, "—")],
+                [
+                  "In payroll",
+                  rewardDetails.includedInPayroll
+                    ? `Yes${rewardDetails.payrollId ? ` (payroll #${rewardDetails.payrollId})` : ""}`
+                    : "Not yet",
+                ],
+                ["Employee id", rewardDetails.employeeId || "—"],
+              ].map(([label, value]) => (
+                <Box
+                  key={label}
+                  sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+                >
+                  <Typography fontSize={13} color="text.secondary">
+                    {label}
+                  </Typography>
+                  <Typography fontSize={13} fontWeight={600} textAlign="right">
+                    {value}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setRewardDetails(null)} sx={{ textTransform: "none" }}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Pay one fine straight from its row: PUT /api/Finance/PaidFine/{id}
           with the employee id that fine carries. */}
