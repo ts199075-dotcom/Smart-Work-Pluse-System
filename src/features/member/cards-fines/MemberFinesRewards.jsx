@@ -30,6 +30,7 @@ import {
 
 import StatCard from "../../../components/common/StatCard";
 import cardService from "../../../services/cardService";
+import rewardService from "../../../services/rewardService";
 import { getMyAttendance } from "../../../services/attendanceService";
 import {
   getCardColor,
@@ -40,6 +41,9 @@ import {
   getValue,
   normalizeAttendanceRecord,
 } from "../../../utils/attendance";
+
+const formatMoney = (value) =>
+  `${Number(value || 0).toLocaleString("en-US")} EGP`;
 
 const attendanceStatusColor = (status) => {
   switch (status) {
@@ -113,6 +117,13 @@ function MemberFinesRewards() {
   const [recordsLoading, setRecordsLoading] = useState(true);
   const [recordsError, setRecordsError] = useState("");
 
+  // Rewards are live: GET /api/Reward/my-rewards and GET /api/Reward/summary
+  // are open to any signed-in user. Only fines have no member endpoint.
+  const [rewards, setRewards] = useState([]);
+  const [rewardSummary, setRewardSummary] = useState(null);
+  const [rewardsLoading, setRewardsLoading] = useState(true);
+  const [rewardsError, setRewardsError] = useState("");
+
   const fetchRecords = useCallback(async () => {
     setRecordsLoading(true);
 
@@ -172,9 +183,41 @@ function MemberFinesRewards() {
     return () => clearTimeout(timer);
   }, [fetchCards]);
 
+  const fetchRewards = useCallback(async () => {
+    setRewardsLoading(true);
+
+    try {
+      const [list, summary] = await Promise.all([
+        rewardService.getMine(),
+        rewardService.getMySummary(),
+      ]);
+
+      setRewards(Array.isArray(list) ? list : []);
+      setRewardSummary(
+        summary && typeof summary === "object" ? summary : null
+      );
+      setRewardsError("");
+    } catch (loadError) {
+      setRewards([]);
+      setRewardSummary(null);
+      setRewardsError(loadError.message || "Failed to load your rewards.");
+    } finally {
+      setRewardsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRewards();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [fetchRewards]);
+
   const refreshAll = () => {
     fetchCards();
     fetchRecords();
+    fetchRewards();
   };
 
   const handleSettle = async () => {
@@ -229,8 +272,9 @@ function MemberFinesRewards() {
 
       {/* Preview notice */}
       <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
-        Fines and rewards are not available from the backend yet. Your
-        attendance cards and attendance records below are live.
+        Fines are not available from the backend yet: no endpoint returns a
+        member&apos;s own fines. Your rewards, attendance cards and attendance
+        records below are live.
       </Alert>
 
       {/* Summary Cards */}
@@ -297,11 +341,17 @@ function MemberFinesRewards() {
               </Typography>
 
               <Typography sx={{ fontSize: 16, fontWeight: 700, mt: 0.5 }}>
-                Not available
+                {rewardsLoading || rewardsError
+                  ? "\u2014"
+                  : formatMoney(getValue(rewardSummary, "totalEarned", "TotalEarned"))}
               </Typography>
 
               <Typography sx={{ fontSize: 10, mt: 0.5 }} color="text.secondary">
-                Reward records are not connected yet.
+                {rewardsLoading
+                  ? "Reading your rewards."
+                  : rewardsError
+                    ? "Rewards could not be loaded."
+                    : `${rewards.length} reward${rewards.length === 1 ? "" : "s"} earned`}
               </Typography>
             </Box>
           </Stack>
@@ -654,22 +704,82 @@ function MemberFinesRewards() {
             </Typography>
           </Stack>
 
-          <Box sx={{ textAlign: "center", py: 4 }}>
-            <AccountBalanceWalletRounded
-              sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
-            />
+          {rewardsLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+              <CircularProgress size={26} />
+            </Box>
+          ) : rewardsError ? (
+            <Alert severity="error" sx={{ borderRadius: 2 }}>
+              {rewardsError}
+            </Alert>
+          ) : rewards.length === 0 ? (
+            <Box sx={{ textAlign: "center", py: 4 }}>
+              <AccountBalanceWalletRounded
+                sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
+              />
 
-            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-              No reward data available
-            </Typography>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                No rewards yet
+              </Typography>
 
-            <Typography sx={{ fontSize: 11, mt: 0.7, maxWidth: 250, mx: "auto" }}
-              color="text.secondary"
-            >
-              Reward history and balance will appear here once the rewards
-              service is available.
-            </Typography>
-          </Box>
+              <Typography sx={{ fontSize: 11, mt: 0.7, maxWidth: 260, mx: "auto" }}
+                color="text.secondary"
+              >
+                Green cards turn into rewards once you reach the threshold on
+                your card record. Nothing has been earned so far.
+              </Typography>
+            </Box>
+          ) : (
+            <Stack spacing={1.25}>
+              {rewards.map((reward, index) => {
+                const createdAt = getValue(reward, "createdAt", "CreatedAt");
+                const inPayroll = getValue(
+                  reward,
+                  "isIncludedInPayroll",
+                  "IsIncludedInPayroll"
+                );
+
+                return (
+                  <Box
+                    key={getValue(reward, "id", "Id") ?? index}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      p: 1.25,
+                      border: "1px solid",
+                      borderColor: "divider",
+                      borderRadius: 2,
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
+                        {formatMoney(getValue(reward, "amount", "Amount"))}
+                      </Typography>
+
+                      <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                        {createdAt
+                          ? new Date(createdAt).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "\u2014"}
+                      </Typography>
+                    </Box>
+
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      color={inPayroll ? "success" : "warning"}
+                      label={inPayroll ? "In payroll" : "Pending payroll"}
+                    />
+                  </Box>
+                );
+              })}
+            </Stack>
+          )}
         </Card>
       </Box>
 

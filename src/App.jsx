@@ -36,9 +36,7 @@ const TeamLeaderProjects = lazy(() => import("./features/team-leader/projects/Te
 const TeamLeaderProjectDetails = lazy(() => import("./features/team-leader/projects/TeamLeaderProjectDetails"));
 const TeamLeaderTeams = lazy(() => import("./features/team-leader/teams/TeamLeaderTeams"));
 const TeamLeaderTasks = lazy(() => import("./features/team-leader/tasks/TeamLeaderTasks"));
-const TeamLeaderPerformance = lazy(() => import("./features/team-leader/performance/TeamLeaderPerformance"));
 const TeamLeaderReports = lazy(() => import("./features/team-leader/reports/TeamLeaderReports"));
-const TeamLeaderOvertime = lazy(() => import("./features/team-leader/overtime/TeamLeaderOvertime"));
 const TeamLeaderAttendance = lazy(() => import("./features/team-leader/attendance/TeamLeaderAttendance"));
 
 // HR Pages
@@ -46,14 +44,10 @@ const HRDashboard = lazy(() => import("./features/hr/dashboard/HRDashboard"));
 const HREmployees = lazy(() => import("./features/hr/employee/HREmployees"));
 const HRAttendance = lazy(() => import("./features/hr/attendance/HRAttendance"));
 const HROvertime = lazy(() => import("./features/hr/overtime/HROvertime"));
-const HRPayroll = lazy(() => import("./features/hr/payroll/HRPayroll"));
-const HRFinesRewards = lazy(() => import("./features/hr/fines-rewards/HRFinesRewards"));
-const HRReports = lazy(() => import("./features/hr/reports/HRReports"));
 
 // Admin Pages
 const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
 const AdminUsers = lazy(() => import("./features/admin/users/AdminUsers"));
-const AdminRoles = lazy(() => import("./features/admin/roles/AdminRoles"));
 const AdminProjects = lazy(() => import("./features/admin/projects/AdminProjects"));
 const CompanyAnalytics = lazy(() => import("./features/admin/analytics/CompanyAnalytics"));
 const CompanySettings = lazy(() => import("./features/admin/settings/CompanySettings"));
@@ -89,7 +83,6 @@ function getPageByRole(
       case "/fines-rewards": return <MemberFinesRewards />;
       case "/projects": return <MemberProjectsTasks />;
       case "/profile": return <MemberProfile />;
-      case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
     }
   }
@@ -101,9 +94,7 @@ function getPageByRole(
         return <TeamLeaderProjects />;
       case "/teams": return <TeamLeaderTeams />;
       case "/tasks": return <TeamLeaderTasks />;
-      case "/performance": return <TeamLeaderPerformance />;
       case "/reports": return <TeamLeaderReports />;
-      case "/overtime": return <TeamLeaderOvertime />;
       case "/attendance": return <TeamLeaderAttendance />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
@@ -117,9 +108,6 @@ function getPageByRole(
       case "/employees": return <HREmployees />;
       case "/attendance": return <HRAttendance />;
       case "/overtime": return <HROvertime />;
-      case "/payroll": return <HRPayroll />;
-      case "/fines-rewards": return <HRFinesRewards />;
-      case "/reports": return <HRReports />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
       default: return <PlaceholderPage title={label} />;
@@ -132,7 +120,6 @@ function getPageByRole(
       case "/users": return <AdminUsers />;
       case "/attendance": return <AdminAttendance />;
       case "/disciplinary": return <AdminDisciplinary />;
-      case "/roles": return <AdminRoles />;
       case "/projects": return <AdminProjects />;
       case "/analytics": return <CompanyAnalytics />;
       case "/settings": return <CompanySettings />;
