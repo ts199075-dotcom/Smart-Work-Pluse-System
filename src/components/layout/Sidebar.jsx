@@ -23,7 +23,6 @@ import {
   SettingsRounded,
   EventNoteRounded,
   PersonRounded,
-  SecurityRounded,
   CardMembershipRounded,
 } from "@mui/icons-material";
 
@@ -50,7 +49,6 @@ const iconMap = {
   Overtime: EventNoteRounded,
   Payroll: AccountBalanceWalletRounded,
   Users: GroupsRounded,
-  "Roles & Permissions": SecurityRounded,
   "Company Settings": SettingsRounded,
   Disciplinary: CardMembershipRounded,
 };

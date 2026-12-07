@@ -173,9 +173,11 @@ export default function HRDashboard() {
       />
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        These numbers come from the backend. Employee counts, leaves, payroll
-        and overtime requests are not shown because the backend has no HR
-        endpoint for them yet.
+        These numbers come from the backend. Employee counts and payroll are not
+        shown here because those endpoints are role-gated: ShowAllMembers is
+        Admin only, and every payroll endpoint is Admin or Finance only. Overtime
+        requests are live on the Overtime page, and there is no leave endpoint on
+        the backend at all.
       </Alert>
 
       {error && (

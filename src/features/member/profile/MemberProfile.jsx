@@ -1186,12 +1186,6 @@ function MemberProfile() {
             </Alert>
           )}
 
-          <Alert severity="warning" sx={{ mb: 2.5, borderRadius: "9px" }}>
-            Saving profile changes is not working yet: the backend update
-            endpoint still requires a picture it cannot receive. This will work
-            once the backend is fixed.
-          </Alert>
-
           {/* PROFILE PICTURE */}
 
           <Box
@@ -1272,13 +1266,14 @@ function MemberProfile() {
                   mt: 0.5,
                 }}
               >
-                Changing the picture is not available yet.
+                Uploads are saved, but the new avatar will not show yet: the
+                backend deletes the picture file right after writing it.
               </Typography>
 
               <Button
                 component="label"
                 htmlFor="profile-image-upload"
-                disabled
+                disabled={saving}
                 size="small"
                 sx={{
                   mt: 0.5,
