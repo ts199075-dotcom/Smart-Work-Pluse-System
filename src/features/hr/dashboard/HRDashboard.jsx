@@ -249,22 +249,20 @@ export default function HRDashboard() {
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "flex-start", sm: "center" }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
-            <Typography fontSize={16} fontWeight={800} color="#17365D">
+            <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
               Latest Attendance
             </Typography>
 
-            <Typography fontSize={12} color="text.secondary" sx={{ mt: 0.3 }}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
               The most recent records returned by the backend.
             </Typography>
           </Box>
 
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
             <Chip
               icon={<NotificationsNoneOutlined />}
               label={`${loading ? "..." : stats.unread} unread notifications`}
@@ -314,9 +312,8 @@ export default function HRDashboard() {
                     <CircularProgress size={26} sx={{ color: "#17365D" }} />
 
                     <Typography
-                      fontSize={13}
                       color="text.secondary"
-                      sx={{ mt: 1.5 }}
+                      sx={{ mt: 1.5, fontSize: 13}}
                     >
                       Loading attendance...
                     </Typography>
@@ -330,25 +327,25 @@ export default function HRDashboard() {
                     sx={{ "&:last-child td": { borderBottom: 0 } }}
                   >
                     <TableCell sx={{ py: 1.8 }}>
-                      <Typography fontSize={13} fontWeight={700} color="#17365D">
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="#17365D">
                         {record.username}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {formatDate(record.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {record.checkIn}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {record.checkOut}
                       </Typography>
                     </TableCell>
@@ -366,7 +363,7 @@ export default function HRDashboard() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                    <Typography fontSize={13} color="text.secondary">
+                    <Typography sx={{ fontSize: 13 }} color="text.secondary">
                       No attendance records have been recorded yet.
                     </Typography>
                   </TableCell>
@@ -381,7 +378,7 @@ export default function HRDashboard() {
         onClose={() => setAddDialogOpen(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: 3 } }}
+        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee

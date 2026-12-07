@@ -328,12 +328,12 @@ function MemberProjectsTasks() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
-      <Box mb={3}>
-        <Typography variant="h3" fontWeight={700} mb={0.5}>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h3" sx={{ fontWeight: 700, mb: 0.5 }}>
           Projects & Tasks
         </Typography>
 
-        <Typography fontSize={13} color="text.secondary">
+        <Typography sx={{ fontSize: 13 }} color="text.secondary">
           Track your projects, assigned tasks, and work progress.
         </Typography>
       </Box>
@@ -413,7 +413,7 @@ function MemberProjectsTasks() {
             minWidth: 0,
           }}
         >
-          <Typography fontSize={16} fontWeight={700} mb={2}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, mb: 2 }}>
             Project Portfolio
           </Typography>
 
@@ -429,9 +429,7 @@ function MemberProjectsTasks() {
               >
                 {["PROJECT", "LEAD", "PROGRESS", "STATUS"].map((label) => (
                   <Typography
-                    key={label}
-                    fontSize={10}
-                    fontWeight={700}
+                    key={label} sx={{ fontSize: 10, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {label}
@@ -442,11 +440,8 @@ function MemberProjectsTasks() {
               <Divider />
 
               {projects.length === 0 ? (
-                <Typography
-                  textAlign="center"
+                <Typography sx={{ textAlign: "center", fontSize: 13, py: 4 }}
                   color="text.secondary"
-                  fontSize={13}
-                  py={4}
                 >
                   You are not assigned to any projects yet.
                 </Typography>
@@ -474,15 +469,15 @@ function MemberProjectsTasks() {
                           py: 2,
                         }}
                       >
-                        <Typography fontSize={12} fontWeight={600}>
+                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                           {project.name}
                         </Typography>
 
-                        <Typography fontSize={12}>
+                        <Typography sx={{ fontSize: 12 }}>
                           {project.leaderName || "Not assigned"}
                         </Typography>
 
-                        <Typography fontSize={12} fontWeight={600}>
+                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                           {progress}%
                         </Typography>
 
@@ -510,12 +505,12 @@ function MemberProjectsTasks() {
             borderRadius: 2.5,
           }}
         >
-          <Typography fontSize={16} fontWeight={700} mb={2.5}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700, mb: 2.5 }}>
             Project Progress
           </Typography>
 
           {projects.length === 0 ? (
-            <Typography fontSize={13} color="text.secondary">
+            <Typography sx={{ fontSize: 13 }} color="text.secondary">
               No project progress to display.
             </Typography>
           ) : (
@@ -528,15 +523,13 @@ function MemberProjectsTasks() {
                 return (
                   <Box key={project.id}>
                     <Stack
-                      direction="row"
-                      justifyContent="space-between"
-                      mb={1}
+                      direction="row" sx={{ justifyContent: "space-between", mb: 1 }}
                     >
-                      <Typography fontSize={12} fontWeight={500}>
+                      <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
                         {project.name}
                       </Typography>
 
-                      <Typography fontSize={12} fontWeight={700}>
+                      <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                         {progress}%
                       </Typography>
                     </Stack>
@@ -573,12 +566,9 @@ function MemberProjectsTasks() {
         }}
       >
         <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          mb={2}
+          direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
         >
-          <Typography fontSize={16} fontWeight={700}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
             My Tasks
           </Typography>
 
@@ -606,9 +596,7 @@ function MemberProjectsTasks() {
               {["TASK", "PROJECT", "DUE DATE", "PROGRESS", "STATUS"].map(
                 (label) => (
                   <Typography
-                    key={label}
-                    fontSize={10}
-                    fontWeight={700}
+                    key={label} sx={{ fontSize: 10, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {label}
@@ -620,11 +608,8 @@ function MemberProjectsTasks() {
             <Divider />
 
             {memberTasks.length === 0 ? (
-              <Typography
-                textAlign="center"
+              <Typography sx={{ textAlign: "center", fontSize: 13, py: 4 }}
                 color="text.secondary"
-                fontSize={13}
-                py={4}
               >
                 No tasks have been assigned to you yet.
               </Typography>
@@ -640,19 +625,19 @@ function MemberProjectsTasks() {
                       py: 1.8,
                     }}
                   >
-                    <Typography fontSize={12} fontWeight={600}>
+                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                       {task.title}
                     </Typography>
 
-                    <Typography fontSize={12}>
+                    <Typography sx={{ fontSize: 12 }}>
                       {task.projectName}
                     </Typography>
 
-                    <Typography fontSize={11}>
+                    <Typography sx={{ fontSize: 11 }}>
                       {formatDate(task.dueDate, "No deadline")}
                     </Typography>
 
-                    <Typography fontSize={12} fontWeight={600}>
+                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                       {task.percentComplete || 0}%
                     </Typography>
 

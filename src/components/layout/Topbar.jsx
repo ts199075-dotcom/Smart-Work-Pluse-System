@@ -159,9 +159,7 @@ function Topbar({
                 Workspace
               </Link>
 
-              <Typography
-                fontSize={12}
-                fontWeight={600}
+              <Typography sx={{ fontSize: 12, fontWeight: 600 }}
                 color="text.primary"
                 noWrap
               >
@@ -245,21 +243,20 @@ function Topbar({
             </Avatar>
 
             <Box sx={{ display: { xs: "none", md: "block" } }}>
-              <Typography fontSize={13} fontWeight={600}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                 {userName}
               </Typography>
 
               {userEmail ? (
                 <Typography
-                  fontSize={11}
                   color="text.secondary"
-                  sx={{ display: { xs: "none", lg: "block" } }}
+                  sx={{ display: { xs: "none", lg: "block" }, fontSize: 11}}
                 >
                   {userEmail}
                 </Typography>
               ) : null}
 
-              <Typography fontSize={10} color="text.secondary">
+              <Typography sx={{ fontSize: 10 }} color="text.secondary">
                 {userRole}
               </Typography>
             </Box>

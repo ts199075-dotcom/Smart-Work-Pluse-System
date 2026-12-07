@@ -119,12 +119,12 @@ const ChartCard = ({ title, subtitle, children }) => (
     }}
   >
     <Box sx={{ minHeight: 42 }}>
-      <Typography fontWeight={700} fontSize={15} color="#17365D">
+      <Typography sx={{ fontWeight: 700, fontSize: 15 }} color="#17365D">
         {title}
       </Typography>
 
       {subtitle && (
-        <Typography color="#94A3B8" fontSize={11} sx={{ mt: 0.5 }}>
+        <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
           {subtitle}
         </Typography>
       )}
@@ -140,12 +140,12 @@ const ChartCard = ({ title, subtitle, children }) => (
 
 const SectionHeading = ({ title, subtitle }) => (
   <Box sx={{ mb: 2 }}>
-    <Typography fontSize={17} fontWeight={700} color="#17365D">
+    <Typography sx={{ fontSize: 17, fontWeight: 700 }} color="#17365D">
       {title}
     </Typography>
 
     {subtitle && (
-      <Typography fontSize={12} color="#94A3B8" sx={{ mt: 0.4 }}>
+      <Typography color="#94A3B8" sx={{ mt: 0.4, fontSize: 12}}>
         {subtitle}
       </Typography>
     )}
@@ -163,7 +163,7 @@ const EmptyState = ({ message }) => (
       px: 2,
     }}
   >
-    <Typography color="#94A3B8" fontSize={13}>
+    <Typography color="#94A3B8" sx={{ fontSize: 13 }}>
       {message}
     </Typography>
   </Box>
@@ -439,10 +439,8 @@ const CompanyAnalytics = () => {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={1.5}
-        sx={{ mb: 3.5 }}
+        sx={{ mb: 3.5, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
@@ -456,12 +454,12 @@ const CompanyAnalytics = () => {
             Company Analytics
           </Typography>
 
-          <Typography color="#64748B" fontSize={13} sx={{ mt: 0.6 }}>
+          <Typography color="#64748B" sx={{ mt: 0.6, fontSize: 13}}>
             Monitor company performance and business insights.
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           <Chip
             label="Company Overview"
             variant="outlined"
@@ -581,22 +579,20 @@ const CompanyAnalytics = () => {
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "flex-start", sm: "center" }}
           spacing={1.5}
-          sx={{ mb: 2 }}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
-            <Typography fontWeight={700} fontSize={15} color="#17365D">
+            <Typography sx={{ fontWeight: 700, fontSize: 15 }} color="#17365D">
               Overall Project Progress
             </Typography>
 
-            <Typography color="#94A3B8" fontSize={11} sx={{ mt: 0.5 }}>
+            <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
               Average completion across all company projects
             </Typography>
           </Box>
 
-          <Typography fontWeight={700} fontSize={24} color="#2563EB">
+          <Typography sx={{ fontWeight: 700, fontSize: 24 }} color="#2563EB">
             {analytics.averageProgress}%
           </Typography>
         </Stack>
@@ -615,12 +611,12 @@ const CompanyAnalytics = () => {
           }}
         />
 
-        <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
-          <Typography fontSize={10} color="#94A3B8">
+        <Stack direction="row" sx={{ mt: 1, justifyContent: "space-between"}}>
+          <Typography sx={{ fontSize: 10 }} color="#94A3B8">
             0%
           </Typography>
 
-          <Typography fontSize={10} color="#94A3B8">
+          <Typography sx={{ fontSize: 10 }} color="#94A3B8">
             100%
           </Typography>
         </Stack>
@@ -908,9 +904,7 @@ const CompanyAnalytics = () => {
           subtitle="Based on recorded employee attendance"
         >
           <Stack
-            alignItems="center"
-            justifyContent="center"
-            sx={{ height: "100%", textAlign: "center" }}
+            sx={{ height: "100%", textAlign: "center", alignItems: "center", justifyContent: "center"}}
           >
             <Box
               sx={{
@@ -957,8 +951,7 @@ const CompanyAnalytics = () => {
 
             <Typography
               color="#94A3B8"
-              fontSize={10}
-              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6 }}
+              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6, fontSize: 10}}
             >
               Present and late records are counted as attendance.
               Missing records are not automatically counted as absences.
@@ -978,7 +971,7 @@ const CompanyAnalytics = () => {
           border: "1px solid #DBEAFE",
         }}
       >
-        <Typography fontSize={12} color="#1E40AF" lineHeight={1.7}>
+        <Typography sx={{ fontSize: 12, lineHeight: 1.7 }} color="#1E40AF">
           <strong>Data information:</strong> All analytics are calculated
           from the employees, projects, tasks and attendance records returned
           by the backend. Use Refresh to pull the latest figures.

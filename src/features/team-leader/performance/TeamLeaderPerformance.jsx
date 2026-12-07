@@ -190,11 +190,11 @@ function TeamLeaderPerformance() {
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700} mb={1}>
+          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
             Team Performance
           </Typography>
 
-          <Typography color="text.secondary" fontSize={14}>
+          <Typography color="text.secondary" sx={{ fontSize: 14 }}>
             Monitor your team productivity and track individual performance.
           </Typography>
         </Box>
@@ -247,7 +247,7 @@ function TeamLeaderPerformance() {
                   mb: 2,
                 }}
               >
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   {card.title}
                 </Typography>
 
@@ -268,11 +268,11 @@ function TeamLeaderPerformance() {
                 </Box>
               </Stack>
 
-              <Typography variant="h4" fontWeight={700} mb={0.5}>
+              <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
                 {card.value}
               </Typography>
 
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 {card.subtitle}
               </Typography>
             </CardContent>
@@ -291,11 +291,11 @@ function TeamLeaderPerformance() {
         }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight={700} mb={1}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
             Overall Team Performance
           </Typography>
 
-          <Typography fontSize={13} color="text.secondary" mb={3}>
+          <Typography sx={{ fontSize: 13, mb: 3 }} color="text.secondary">
             Team productivity for{" "}
             {periodOptions.find((option) => option.value === period)?.label}.
           </Typography>
@@ -308,13 +308,11 @@ function TeamLeaderPerformance() {
               mb: 1,
             }}
           >
-            <Typography fontSize={14} fontWeight={600}>
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
               Average Productivity
             </Typography>
 
-            <Typography
-              fontSize={14}
-              fontWeight={700}
+            <Typography sx={{ fontSize: 14, fontWeight: 700 }}
               color="success.main"
             >
               {overview.averageProductivity}%
@@ -344,31 +342,31 @@ function TeamLeaderPerformance() {
             }}
           >
             <Box>
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Completed Tasks
               </Typography>
 
-              <Typography fontSize={22} fontWeight={700} color="success.main">
+              <Typography sx={{ fontSize: 22, fontWeight: 700 }} color="success.main">
                 {overview.totalCompleted}
               </Typography>
             </Box>
 
             <Box>
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Pending Tasks
               </Typography>
 
-              <Typography fontSize={22} fontWeight={700}>
+              <Typography sx={{ fontSize: 22, fontWeight: 700 }}>
                 {overview.totalPending}
               </Typography>
             </Box>
 
             <Box>
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Overdue Tasks
               </Typography>
 
-              <Typography fontSize={22} fontWeight={700} color="error.main">
+              <Typography sx={{ fontSize: 22, fontWeight: 700 }} color="error.main">
                 {overview.totalOverdue}
               </Typography>
             </Box>
@@ -387,11 +385,11 @@ function TeamLeaderPerformance() {
       >
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ mb: 3 }}>
-            <Typography variant="h6" fontWeight={700}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
               Members Performance
             </Typography>
 
-            <Typography fontSize={13} color="text.secondary">
+            <Typography sx={{ fontSize: 13 }} color="text.secondary">
               Search, filter and compare individual team performance.
             </Typography>
           </Box>
@@ -459,11 +457,11 @@ function TeamLeaderPerformance() {
               mb: 1,
             }}
           >
-            <Typography fontSize={13} fontWeight={600}>
+            <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
               Team Members
             </Typography>
 
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               {filteredMembers.length} members found
             </Typography>
           </Stack>
@@ -515,11 +513,11 @@ function TeamLeaderPerformance() {
                       </Avatar>
 
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography fontSize={14} fontWeight={600}>
+                        <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
                           {member.name}
                         </Typography>
 
-                        <Typography fontSize={12} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {member.role}
                         </Typography>
                       </Box>
@@ -528,13 +526,11 @@ function TeamLeaderPerformance() {
                     {/* Tasks Statistics */}
                     <Stack direction="row" spacing={2}>
                       <Box>
-                        <Typography fontSize={11} color="text.secondary">
+                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
                           Completed
                         </Typography>
 
-                        <Typography
-                          fontSize={14}
-                          fontWeight={700}
+                        <Typography sx={{ fontSize: 14, fontWeight: 700 }}
                           color="success.main"
                         >
                           {member.completed}
@@ -542,23 +538,21 @@ function TeamLeaderPerformance() {
                       </Box>
 
                       <Box>
-                        <Typography fontSize={11} color="text.secondary">
+                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
                           Pending
                         </Typography>
 
-                        <Typography fontSize={14} fontWeight={700}>
+                        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
                           {member.pending}
                         </Typography>
                       </Box>
 
                       <Box>
-                        <Typography fontSize={11} color="text.secondary">
+                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
                           Overdue
                         </Typography>
 
-                        <Typography
-                          fontSize={14}
-                          fontWeight={700}
+                        <Typography sx={{ fontSize: 14, fontWeight: 700 }}
                           color="error.main"
                         >
                           {member.overdue}
@@ -575,11 +569,11 @@ function TeamLeaderPerformance() {
                           mb: 1,
                         }}
                       >
-                        <Typography fontSize={12} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           Productivity
                         </Typography>
 
-                        <Typography fontSize={12} fontWeight={700}>
+                        <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                           {member.productivity}%
                         </Typography>
                       </Stack>
@@ -622,11 +616,11 @@ function TeamLeaderPerformance() {
                 sx={{ fontSize: 42, color: "text.disabled", mb: 1 }}
               />
 
-              <Typography fontWeight={600} mb={1}>
+              <Typography sx={{ fontWeight: 600, mb: 1 }}>
                 No Members Found
               </Typography>
 
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Try changing your search or filter options.
               </Typography>
 
@@ -662,7 +656,7 @@ function TeamLeaderPerformance() {
                   alignItems: "center",
                 }}
               >
-                <Typography variant="h6" fontWeight={700}>
+                <Typography variant="h6" sx={{ fontWeight: 700 }}>
                   Member Performance Details
                 </Typography>
 
@@ -694,17 +688,17 @@ function TeamLeaderPerformance() {
                 </Avatar>
 
                 <Box>
-                  <Typography fontWeight={700} fontSize={17}>
+                  <Typography sx={{ fontWeight: 700, fontSize: 17 }}>
                     {selectedMember.name}
                   </Typography>
 
-                  <Typography fontSize={13} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {selectedMember.role}
                   </Typography>
                 </Box>
               </Stack>
 
-              <Typography fontWeight={600} mb={1}>
+              <Typography sx={{ fontWeight: 600, mb: 1 }}>
                 Productivity
               </Typography>
 
@@ -715,11 +709,11 @@ function TeamLeaderPerformance() {
                   mb: 1,
                 }}
               >
-                <Typography fontSize={13} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   Overall Score
                 </Typography>
 
-                <Typography fontWeight={700}>
+                <Typography sx={{ fontWeight: 700 }}>
                   {selectedMember.productivity}%
                 </Typography>
               </Stack>
@@ -742,7 +736,7 @@ function TeamLeaderPerformance() {
                 sx={{ mb: 3 }}
               />
 
-              <Typography fontWeight={600} mb={2}>
+              <Typography sx={{ fontWeight: 600, mb: 2 }}>
                 Tasks Overview
               </Typography>
 
@@ -784,13 +778,11 @@ function TeamLeaderPerformance() {
                       backgroundColor: "#F8FAFC",
                     }}
                   >
-                    <Typography fontSize={12} color="text.secondary">
+                    <Typography sx={{ fontSize: 12 }} color="text.secondary">
                       {item.label}
                     </Typography>
 
-                    <Typography
-                      fontSize={23}
-                      fontWeight={700}
+                    <Typography sx={{ fontSize: 23, fontWeight: 700 }}
                       color={item.color}
                     >
                       {item.value}
@@ -799,7 +791,7 @@ function TeamLeaderPerformance() {
                 ))}
               </Box>
 
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Showing data for{" "}
                 {periodOptions.find((option) => option.value === period)?.label}.
               </Typography>

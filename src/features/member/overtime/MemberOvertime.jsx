@@ -97,7 +97,7 @@ function getStatus(status) {
 
 function SectionTitle({ title, subtitle }) {
   return (
-    <Box mb={3}>
+    <Box sx={{ mb: 3 }}>
       <Typography
         variant="h5"
         sx={{ mb: 1, lineHeight: 1.4 }}
@@ -107,9 +107,8 @@ function SectionTitle({ title, subtitle }) {
 
       {subtitle && (
         <Typography
-          fontSize={12}
           color="text.secondary"
-          sx={{ lineHeight: 1.7 }}
+          sx={{ lineHeight: 1.7, fontSize: 12}}
         >
           {subtitle}
         </Typography>
@@ -347,11 +346,7 @@ function MemberOvertime() {
 
   if (loading) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="300px"
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "300px" }}
       >
         <CircularProgress />
       </Box>
@@ -361,13 +356,7 @@ function MemberOvertime() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       {/* Page Header */}
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-        gap={2}
-        mb={4}
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 4 }}
       >
         <Box>
           <Typography
@@ -379,8 +368,7 @@ function MemberOvertime() {
 
           <Typography
             color="text.secondary"
-            fontSize={13}
-            sx={{ lineHeight: 1.7 }}
+            sx={{ lineHeight: 1.7, fontSize: 13}}
           >
             Submit extra hours for approval. Only approved hours are paid.
           </Typography>
@@ -445,7 +433,7 @@ function MemberOvertime() {
                 borderRadius: "14px",
               }}
             >
-              <Box display="flex" alignItems="center" gap={1.5}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 <Box
                   sx={{
                     width: 44,
@@ -462,15 +450,14 @@ function MemberOvertime() {
                   <Icon />
                 </Box>
 
-                <Box minWidth={0}>
-                  <Typography fontSize={12} color="text.secondary">
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
                     {card.title}
                   </Typography>
 
                   <Typography
                     variant="h4"
-                    mt={0.3}
-                    sx={{ lineHeight: 1.4, overflowWrap: "anywhere" }}
+                    sx={{ lineHeight: 1.4, overflowWrap: "anywhere", mt: 0.3}}
                   >
                     {card.value}
                   </Typography>
@@ -478,10 +465,8 @@ function MemberOvertime() {
               </Box>
 
               <Typography
-                fontSize={11}
                 color="text.secondary"
-                mt={2}
-                sx={{ lineHeight: 1.6 }}
+                sx={{ lineHeight: 1.6, fontSize: 11, mt: 2}}
               >
                 {card.description}
               </Typography>
@@ -552,10 +537,7 @@ function MemberOvertime() {
 
           <Box
             component="form"
-            onSubmit={handleSubmit}
-            display="flex"
-            flexDirection="column"
-            gap={2.5}
+            onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}
           >
             <TextField
               select
@@ -586,7 +568,7 @@ function MemberOvertime() {
               value={formData.reason}
               onChange={handleChange}
               placeholder="Describe the extra work completed..."
-              inputProps={{ maxLength: 500 }}
+              slotProps={{ htmlInput: { maxLength: 500 } }}
               required
               sx={{
                 mt: 1,
@@ -674,10 +656,8 @@ function MemberOvertime() {
                   (heading) => (
                     <Typography
                       key={heading}
-                      fontSize={10}
-                      fontWeight={700}
                       color="text.secondary"
-                      sx={{ lineHeight: 1.5 }}
+                      sx={{ lineHeight: 1.5, fontSize: 10, fontWeight: 700}}
                     >
                       {heading}
                     </Typography>
@@ -703,26 +683,22 @@ function MemberOvertime() {
                         borderColor: "divider",
                       }}
                     >
-                      <Typography fontSize={12}>
+                      <Typography sx={{ fontSize: 12 }}>
                         {formatDate(request.startedAt)}
                       </Typography>
 
                       <Typography
-                        fontSize={12}
-                        fontWeight={600}
-                        sx={{ overflowWrap: "anywhere" }}
+                        sx={{ overflowWrap: "anywhere", fontSize: 12, fontWeight: 600}}
                       >
                         {request.projectName || "—"}
                       </Typography>
 
-                      <Typography fontSize={12} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {formatDuration(request.durationMinutes)}
                       </Typography>
 
                       <Typography
-                        fontSize={12}
-                        fontWeight={600}
-                        sx={{ overflowWrap: "anywhere" }}
+                        sx={{ overflowWrap: "anywhere", fontSize: 12, fontWeight: 600}}
                       >
                         {formatAmount(request.amount)}
                       </Typography>
@@ -763,7 +739,7 @@ function MemberOvertime() {
                   );
                 })
               ) : (
-                <Box py={5} textAlign="center">
+                <Box sx={{ py: 5, textAlign: "center" }}>
                   <AccessTimeRounded
                     sx={{
                       fontSize: 35,
@@ -772,15 +748,13 @@ function MemberOvertime() {
                     }}
                   />
 
-                  <Typography fontSize={13} fontWeight={600}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     No overtime requests yet
                   </Typography>
 
                   <Typography
-                    fontSize={11}
                     color="text.secondary"
-                    mt={0.75}
-                    sx={{ lineHeight: 1.6 }}
+                    sx={{ lineHeight: 1.6, fontSize: 11, mt: 0.75}}
                   >
                     Your submitted requests will appear here.
                   </Typography>
@@ -789,14 +763,7 @@ function MemberOvertime() {
             </Box>
           </Box>
 
-          <Box
-            display="flex"
-            alignItems="flex-start"
-            gap={1.5}
-            mt={2.5}
-            p={2}
-            borderRadius="10px"
-            bgcolor="#F5F7FB"
+          <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, mt: 2.5, p: 2, borderRadius: "10px", bgcolor: "#F5F7FB" }}
           >
             <AccessTimeRounded
               sx={{
@@ -808,9 +775,8 @@ function MemberOvertime() {
             />
 
             <Typography
-              fontSize={11}
               color="text.secondary"
-              sx={{ lineHeight: 1.7 }}
+              sx={{ lineHeight: 1.7, fontSize: 11}}
             >
               Only approved overtime requests are added to your payroll.
             </Typography>

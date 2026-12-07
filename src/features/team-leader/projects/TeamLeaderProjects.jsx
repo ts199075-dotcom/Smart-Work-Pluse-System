@@ -416,10 +416,8 @@ function TeamLeaderProjects() {
       {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 4 }}
+        sx={{ mb: 4, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography variant="h4" sx={{ color: "#17365D", mb: 0.5 }}>
@@ -611,8 +609,7 @@ function TeamLeaderProjects() {
                       >
                         <TableCell sx={{ py: 2.2 }}>
                           <Stack
-                            direction="row"
-                            alignItems="center"
+                            direction="row" sx={{ alignItems: "center" }}
                             spacing={1.5}
                           >
                             <Box
@@ -643,7 +640,7 @@ function TeamLeaderProjects() {
                         </TableCell>
 
                         <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          <Typography variant="body2" fontWeight={500}>
+                          <Typography variant="body2" sx={{ fontWeight: 500 }}>
                             {getProjectLeaderName(project)}
                           </Typography>
                         </TableCell>
@@ -685,8 +682,7 @@ function TeamLeaderProjects() {
                         <TableCell sx={{ minWidth: 150 }}>
                           <Stack spacing={0.8}>
                             <Stack
-                              direction="row"
-                              justifyContent="space-between"
+                              direction="row" sx={{ justifyContent: "space-between" }}
                             >
                               <Typography
                                 variant="caption"
@@ -696,8 +692,7 @@ function TeamLeaderProjects() {
                               </Typography>
 
                               <Typography
-                                variant="caption"
-                                fontWeight={700}
+                                variant="caption" sx={{ fontWeight: 700 }}
                                 color="#17365D"
                               >
                                 {progress}%

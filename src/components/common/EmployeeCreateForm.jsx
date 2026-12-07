@@ -211,7 +211,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
       )}
 
       {/* Personal Information */}
-      <Typography fontWeight={700} color="#17365D" fontSize={16} sx={{ mb: 2 }}>
+      <Typography color="#17365D" sx={{ mb: 2, fontWeight: 700, fontSize: 16}}>
         Personal Information
       </Typography>
 
@@ -273,10 +273,8 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
 
       {/* Account Information */}
       <Typography
-        fontWeight={700}
         color="#17365D"
-        fontSize={16}
-        sx={{ mt: 3.5, mb: 2 }}
+        sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
       >
         Account Information
       </Typography>
@@ -298,7 +296,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
             error={Boolean(errors.password)}
             helperText={errors.password}
             fullWidth
-            InputProps={{
+            slotProps={{ input: {
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
@@ -309,7 +307,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
                   </IconButton>
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <TextField
@@ -321,7 +319,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
             error={Boolean(errors.confirmPassword)}
             helperText={errors.confirmPassword}
             fullWidth
-            InputProps={{
+            slotProps={{ input: {
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
@@ -334,7 +332,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
                   </IconButton>
                 </InputAdornment>
               ),
-            }}
+            } }}
           />
 
           <TextField
@@ -371,10 +369,8 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
 
       {/* Location */}
       <Typography
-        fontWeight={700}
         color="#17365D"
-        fontSize={16}
-        sx={{ mt: 3.5, mb: 2 }}
+        sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
       >
         Location Information
       </Typography>
@@ -411,10 +407,8 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
 
       {/* Profile Image */}
       <Typography
-        fontWeight={700}
         color="#17365D"
-        fontSize={16}
-        sx={{ mt: 3.5, mb: 2 }}
+        sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
       >
         Profile Image
       </Typography>
@@ -446,7 +440,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
       </Button>
 
       {errors.image && (
-        <Typography color="error" fontSize={12} sx={{ mt: 0.7 }}>
+        <Typography color="error" sx={{ mt: 0.7, fontSize: 12}}>
           {errors.image}
         </Typography>
       )}

@@ -44,8 +44,8 @@ const formatCurrency = (value) =>
 
 function SectionTitle({ title, subtitle }) {
   return (
-    <Box mb={2}>
-      <Typography variant="h6" fontWeight={700}>
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="h6" sx={{ fontWeight: 700 }}>
         {title}
       </Typography>
 
@@ -201,7 +201,7 @@ export default function HRReports() {
             </Grid>
           </Grid>
 
-          <Box mt={2} display="flex" justifyContent="flex-end">
+          <Box sx={{ mt: 2, display: "flex", justifyContent: "flex-end" }}>
             <Button
               variant="outlined"
               startIcon={<Download />}
@@ -216,7 +216,7 @@ export default function HRReports() {
       </Card>
 
       {/* KPI Cards */}
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
           <StatCard
             title="Total Employees"
@@ -259,7 +259,7 @@ export default function HRReports() {
       </Grid>
 
       {/* Attendance Overview */}
-      <Grid container spacing={2} mb={3}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card
             sx={{
@@ -276,18 +276,16 @@ export default function HRReports() {
                 subtitle="Employee attendance summary"
               />
 
-              <Stack spacing={3} mt={3}>
+              <Stack spacing={3} sx={{ mt: 3 }}>
                 <Box>
                   <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    mb={1}
+                    direction="row" sx={{ justifyContent: "space-between", mb: 1 }}
                   >
                     <Typography variant="body2">
                       Present
                     </Typography>
 
-                    <Typography fontWeight={700} color="success.main">
+                    <Typography sx={{ fontWeight: 700 }} color="success.main">
                       {totals.present}
                     </Typography>
                   </Stack>
@@ -302,15 +300,13 @@ export default function HRReports() {
 
                 <Box>
                   <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    mb={1}
+                    direction="row" sx={{ justifyContent: "space-between", mb: 1 }}
                   >
                     <Typography variant="body2">
                       Absent
                     </Typography>
 
-                    <Typography fontWeight={700} color="error.main">
+                    <Typography sx={{ fontWeight: 700 }} color="error.main">
                       {totals.absent}
                     </Typography>
                   </Stack>
@@ -329,15 +325,13 @@ export default function HRReports() {
 
                 <Box>
                   <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    mb={1}
+                    direction="row" sx={{ justifyContent: "space-between", mb: 1 }}
                   >
                     <Typography variant="body2">
                       Late
                     </Typography>
 
-                    <Typography fontWeight={700} color="warning.main">
+                    <Typography sx={{ fontWeight: 700 }} color="warning.main">
                       {totals.late}
                     </Typography>
                   </Stack>
@@ -397,7 +391,7 @@ export default function HRReports() {
                       justifyContent: "flex-end",
                     }}
                   >
-                    <Typography variant="caption" fontWeight={600} mb={1}>
+                    <Typography variant="caption" sx={{ fontWeight: 600, mb: 1 }}>
                       {item.attendance}%
                     </Typography>
 
@@ -418,8 +412,7 @@ export default function HRReports() {
 
                     <Typography
                       variant="caption"
-                      color="text.secondary"
-                      mt={1}
+                      color="text.secondary" sx={{ mt: 1 }}
                     >
                       {item.day}
                     </Typography>
@@ -442,7 +435,7 @@ export default function HRReports() {
           overflow: "hidden",
         }}
       >
-        <Box p={2}>
+        <Box sx={{ p: 2 }}>
           <SectionTitle
             title="Department Summary"
             subtitle="Detailed performance by department"
@@ -473,7 +466,7 @@ export default function HRReports() {
                 return (
                   <TableRow key={item.name} hover>
                     <TableCell>
-                      <Typography fontWeight={600}>
+                      <Typography sx={{ fontWeight: 600 }}>
                         {item.name}
                       </Typography>
                     </TableCell>
@@ -481,26 +474,26 @@ export default function HRReports() {
                     <TableCell>{item.employees}</TableCell>
 
                     <TableCell>
-                      <Typography color="success.main" fontWeight={600}>
+                      <Typography color="success.main" sx={{ fontWeight: 600 }}>
                         {item.present}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography color="error.main" fontWeight={600}>
+                      <Typography color="error.main" sx={{ fontWeight: 600 }}>
                         {item.absent}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography color="warning.main" fontWeight={600}>
+                      <Typography color="warning.main" sx={{ fontWeight: 600 }}>
                         {item.late}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Box minWidth={100}>
-                        <Typography variant="caption" fontWeight={600}>
+                      <Box sx={{ minWidth: 100 }}>
+                        <Typography variant="caption" sx={{ fontWeight: 600 }}>
                           {rate}%
                         </Typography>
 
@@ -541,15 +534,15 @@ export default function HRReports() {
             }}
           >
             <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <AccessTime color="warning" />
 
-                <Typography fontWeight={600}>
+                <Typography sx={{ fontWeight: 600 }}>
                   Late Attendance
                 </Typography>
               </Stack>
 
-              <Typography variant="h4" fontWeight={700} mt={2}>
+              <Typography variant="h4" sx={{ fontWeight: 700, mt: 2 }}>
                 {totals.late}
               </Typography>
 
@@ -570,15 +563,15 @@ export default function HRReports() {
             }}
           >
             <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <PersonOff color="error" />
 
-                <Typography fontWeight={600}>
+                <Typography sx={{ fontWeight: 600 }}>
                   Absence
                 </Typography>
               </Stack>
 
-              <Typography variant="h4" fontWeight={700} mt={2}>
+              <Typography variant="h4" sx={{ fontWeight: 700, mt: 2 }}>
                 {totals.absent}
               </Typography>
 
@@ -599,15 +592,15 @@ export default function HRReports() {
             }}
           >
             <CardContent>
-              <Stack direction="row" spacing={1} alignItems="center">
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <Assessment color="primary" />
 
-                <Typography fontWeight={600}>
+                <Typography sx={{ fontWeight: 600 }}>
                   Departments
                 </Typography>
               </Stack>
 
-              <Typography variant="h4" fontWeight={700} mt={2}>
+              <Typography variant="h4" sx={{ fontWeight: 700, mt: 2 }}>
                 {filteredDepartments.length}
               </Typography>
 
@@ -619,14 +612,12 @@ export default function HRReports() {
         </Grid>
       </Grid>
 
-      <Box mt={3}>
+      <Box sx={{ mt: 3 }}>
         <Divider />
 
         <Typography
           variant="caption"
-          color="text.secondary"
-          display="block"
-          mt={2}
+          color="text.secondary" sx={{ display: "block", mt: 2 }}
         >
           Report period: {period} | Data is currently demo data.
         </Typography>

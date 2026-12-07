@@ -194,13 +194,13 @@ export default function HRLeaves() {
                 placeholder="Search employee, department or leave type..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                InputProps={{
+                slotProps={{ input: {
                   startAdornment: (
                     <InputAdornment position="start">
                       <Search />
                     </InputAdornment>
                   ),
-                }}
+                } }}
               />
             </Grid>
 
@@ -250,8 +250,8 @@ export default function HRLeaves() {
           overflow: "hidden",
         }}
       >
-        <Box p={2}>
-          <Typography variant="h6" fontWeight={700}>
+        <Box sx={{ p: 2 }}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Leave Requests
           </Typography>
 
@@ -288,7 +288,7 @@ export default function HRLeaves() {
                 filteredLeaves.map((leave) => (
                   <TableRow key={leave.id} hover>
                     <TableCell>
-                      <Typography fontWeight={600}>
+                      <Typography sx={{ fontWeight: 600 }}>
                         {leave.employee}
                       </Typography>
                     </TableCell>
@@ -316,8 +316,7 @@ export default function HRLeaves() {
                     <TableCell align="center">
                       <Stack
                         direction="row"
-                        spacing={0.5}
-                        justifyContent="center"
+                        spacing={0.5} sx={{ justifyContent: "center" }}
                       >
                         <IconButton
                           size="small"
@@ -375,10 +374,7 @@ export default function HRLeaves() {
         {selectedLeave && (
           <>
             <DialogTitle>
-              <Box
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
               >
                 Leave Request Details
 
@@ -394,7 +390,7 @@ export default function HRLeaves() {
                   <Typography color="text.secondary" variant="body2">
                     Employee
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography sx={{ fontWeight: 600 }}>
                     {selectedLeave.employee}
                   </Typography>
                 </Box>
@@ -403,7 +399,7 @@ export default function HRLeaves() {
                   <Typography color="text.secondary" variant="body2">
                     Department
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography sx={{ fontWeight: 600 }}>
                     {selectedLeave.department}
                   </Typography>
                 </Box>
@@ -412,7 +408,7 @@ export default function HRLeaves() {
                   <Typography color="text.secondary" variant="body2">
                     Leave Type
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography sx={{ fontWeight: 600 }}>
                     {selectedLeave.type}
                   </Typography>
                 </Box>
@@ -422,7 +418,7 @@ export default function HRLeaves() {
                     <Typography color="text.secondary" variant="body2">
                       Start Date
                     </Typography>
-                    <Typography fontWeight={600}>
+                    <Typography sx={{ fontWeight: 600 }}>
                       {selectedLeave.from}
                     </Typography>
                   </Grid>
@@ -431,7 +427,7 @@ export default function HRLeaves() {
                     <Typography color="text.secondary" variant="body2">
                       End Date
                     </Typography>
-                    <Typography fontWeight={600}>
+                    <Typography sx={{ fontWeight: 600 }}>
                       {selectedLeave.to}
                     </Typography>
                   </Grid>
@@ -441,7 +437,7 @@ export default function HRLeaves() {
                   <Typography color="text.secondary" variant="body2">
                     Duration
                   </Typography>
-                  <Typography fontWeight={600}>
+                  <Typography sx={{ fontWeight: 600 }}>
                     {selectedLeave.days} Days
                   </Typography>
                 </Box>

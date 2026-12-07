@@ -257,17 +257,14 @@ export default function FinanceOvertime() {
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
       >
         <Box>
           <Typography
             variant="h4"
-            fontWeight={800}
             color="#17365D"
-            sx={{ mb: 0.7 }}
+            sx={{ mb: 0.7, fontWeight: 800}}
           >
             Overtime
           </Typography>
@@ -351,15 +348,11 @@ export default function FinanceOvertime() {
             >
               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 2 }}
+                sx={{ mb: 2, justifyContent: "space-between", alignItems: "center"}}
               >
                 <Typography
-                  color="text.secondary"
-                  fontWeight={600}
-                  fontSize={13}
+                  color="text.secondary" sx={{ fontWeight: 600, fontSize: 13 }}
                 >
                   {card.title}
                 </Typography>
@@ -383,11 +376,11 @@ export default function FinanceOvertime() {
 
               <Typography
                 variant="h5"
-                fontWeight={800}
                 color="#17365D"
                 sx={{
                   overflowWrap: "anywhere",
                   fontSize: { xs: 21, sm: 23 },
+                  fontWeight: 800
                 }}
               >
                 {card.value}
@@ -401,13 +394,11 @@ export default function FinanceOvertime() {
       <Paper sx={{ ...panelStyle, p: 2.5, mb: 3 }}>
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "flex-start", sm: "center" }}
           spacing={1}
-          sx={{ mb: 2 }}
+          sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
         >
           <Box>
-            <Typography fontWeight={700} color="#17365D">
+            <Typography sx={{ fontWeight: 700 }} color="#17365D">
               Search & Filters
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -441,13 +432,13 @@ export default function FinanceOvertime() {
             label="Search employee or project"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            InputProps={{
+            slotProps={{ input: {
               startAdornment: (
                 <Search
                   sx={{ color: "text.secondary", mr: 1, fontSize: 20 }}
                 />
               ),
-            }}
+            } }}
           />
 
           <FormControl fullWidth size="small">
@@ -486,7 +477,7 @@ export default function FinanceOvertime() {
       {/* Overtime Sessions Table */}
       <Paper sx={{ ...panelStyle, mb: 3, overflow: "hidden" }}>
         <Box sx={{ p: 2.5 }}>
-          <Typography fontWeight={700} color="#17365D">
+          <Typography sx={{ fontWeight: 700 }} color="#17365D">
             Overtime Sessions
           </Typography>
 
@@ -528,7 +519,7 @@ export default function FinanceOvertime() {
               {loading && (
                 <TableRow>
                   <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
-                    <Stack alignItems="center" spacing={1.5}>
+                    <Stack sx={{ alignItems: "center" }} spacing={1.5}>
                       <CircularProgress size={26} />
 
                       <Typography color="text.secondary" variant="body2">
@@ -566,7 +557,7 @@ export default function FinanceOvertime() {
                 filteredSessions.map((session) => (
                 <TableRow key={session.id} hover>
                   <TableCell>
-                    <Typography fontWeight={600} color="#17365D">
+                    <Typography sx={{ fontWeight: 600 }} color="#17365D">
                       {session.employee}
                     </Typography>
 
@@ -599,7 +590,7 @@ export default function FinanceOvertime() {
                   </TableCell>
 
                   <TableCell>
-                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                       <Button
                         size="small"
                         variant="outlined"
@@ -666,7 +657,7 @@ export default function FinanceOvertime() {
       {/* Employee Overtime Summary */}
       <Paper sx={{ ...panelStyle, overflow: "hidden" }}>
         <Box sx={{ p: 2.5 }}>
-          <Typography fontWeight={700} color="#17365D">
+          <Typography sx={{ fontWeight: 700 }} color="#17365D">
             Employee Overtime Summary
           </Typography>
 
@@ -701,7 +692,7 @@ export default function FinanceOvertime() {
               {employeeTotals.map((employee) => (
                 <TableRow key={employee.employee} hover>
                   <TableCell>
-                    <Typography fontWeight={600}>
+                    <Typography sx={{ fontWeight: 600 }}>
                       {employee.employee}
                     </Typography>
                   </TableCell>
@@ -713,7 +704,7 @@ export default function FinanceOvertime() {
                   </TableCell>
 
                   <TableCell>
-                    <Typography fontWeight={700} color="#16A34A">
+                    <Typography sx={{ fontWeight: 700 }} color="#16A34A">
                       {formatCurrency(employee.amount)}
                     </Typography>
                   </TableCell>
@@ -756,7 +747,7 @@ export default function FinanceOvertime() {
             </DialogTitle>
 
             <DialogContent dividers>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 {selectedSession.employee}
               </Typography>
 
@@ -786,9 +777,7 @@ export default function FinanceOvertime() {
                   <Typography color="text.secondary">{label}</Typography>
 
                   <Typography
-                    fontWeight={600}
-                    textAlign="right"
-                    sx={{ maxWidth: "65%", overflowWrap: "anywhere" }}
+                    sx={{ maxWidth: "65%", overflowWrap: "anywhere", fontWeight: 600, textAlign: "right"}}
                   >
                     {value}
                   </Typography>
@@ -798,11 +787,9 @@ export default function FinanceOvertime() {
               <Divider sx={{ my: 2 }} />
 
               <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+                direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
               >
-                <Typography fontWeight={700}>Current Status</Typography>
+                <Typography sx={{ fontWeight: 700 }}>Current Status</Typography>
 
                 <Chip
                   label={selectedSession.status}

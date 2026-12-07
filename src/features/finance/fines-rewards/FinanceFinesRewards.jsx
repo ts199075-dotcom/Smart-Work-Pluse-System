@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
@@ -566,16 +566,27 @@ export default function FinanceFinesRewards() {
     }
   };
 
+  // One payment per confirmation. The button is disabled while the request is
+  // in flight, but that only happens on the next render, so a fast second click
+  // in the same tick would send a second PUT; this guard closes that gap.
+  const payingRef = useRef(false);
+
   const handleConfirmPay = async () => {
-    if (!confirmFine) return;
+    if (!confirmFine || payingRef.current) return;
 
-    const paid = await payFineForEmployee(
-      confirmFine.employeeId,
-      confirmFine.employee
-    );
+    payingRef.current = true;
 
-    if (paid) {
-      setConfirmFine(null);
+    try {
+      const paid = await payFineForEmployee(
+        confirmFine.employeeId,
+        confirmFine.employee
+      );
+
+      if (paid) {
+        setConfirmFine(null);
+      }
+    } finally {
+      payingRef.current = false;
     }
   };
 
@@ -674,16 +685,13 @@ export default function FinanceFinesRewards() {
       {/* My own attendance cards - GET /api/Card/GetAllCards and PUT /api/Card/settle */}
       <Card elevation={0} sx={{ ...panelStyle, p: 2.25, mb: 3 }}>
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
+          direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
           spacing={2}
-          mb={2}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
             <CardGiftcard fontSize="small" color="primary" />
 
-            <Typography fontSize={16} fontWeight={700}>
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
               My attendance cards
             </Typography>
 
@@ -718,7 +726,7 @@ export default function FinanceFinesRewards() {
         )}
 
         {cardsLoading ? (
-          <Box py={3} display="flex" justifyContent="center">
+          <Box sx={{ py: 3, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={24} />
           </Box>
         ) : cardsError ? (
@@ -726,7 +734,7 @@ export default function FinanceFinesRewards() {
             {cardsError}
           </Alert>
         ) : myCards.length === 0 ? (
-          <Typography fontSize={12} color="text.secondary">
+          <Typography sx={{ fontSize: 12 }} color="text.secondary">
             You have no attendance cards on record.
           </Typography>
         ) : (
@@ -738,14 +746,14 @@ export default function FinanceFinesRewards() {
                 <Stack
                   key={`${card.issuedAt}-${index}`}
                   direction={{ xs: "column", sm: "row" }}
-                  alignItems={{ xs: "flex-start", sm: "center" }}
-                  justifyContent="space-between"
                   spacing={1}
                   sx={{
                     p: 1.5,
                     border: "1px solid",
                     borderColor: "divider",
                     borderRadius: 2,
+                    alignItems: { xs: "flex-start", sm: "center" },
+                    justifyContent: "space-between"
                   }}
                 >
                   <Chip
@@ -761,15 +769,15 @@ export default function FinanceFinesRewards() {
                     }}
                   />
 
-                  <Typography fontSize={12} color="text.secondary">
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
                     {card.source || "Attendance"}
                   </Typography>
 
-                  <Typography fontSize={12}>
+                  <Typography sx={{ fontSize: 12 }}>
                     {formatDate(card.issuedAt, "—")}
                   </Typography>
 
-                  <Typography fontSize={12} fontWeight={600}>
+                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                     {getCardStatusLabel(card.status)}
                   </Typography>
                 </Stack>
@@ -793,7 +801,7 @@ export default function FinanceFinesRewards() {
         <DialogTitle>Settle your cards?</DialogTitle>
 
         <DialogContent>
-          <Typography fontSize={13} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             This marks every active attendance card on your record as settled.
             It does not pay or cancel a fine.
           </Typography>
@@ -854,16 +862,12 @@ export default function FinanceFinesRewards() {
             >
               <Stack
                 direction="row"
-                justifyContent="space-between"
-                alignItems="center"
                 spacing={1}
-                sx={{ mb: 2 }}
+                sx={{ mb: 2, justifyContent: "space-between", alignItems: "center"}}
               >
                 <Box sx={{ minWidth: 0 }}>
                   <Typography
-                    color="text.secondary"
-                    fontWeight={600}
-                    fontSize={13}
+                    color="text.secondary" sx={{ fontWeight: 600, fontSize: 13 }}
                   >
                     {card.title}
                   </Typography>
@@ -901,11 +905,11 @@ export default function FinanceFinesRewards() {
 
               <Typography
                 variant="h5"
-                fontWeight={800}
                 color="#17365D"
                 sx={{
                   fontSize: { xs: 20, sm: 22 },
                   overflowWrap: "anywhere",
+                  fontWeight: 800
                 }}
               >
                 {isLoadingCard(card) ? "..." : summaryValues[card.key]}
@@ -990,13 +994,11 @@ export default function FinanceFinesRewards() {
         <Box sx={{ p: 2.5 }}>
           <Stack
             direction={{ xs: "column", sm: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
             spacing={2}
-            sx={{ mb: 2 }}
+            sx={{ mb: 2, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}
           >
             <Box>
-              <Typography fontWeight={700} color="#17365D">
+              <Typography sx={{ fontWeight: 700 }} color="#17365D">
                 {activeTab === "fines" ? "Fine Records" : "Reward Records"}
               </Typography>
 
@@ -1062,11 +1064,11 @@ export default function FinanceFinesRewards() {
               placeholder="Search employee..."
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              InputProps={{
+              slotProps={{ input: {
                 startAdornment: (
                   <Search sx={{ color: "text.secondary", mr: 1 }} />
                 ),
-              }}
+              } }}
             />
 
             {activeTab === "fines" && (
@@ -1126,7 +1128,7 @@ export default function FinanceFinesRewards() {
                   {finesLoading && (
                     <TableRow>
                       <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
-                        <Stack alignItems="center" spacing={1.5}>
+                        <Stack sx={{ alignItems: "center" }} spacing={1.5}>
                           <CircularProgress size={26} />
 
                           <Typography color="text.secondary" variant="body2">
@@ -1164,15 +1166,13 @@ export default function FinanceFinesRewards() {
                     filteredFines.map((item) => (
                       <TableRow key={item.id} hover>
                         <TableCell>
-                          <Typography fontWeight={600} color="#17365D">
+                          <Typography sx={{ fontWeight: 600 }} color="#17365D">
                             {item.employee}
                           </Typography>
 
                           {item.status === "Unpaid" && item.blocksCheckIn && (
                             <Typography
-                              fontSize={11}
-                              fontWeight={600}
-                              sx={{ color: "#B45309", mt: 0.25 }}
+                              sx={{ color: "#B45309", mt: 0.25, fontSize: 11, fontWeight: 600}}
                             >
                               Blocks check-in
                             </Typography>
@@ -1198,11 +1198,11 @@ export default function FinanceFinesRewards() {
                             display: { xs: "none", lg: "table-cell" },
                           }}
                         >
-                          <Typography fontSize={13} color="#17365D">
+                          <Typography sx={{ fontSize: 13 }} color="#17365D">
                             {item.date}
                           </Typography>
 
-                          <Typography fontSize={11} color="text.secondary">
+                          <Typography sx={{ fontSize: 11 }} color="text.secondary">
                             Due {item.dueDate}
                           </Typography>
                         </TableCell>
@@ -1290,7 +1290,7 @@ export default function FinanceFinesRewards() {
                 >
                   <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                     <EmojiEventsOutlined fontSize="small" sx={{ color: "#B45309" }} />
-                    <Typography fontWeight={700} color="#17365D">
+                    <Typography sx={{ fontWeight: 700 }} color="#17365D">
                       Green card leaderboard
                     </Typography>
                   </Stack>
@@ -1350,16 +1350,16 @@ export default function FinanceFinesRewards() {
                               bgcolor: entry.rank === 1 ? "#FEF3C7" : "#E2E8F0",
                             }}
                           />
-                          <Typography fontSize={13} fontWeight={600} color="#17365D">
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }} color="#17365D">
                             {entry.employeeName}
                           </Typography>
                         </Stack>
 
                         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-                          <Typography fontSize={12} color="text.secondary">
+                          <Typography sx={{ fontSize: 12 }} color="text.secondary">
                             {entry.netActiveGreenCards ?? 0} green card(s)
                           </Typography>
-                          <Typography fontSize={13} fontWeight={700} color="success.main">
+                          <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="success.main">
                             {formatCurrency(entry.totalRewardsEarned)}
                           </Typography>
                         </Stack>
@@ -1372,11 +1372,9 @@ export default function FinanceFinesRewards() {
               <Box sx={{ p: 2.5, pb: 0 }}>
                 <Stack
                   direction={{ xs: "column", sm: "row" }}
-                 
-                  alignItems={{ xs: "stretch", sm: "center" }}
-                  spacing={1.5} sx={{ justifyContent: "space-between" }}>
+                  spacing={1.5} sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }}}>
                   <Box>
-                    <Typography fontWeight={700} color="#17365D">
+                    <Typography sx={{ fontWeight: 700 }} color="#17365D">
                       Reward records
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
@@ -1433,7 +1431,7 @@ export default function FinanceFinesRewards() {
                   {rewardsLoading && (
                     <TableRow>
                       <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
-                        <Stack alignItems="center" spacing={1.5}>
+                        <Stack sx={{ alignItems: "center" }} spacing={1.5}>
                           <CircularProgress size={26} />
 
                           <Typography color="text.secondary" variant="body2">
@@ -1471,13 +1469,13 @@ export default function FinanceFinesRewards() {
                     filteredRewards.map((item) => (
                     <TableRow key={item.id} hover>
                       <TableCell>
-                        <Typography fontWeight={600} color="#17365D">
+                        <Typography sx={{ fontWeight: 600 }} color="#17365D">
                           {item.employee}
                         </Typography>
                       </TableCell>
 
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        <Typography fontWeight={700} color="success.main">
+                        <Typography sx={{ fontWeight: 700 }} color="success.main">
                           {formatCurrency(item.amount)}
                         </Typography>
                       </TableCell>
@@ -1563,7 +1561,7 @@ export default function FinanceFinesRewards() {
 
         <DialogContent dividers>
           {rewardDetailsLoading && (
-            <Stack alignItems="center" spacing={1.5} sx={{ py: 2 }}>
+            <Stack spacing={1.5} sx={{ py: 2, alignItems: "center"}}>
               <CircularProgress size={22} />
               <Typography variant="body2" color="text.secondary">
                 Loading the reward...
@@ -1592,10 +1590,10 @@ export default function FinanceFinesRewards() {
                   key={label}
                   sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
                 >
-                  <Typography fontSize={13} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {label}
                   </Typography>
-                  <Typography fontSize={13} fontWeight={600} textAlign="right">
+                  <Typography sx={{ fontSize: 13, fontWeight: 600, textAlign: "right" }}>
                     {value}
                   </Typography>
                 </Box>
@@ -1626,7 +1624,7 @@ export default function FinanceFinesRewards() {
         </DialogTitle>
 
         <DialogContent dividers>
-          <Typography fontSize={13} color="text.secondary" sx={{ mb: 2 }}>
+          <Typography color="text.secondary" sx={{ mb: 2, fontSize: 13}}>
             PUT /api/Finance/PaidFine/{"{userid}"} marks this employee&apos;s
             first unpaid fine as paid. If they have more than one unpaid fine,
             an older one is cleared before this row, so pay again to clear the
@@ -1641,20 +1639,19 @@ export default function FinanceFinesRewards() {
               bgcolor: "#F8FAFC",
             }}
           >
-            <Stack direction="row" justifyContent="space-between" spacing={2}>
-              <Typography fontSize={14} fontWeight={700} color="#17365D">
+            <Stack direction="row" sx={{ justifyContent: "space-between" }} spacing={2}>
+              <Typography sx={{ fontSize: 14, fontWeight: 700 }} color="#17365D">
                 {confirmFine?.employee || "—"}
               </Typography>
 
-              <Typography fontSize={14} fontWeight={800} color="#B45309">
+              <Typography sx={{ fontSize: 14, fontWeight: 800 }} color="#B45309">
                 {formatCurrency(confirmFine?.amount || 0)}
               </Typography>
             </Stack>
 
             <Typography
-              fontSize={11.5}
               color="text.secondary"
-              sx={{ mt: 0.75 }}
+              sx={{ mt: 0.75, fontSize: 11.5}}
             >
               {confirmFine?.type} · Due {confirmFine?.dueDate} · Employee id{" "}
               {String(confirmFine?.employeeId || "").slice(0, 8)}...
@@ -1662,9 +1659,7 @@ export default function FinanceFinesRewards() {
 
             {confirmFine?.blocksCheckIn && (
               <Typography
-                fontSize={11.5}
-                fontWeight={600}
-                sx={{ color: "#B45309", mt: 0.5 }}
+                sx={{ color: "#B45309", mt: 0.5, fontSize: 11.5, fontWeight: 600}}
               >
                 This fine blocks check-in until it is paid.
               </Typography>

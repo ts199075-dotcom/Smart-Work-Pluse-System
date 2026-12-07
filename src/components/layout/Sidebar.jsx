@@ -102,7 +102,7 @@ function Sidebar({
           sx={{ fontSize: 30, mr: 1.2, color: "#FFFFFF" }}
         />
 
-        <Typography fontSize={17} fontWeight={700}>
+        <Typography sx={{ fontSize: 17, fontWeight: 700 }}>
           Smart WorkSpace
         </Typography>
       </Box>
@@ -116,16 +116,13 @@ function Sidebar({
           mb: 3,
         }}
       >
-        <Typography
-          fontSize={10}
+        <Typography sx={{ fontSize: 10, fontWeight: 600, mb: 0.5 }}
           color="rgba(255,255,255,0.65)"
-          fontWeight={600}
-          mb={0.5}
         >
           SIGNED IN AS
         </Typography>
 
-        <Typography fontSize={13} fontWeight={600}>
+        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
           {roleLabels[role] || "Employee"}
         </Typography>
       </Box>
@@ -176,7 +173,7 @@ function Sidebar({
 
               <ListItemText
                 primary={
-                  <Typography fontSize={13} fontWeight={500}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
                     {item.label}
                   </Typography>
                 }

@@ -307,7 +307,7 @@ function TeamLeaderProjectDetails() {
             border: "1px solid #E2E8F0",
           }}
         >
-          <Typography variant="h5" fontWeight={700} color="#17365D">
+          <Typography variant="h5" sx={{ fontWeight: 700 }} color="#17365D">
             {!error || /not found/i.test(error)
               ? "Project Not Found"
               : "Could Not Load Project"}
@@ -403,10 +403,8 @@ function TeamLeaderProjectDetails() {
       {/* Project Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography variant="h4" sx={{ color: "#17365D", mb: 1 }}>
@@ -439,7 +437,7 @@ function TeamLeaderProjectDetails() {
           border: "1px solid #E2E8F0",
         }}
       >
-        <Typography variant="h6" fontWeight={700} color="#17365D">
+        <Typography variant="h6" sx={{ fontWeight: 700 }} color="#17365D">
           Project Overview
         </Typography>
 
@@ -486,7 +484,7 @@ function TeamLeaderProjectDetails() {
             },
           ].map((item) => (
             <Box key={item.title}>
-              <Stack direction="row" alignItems="center" spacing={1}>
+              <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
                 <Box sx={{ color: "#2563EB", display: "flex" }}>
                   {item.icon}
                 </Box>
@@ -496,7 +494,7 @@ function TeamLeaderProjectDetails() {
                 </Typography>
               </Stack>
 
-              <Typography fontWeight={700} sx={{ mt: 1, color: "#17365D" }}>
+              <Typography sx={{ mt: 1, color: "#17365D", fontWeight: 700}}>
                 {item.value}
               </Typography>
             </Box>
@@ -522,15 +520,14 @@ function TeamLeaderProjectDetails() {
             border: "1px solid #E2E8F0",
           }}
         >
-          <Typography variant="h6" fontWeight={700} color="#17365D">
+          <Typography variant="h6" sx={{ fontWeight: 700 }} color="#17365D">
             Project Progress
           </Typography>
 
           <Typography
             variant="h3"
-            fontWeight={700}
             color="#2563EB"
-            sx={{ mt: 2 }}
+            sx={{ mt: 2, fontWeight: 700}}
           >
             {projectProgress}%
           </Typography>
@@ -566,15 +563,13 @@ function TeamLeaderProjectDetails() {
           }}
         >
           <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
+            direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}
             spacing={1}
           >
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
               <GroupsRounded sx={{ color: "#2563EB" }} />
 
-              <Typography variant="h6" fontWeight={700} color="#17365D">
+              <Typography variant="h6" sx={{ fontWeight: 700 }} color="#17365D">
                 Project Team
               </Typography>
             </Stack>
@@ -599,7 +594,7 @@ function TeamLeaderProjectDetails() {
           </Typography>
 
           {/* Project Leader */}
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <Avatar
               sx={{
                 width: 45,
@@ -612,7 +607,7 @@ function TeamLeaderProjectDetails() {
             </Avatar>
 
             <Box>
-              <Typography fontWeight={600}>
+              <Typography sx={{ fontWeight: 600 }}>
                 {leaderName}
               </Typography>
 
@@ -656,7 +651,7 @@ function TeamLeaderProjectDetails() {
         }}
       >
         <Box sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight={700} color="#17365D">
+          <Typography variant="h6" sx={{ fontWeight: 700 }} color="#17365D">
             Project Tasks
           </Typography>
 
@@ -727,7 +722,7 @@ function TeamLeaderProjectDetails() {
                 return (
                   <TableRow key={taskId}>
                     <TableCell>
-                      <Typography fontWeight={600} color="#17365D">
+                      <Typography sx={{ fontWeight: 600 }} color="#17365D">
                         {taskName}
                       </Typography>
                     </TableCell>
@@ -752,7 +747,7 @@ function TeamLeaderProjectDetails() {
 
                     <TableCell sx={{ minWidth: 130 }}>
                       <Stack spacing={0.5}>
-                        <Typography variant="caption" fontWeight={600}>
+                        <Typography variant="caption" sx={{ fontWeight: 600 }}>
                           {taskProgress}%
                         </Typography>
 
@@ -793,7 +788,7 @@ function TeamLeaderProjectDetails() {
           border: "1px solid #E2E8F0",
         }}
       >
-        <Typography variant="h6" fontWeight={700} color="#17365D">
+        <Typography variant="h6" sx={{ fontWeight: 700 }} color="#17365D">
           Recent Activity
         </Typography>
 
@@ -809,11 +804,11 @@ function TeamLeaderProjectDetails() {
         onClose={() => setManageTeamOpen(false)}
         fullWidth
         maxWidth="sm"
-        PaperProps={{
+        slotProps={{ paper: {
           sx: {
             borderRadius: 3,
           },
-        }}
+        } }}
       >
         <DialogTitle
           sx={{
@@ -824,7 +819,7 @@ function TeamLeaderProjectDetails() {
             fontWeight: 700,
           }}
         >
-          <Stack direction="row" alignItems="center" spacing={1}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
             <GroupsRounded color="primary" />
             <span>Manage Project Team</span>
           </Stack>
@@ -840,7 +835,7 @@ function TeamLeaderProjectDetails() {
         <Divider />
 
         <DialogContent sx={{ pt: 3 }}>
-          <Typography fontWeight={700} color="#17365D" sx={{ mb: 1.5 }}>
+          <Typography color="#17365D" sx={{ mb: 1.5, fontWeight: 700}}>
             Current Team Members
           </Typography>
 
@@ -872,7 +867,7 @@ function TeamLeaderProjectDetails() {
                     backgroundColor: "#FFFFFF",
                   }}
                 >
-                  <Stack direction="row" alignItems="center" spacing={1.5}>
+                  <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
                     <Box
                       sx={{
                         width: 34,
@@ -896,7 +891,7 @@ function TeamLeaderProjectDetails() {
                     </Box>
 
                     <Box>
-                      <Typography fontWeight={600} color="#17365D" fontSize={14}>
+                      <Typography sx={{ fontWeight: 600, fontSize: 14 }} color="#17365D">
                         {member.fullName || member.employeeId}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -937,7 +932,7 @@ function TeamLeaderProjectDetails() {
                 }}
               />
 
-              <Typography color="text.secondary" fontWeight={600}>
+              <Typography color="text.secondary" sx={{ fontWeight: 600 }}>
                 No team members on this project yet.
               </Typography>
 
@@ -951,13 +946,11 @@ function TeamLeaderProjectDetails() {
           <Divider sx={{ my: 3 }} />
 
           <Stack
-            direction="row"
-            alignItems="center"
-            justifyContent="space-between"
+            direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}
             spacing={2}
           >
             <Box>
-              <Typography fontWeight={700} color="#17365D">
+              <Typography sx={{ fontWeight: 700 }} color="#17365D">
                 Add Team Member
               </Typography>
 
@@ -1002,9 +995,8 @@ function TeamLeaderProjectDetails() {
           {/* Reserved UI action for removing members once real member data is available */}
           <Stack
             direction="row"
-            alignItems="center"
             spacing={1}
-            sx={{ mt: 2 }}
+            sx={{ mt: 2, alignItems: "center"}}
           >
             <Tooltip title="No remove-member endpoint exists: reassign the member's tasks instead">
               <span>

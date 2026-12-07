@@ -137,24 +137,19 @@ function ChartCard({
       }}
     >
       <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="flex-start"
+        direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}
         spacing={1}
       >
         <Box>
-          <Typography
-            fontWeight={700}
+          <Typography sx={{ fontWeight: 700, fontSize: 16 }}
             color="#17365D"
-            fontSize={16}
           >
             {title}
           </Typography>
 
           <Typography
             color="text.secondary"
-            fontSize={12}
-            sx={{ mt: 0.5 }}
+            sx={{ mt: 0.5, fontSize: 12}}
           >
             {subtitle}
           </Typography>
@@ -186,7 +181,6 @@ function ProjectRow({ project }) {
   return (
     <Stack
       direction="row"
-      alignItems="center"
       sx={{
         py: 2,
         px: 1,
@@ -196,12 +190,11 @@ function ProjectRow({ project }) {
         "&:hover": {
           bgcolor: "#F8FAFC",
         },
+        alignItems: "center"
       }}
     >
       <Box sx={{ width: "27%", pr: 1 }}>
-        <Typography
-          fontSize={13}
-          fontWeight={600}
+        <Typography sx={{ fontSize: 13, fontWeight: 600 }}
           noWrap
         >
           {project.name}
@@ -209,12 +202,10 @@ function ProjectRow({ project }) {
 
         <Stack
           direction="row"
-          alignItems="center"
           spacing={0.5}
-          sx={{ mt: 0.5 }}
+          sx={{ mt: 0.5, alignItems: "center"}}
         >
-          <Typography
-            fontSize={10}
+          <Typography sx={{ fontSize: 10 }}
             color="text.secondary"
             noWrap
           >
@@ -237,8 +228,7 @@ function ProjectRow({ project }) {
       </Box>
 
       <Box sx={{ width: "20%", pr: 1 }}>
-        <Typography
-          fontSize={12}
+        <Typography sx={{ fontSize: 12 }}
           color="text.secondary"
           noWrap
         >
@@ -247,8 +237,7 @@ function ProjectRow({ project }) {
       </Box>
 
       <Box sx={{ width: "15%" }}>
-        <Typography
-          fontSize={12}
+        <Typography sx={{ fontSize: 12 }}
           color="text.secondary"
         >
           {project.memberCount ?? "—"}
@@ -270,8 +259,7 @@ function ProjectRow({ project }) {
 
       <Box sx={{ width: "20%", pr: 1 }}>
         <Stack
-          direction="row"
-          alignItems="center"
+          direction="row" sx={{ alignItems: "center" }}
           spacing={1}
         >
           <LinearProgress
@@ -286,9 +274,7 @@ function ProjectRow({ project }) {
             }}
           />
 
-          <Typography
-            fontSize={11}
-            fontWeight={700}
+          <Typography sx={{ fontSize: 11, fontWeight: 700 }}
           >
             {progress}%
           </Typography>
@@ -600,19 +586,17 @@ export default function AdminDashboard() {
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 3 }}
+        sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
           <Typography
             variant="h4"
-            fontWeight={800}
             color="#17365D"
             sx={{
               fontSize: { xs: 24, md: 30 },
               letterSpacing: "-0.5px",
+              fontWeight: 800
             }}
           >
             Company Overview
@@ -620,14 +604,13 @@ export default function AdminDashboard() {
 
           <Typography
             color="text.secondary"
-            fontSize={14}
-            sx={{ mt: 0.7 }}
+            sx={{ mt: 0.7, fontSize: 14}}
           >
             Monitor company performance and overall progress.
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1.5} alignItems="center">
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           <Chip
             label="Admin Dashboard"
             color="primary"
@@ -814,19 +797,14 @@ export default function AdminDashboard() {
               }}
             >
               <Box sx={{ textAlign: "center" }}>
-                <Typography
-                  fontSize={25}
-                  fontWeight={800}
+                <Typography sx={{ fontSize: 25, fontWeight: 800, lineHeight: 1.2 }}
                   color="#17365D"
-                  lineHeight={1.2}
                 >
                   {totalProjects}
                 </Typography>
 
-                <Typography
-                  fontSize={10}
+                <Typography sx={{ fontSize: 10, fontWeight: 600 }}
                   color="text.secondary"
-                  fontWeight={600}
                 >
                   Projects
                 </Typography>
@@ -1060,20 +1038,15 @@ export default function AdminDashboard() {
                       <Box key={project.id}>
                         <Stack
                           direction="row"
-                          justifyContent="space-between"
-                          alignItems="center"
                           spacing={1}
-                          sx={{ mb: 0.8 }}
+                          sx={{ mb: 0.8, justifyContent: "space-between", alignItems: "center"}}
                         >
                           <Stack
                             direction="row"
-                            alignItems="center"
                             spacing={0.7}
-                            sx={{ minWidth: 0 }}
+                            sx={{ minWidth: 0, alignItems: "center"}}
                           >
-                            <Typography
-                              fontSize={13}
-                              fontWeight={600}
+                            <Typography sx={{ fontSize: 13, fontWeight: 600 }}
                               noWrap
                             >
                               {project.name}
@@ -1090,9 +1063,7 @@ export default function AdminDashboard() {
                             )}
                           </Stack>
 
-                          <Typography
-                            fontSize={13}
-                            fontWeight={700}
+                          <Typography sx={{ fontSize: 13, fontWeight: 700 }}
                             color={
                               overdue
                                 ? "#DC2626"
@@ -1122,9 +1093,8 @@ export default function AdminDashboard() {
 
                         {overdue && (
                           <Typography
-                            fontSize={10}
                             color="error.main"
-                            sx={{ mt: 0.5 }}
+                            sx={{ mt: 0.5, fontSize: 10}}
                           >
                             Deadline has passed
                           </Typography>
@@ -1154,24 +1124,19 @@ export default function AdminDashboard() {
       >
         <Stack
           direction={{ xs: "column", md: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", md: "center" }}
           spacing={2}
-          sx={{ mb: 2.5 }}
+          sx={{ mb: 2.5, justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }}}
         >
           <Box>
-            <Typography
-              fontWeight={700}
+            <Typography sx={{ fontWeight: 700, fontSize: 17 }}
               color="#17365D"
-              fontSize={17}
             >
               Projects Overview
             </Typography>
 
             <Typography
               color="text.secondary"
-              fontSize={12}
-              sx={{ mt: 0.5 }}
+              sx={{ mt: 0.5, fontSize: 12}}
             >
               Track and monitor projects across the company.
             </Typography>
@@ -1196,7 +1161,7 @@ export default function AdminDashboard() {
                   fontSize: 13,
                 },
               }}
-              InputProps={{
+              slotProps={{ input: {
                 startAdornment: (
                   <InputAdornment position="start">
                     <SearchRounded
@@ -1205,7 +1170,7 @@ export default function AdminDashboard() {
                     />
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             <TextField
@@ -1245,12 +1210,9 @@ export default function AdminDashboard() {
 
         <Stack
           direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          sx={{ mb: 1.5 }}
+          sx={{ mb: 1.5, justifyContent: "space-between", alignItems: "center"}}
         >
-          <Typography
-            fontSize={12}
+          <Typography sx={{ fontSize: 12 }}
             color="text.secondary"
           >
             Showing {filteredProjects.length} of{" "}
@@ -1289,8 +1251,6 @@ export default function AdminDashboard() {
                 ].map((heading, index) => (
                   <Typography
                     key={heading}
-                    fontSize={12}
-                    fontWeight={700}
                     color="text.secondary"
                     sx={{
                       width: [
@@ -1300,6 +1260,8 @@ export default function AdminDashboard() {
                         "18%",
                         "20%",
                       ][index],
+                      fontSize: 12,
+                      fontWeight: 700
                     }}
                   >
                     {heading}
@@ -1347,23 +1309,18 @@ export default function AdminDashboard() {
           }}
         >
           <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
+            direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
           >
             <Box>
-              <Typography
-                fontWeight={700}
+              <Typography sx={{ fontWeight: 700, fontSize: 17 }}
                 color="#17365D"
-                fontSize={17}
               >
                 Recent Company Activities
               </Typography>
 
               <Typography
                 color="text.secondary"
-                fontSize={12}
-                sx={{ mt: 0.5 }}
+                sx={{ mt: 0.5, fontSize: 12}}
               >
                 Latest updates from company projects.
               </Typography>
@@ -1387,8 +1344,7 @@ export default function AdminDashboard() {
                 <Stack
                   key={`${activity.projectName}-${activity.id}-${index}`}
                   direction="row"
-                  spacing={1.5}
-                  alignItems="flex-start"
+                  spacing={1.5} sx={{ alignItems: "flex-start" }}
                 >
                   <Avatar
                     sx={{
@@ -1401,18 +1357,15 @@ export default function AdminDashboard() {
                     <EventNoteOutlined fontSize="small" />
                   </Avatar>
 
-                  <Box flex={1} minWidth={0}>
-                    <Typography
-                      fontSize={13}
-                      fontWeight={600}
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }}
                     >
                       {activity.title}
                     </Typography>
 
                     <Typography
-                      fontSize={12}
                       color="text.secondary"
-                      sx={{ mt: 0.3 }}
+                      sx={{ mt: 0.3, fontSize: 12}}
                     >
                       {activity.userName} ·{" "}
                       {activity.projectName}
@@ -1421,8 +1374,7 @@ export default function AdminDashboard() {
                     <Stack
                       direction="row"
                       spacing={0.5}
-                      alignItems="center"
-                      sx={{ mt: 0.7 }}
+                      sx={{ mt: 0.7, alignItems: "center"}}
                     >
                       <AccessTimeRounded
                         sx={{
@@ -1431,8 +1383,7 @@ export default function AdminDashboard() {
                         }}
                       />
 
-                      <Typography
-                        fontSize={11}
+                      <Typography sx={{ fontSize: 11 }}
                         color="text.disabled"
                       >
                         {formatDate(activity.date)}
@@ -1457,18 +1408,15 @@ export default function AdminDashboard() {
             border: "1px solid #E8EDF5",
           }}
         >
-          <Typography
-            fontWeight={700}
+          <Typography sx={{ fontWeight: 700, fontSize: 17 }}
             color="#17365D"
-            fontSize={17}
           >
             Company Overview
           </Typography>
 
           <Typography
             color="text.secondary"
-            fontSize={12}
-            sx={{ mt: 0.5 }}
+            sx={{ mt: 0.5, fontSize: 12}}
           >
             Current workforce and project summary.
           </Typography>
@@ -1541,14 +1489,11 @@ function OverviewItem({
 }) {
   return (
     <Stack
-      direction="row"
-      justifyContent="space-between"
-      alignItems="center"
+      direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
     >
       <Stack
         direction="row"
-        spacing={1.2}
-        alignItems="center"
+        spacing={1.2} sx={{ alignItems: "center" }}
       >
         <Avatar
           sx={{
@@ -1561,18 +1506,14 @@ function OverviewItem({
           {icon}
         </Avatar>
 
-        <Typography
-          fontSize={13}
-          fontWeight={500}
+        <Typography sx={{ fontSize: 13, fontWeight: 500 }}
         >
           {title}
         </Typography>
       </Stack>
 
-      <Typography
-        fontWeight={800}
+      <Typography sx={{ fontWeight: 800, fontSize: 15 }}
         color="#17365D"
-        fontSize={15}
       >
         {formatNumber(value)}
       </Typography>
@@ -1605,7 +1546,7 @@ function EmptyState({ message }) {
         }}
       />
 
-      <Typography fontSize={13}>
+      <Typography sx={{ fontSize: 13 }}>
         {message}
       </Typography>
     </Box>

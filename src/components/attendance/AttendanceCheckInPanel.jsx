@@ -155,18 +155,15 @@ export default function AttendanceCheckInPanel({
       }}
     >
       <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
+        direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         spacing={2}
-        mb={3}
       >
         <Box>
-          <Typography variant="h5" fontWeight={700}>
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
             {title}
           </Typography>
 
-          <Typography color="text.secondary" fontSize={13} mt={0.5}>
+          <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.5 }}>
             {subtitle}
           </Typography>
         </Box>
@@ -208,32 +205,32 @@ export default function AttendanceCheckInPanel({
           gap: 2,
         }}
       >
-        <Box p={2.5} borderRadius={2} bgcolor="#F0FDF4">
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "#F0FDF4" }}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <LoginRounded sx={{ color: "#16A34A", fontSize: 28 }} />
 
             <Box>
-              <Typography color="text.secondary" fontSize={12}>
+              <Typography color="text.secondary" sx={{ fontSize: 12 }}>
                 Check In Time
               </Typography>
 
-              <Typography variant="h5" fontWeight={700}>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {formatTime(todayRecord?.checkInTime)}
               </Typography>
             </Box>
           </Stack>
         </Box>
 
-        <Box p={2.5} borderRadius={2} bgcolor="#EFF6FF">
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+        <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "#EFF6FF" }}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <LogoutRounded sx={{ color: "#2563EB", fontSize: 28 }} />
 
             <Box>
-              <Typography color="text.secondary" fontSize={12}>
+              <Typography color="text.secondary" sx={{ fontSize: 12 }}>
                 Check Out Time
               </Typography>
 
-              <Typography variant="h5" fontWeight={700}>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {formatTime(todayRecord?.checkOutTime)}
               </Typography>
             </Box>
@@ -241,7 +238,7 @@ export default function AttendanceCheckInPanel({
         </Box>
       </Box>
 
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} mt={3}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 3 }}>
         <Button
           fullWidth
           variant="contained"

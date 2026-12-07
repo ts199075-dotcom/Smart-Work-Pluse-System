@@ -502,7 +502,7 @@ function TeamLeaderAttendance() {
         }}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700}>
+          <Typography variant="h4" sx={{ fontWeight: 700 }}>
             My Attendance
           </Typography>
 
@@ -511,7 +511,7 @@ function TeamLeaderAttendance() {
           </Typography>
         </Box>
 
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <IconButton
             onClick={handlePreviousMonth}
             aria-label="Previous month"
@@ -596,9 +596,9 @@ function TeamLeaderAttendance() {
           </Avatar>
 
           <Box>
-            <Typography fontWeight={700}>{employeeName}</Typography>
+            <Typography sx={{ fontWeight: 700 }}>{employeeName}</Typography>
 
-            <Typography color="text.secondary" fontSize={13}>
+            <Typography color="text.secondary" sx={{ fontSize: 13 }}>
               {employeeRole}
               {user?.email ? ` · ${user.email}` : ""}
             </Typography>
@@ -673,11 +673,11 @@ function TeamLeaderAttendance() {
             }}
           >
             <Box sx={{ width: "100%" }}>
-              <Typography color="text.secondary" fontSize={13} fontWeight={500}>
+              <Typography color="text.secondary" sx={{ fontSize: 13, fontWeight: 500 }}>
                 Attendance Rate
               </Typography>
 
-              <Typography variant="h4" fontWeight={700} sx={{ mt: 1 }}>
+              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700}}>
                 {summary.attendanceRate}%
               </Typography>
 
@@ -696,7 +696,7 @@ function TeamLeaderAttendance() {
                 }}
               />
 
-              <Typography color="text.secondary" fontSize={12} sx={{ mt: 1 }}>
+              <Typography color="text.secondary" sx={{ mt: 1, fontSize: 12}}>
                 Based on recorded attendance
               </Typography>
             </Box>
@@ -715,7 +715,7 @@ function TeamLeaderAttendance() {
           borderRadius: 3,
         }}
       >
-        <Typography fontWeight={700} sx={{ mb: 2 }}>
+        <Typography sx={{ mb: 2, fontWeight: 700}}>
           Attendance Time Rules
         </Typography>
 
@@ -731,11 +731,11 @@ function TeamLeaderAttendance() {
             />
 
             <Box sx={{ flexGrow: 1 }}>
-              <Typography fontSize={13} fontWeight={600}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                 Before 8:00 AM
               </Typography>
 
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Early arrival.
               </Typography>
             </Box>
@@ -758,11 +758,11 @@ function TeamLeaderAttendance() {
             />
 
             <Box sx={{ flexGrow: 1 }}>
-              <Typography fontSize={13} fontWeight={600}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                 8:00 AM – 9:00 AM
               </Typography>
 
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Allowed arrival window with a 1:1 offset.
               </Typography>
             </Box>
@@ -785,11 +785,11 @@ function TeamLeaderAttendance() {
             />
 
             <Box sx={{ flexGrow: 1 }}>
-              <Typography fontSize={13} fontWeight={600}>
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                 After 9:00 AM
               </Typography>
 
-              <Typography fontSize={12} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 Late arrival. The late status is not cancelled.
               </Typography>
             </Box>
@@ -823,11 +823,11 @@ function TeamLeaderAttendance() {
             }}
           >
             <Box>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 Attendance History
               </Typography>
 
-              <Typography color="text.secondary" fontSize={13} sx={{ mt: 0.5 }}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13}}>
                 Your daily attendance records for {getMonthLabel(selectedMonthDate)}.
               </Typography>
             </Box>
@@ -900,29 +900,29 @@ function TeamLeaderAttendance() {
                 filteredRecords.map((record) => (
                   <TableRow key={record.id} hover>
                     <TableCell>
-                      <Typography fontSize={13} fontWeight={600}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                         {record.date}
                       </Typography>
 
-                      <Typography fontSize={11} color="text.secondary">
+                      <Typography sx={{ fontSize: 11 }} color="text.secondary">
                         {record.day}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13}>
+                      <Typography sx={{ fontSize: 13 }}>
                         {record.checkIn}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13}>
+                      <Typography sx={{ fontSize: 13 }}>
                         {record.checkOut}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13} fontWeight={600}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                         {record.hours}
                       </Typography>
                     </TableCell>
@@ -936,13 +936,13 @@ function TeamLeaderAttendance() {
                 <TableRow>
                   <TableCell colSpan={5}>
                     <Box sx={{ py: 5, textAlign: "center" }}>
-                      <Typography fontWeight={600}>
+                      <Typography sx={{ fontWeight: 600 }}>
                         {loading
                           ? "Loading attendance records..."
                           : "No attendance records found"}
                       </Typography>
 
-                      <Typography color="text.secondary" fontSize={13}>
+                      <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                         Try selecting another month or status.
                       </Typography>
                     </Box>
@@ -954,7 +954,7 @@ function TeamLeaderAttendance() {
         </TableContainer>
 
         <Box sx={{ p: 2, backgroundColor: "#FAFBFC" }}>
-          <Typography fontSize={12} color="text.secondary">
+          <Typography sx={{ fontSize: 12 }} color="text.secondary">
             Showing {filteredRecords.length} of {monthRecords.length} records
           </Typography>
         </Box>

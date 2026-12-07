@@ -100,7 +100,7 @@ const Login = () => {
           </Box>
 
           {/* Heading */}
-          <Box textAlign="center" mb={4}>
+          <Box sx={{ textAlign: "center", mb: 4 }}>
             <Typography
               variant="h4"
               sx={{
@@ -128,8 +128,7 @@ const Login = () => {
           <Box component="form" onSubmit={handleSubmit}>
             <Typography
               variant="body2"
-              fontWeight={600}
-              sx={{ mb: 1, color: "#172B4D" }}
+              sx={{ mb: 1, color: "#172B4D", fontWeight: 600}}
             >
               Email Address
             </Typography>
@@ -147,8 +146,7 @@ const Login = () => {
 
             <Typography
               variant="body2"
-              fontWeight={600}
-              sx={{ mb: 1, color: "#172B4D" }}
+              sx={{ mb: 1, color: "#172B4D", fontWeight: 600}}
             >
               Password
             </Typography>
@@ -162,7 +160,7 @@ const Login = () => {
               required
               autoComplete="current-password"
               sx={{ mb: 2 }}
-              InputProps={{
+              slotProps={{ input: {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
@@ -174,7 +172,7 @@ const Login = () => {
                     </IconButton>
                   </InputAdornment>
                 ),
-              }}
+              } }}
             />
 
             {/* Remember Me */}
@@ -226,9 +224,7 @@ const Login = () => {
           <Typography
             variant="caption"
             color="text.secondary"
-            textAlign="center"
-            display="block"
-            sx={{ mt: 4 }}
+            sx={{ mt: 4, textAlign: "center", display: "block"}}
           >
             Smart WorkSpace Management System
           </Typography>

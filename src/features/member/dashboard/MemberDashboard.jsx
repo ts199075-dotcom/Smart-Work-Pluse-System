@@ -219,7 +219,7 @@ function StatusChip({ status }) {
 
 function SectionHeader({ title }) {
   return (
-    <Typography variant="h5" fontWeight={700} mb={2}>
+    <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
       {title}
     </Typography>
   );
@@ -425,11 +425,7 @@ function MemberDashboard() {
 
   if (loading) {
     return (
-      <Box
-        display="flex"
-        justifyContent="center"
-        alignItems="center"
-        minHeight="50vh"
+      <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "50vh" }}
       >
         <CircularProgress />
       </Box>
@@ -438,7 +434,7 @@ function MemberDashboard() {
 
   if (error) {
     return (
-      <Box p={3}>
+      <Box sx={{ p: 3 }}>
         <Alert
           severity="error"
           action={
@@ -471,11 +467,11 @@ function MemberDashboard() {
         }}
       >
         <Box>
-          <Typography variant="h3" mb={0.5} fontWeight={700}>
+          <Typography variant="h3" sx={{ mb: 0.5, fontWeight: 700 }}>
             {greeting}, {memberName.split(" ")[0]}
           </Typography>
 
-          <Typography color="text.secondary" fontSize={13}>
+          <Typography color="text.secondary" sx={{ fontSize: 13 }}>
             {formattedDate}
           </Typography>
         </Box>
@@ -499,7 +495,7 @@ function MemberDashboard() {
           mb: 3,
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={2} mb={1.5}>
+        <Stack direction="row" sx={{ alignItems: "center", mb: 1.5 }} spacing={2}>
           <Avatar
             variant="rounded"
             sx={{
@@ -512,11 +508,11 @@ function MemberDashboard() {
           </Avatar>
 
           <Box>
-            <Typography fontWeight={700}>
+            <Typography sx={{ fontWeight: 700 }}>
               Attendance Overview
             </Typography>
 
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Your recorded attendance information
             </Typography>
           </Box>
@@ -535,44 +531,44 @@ function MemberDashboard() {
           }}
         >
           <Box>
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Present Days
             </Typography>
-            <Typography variant="h5" fontWeight={700} color="success.main">
+            <Typography variant="h5" sx={{ fontWeight: 700 }} color="success.main">
               {attendanceSummary.present}
             </Typography>
           </Box>
 
           <Box>
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Late Days
             </Typography>
-            <Typography variant="h5" fontWeight={700} color="warning.main">
+            <Typography variant="h5" sx={{ fontWeight: 700 }} color="warning.main">
               {attendanceSummary.late}
             </Typography>
           </Box>
 
           <Box>
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Absent Days
             </Typography>
-            <Typography variant="h5" fontWeight={700} color="error.main">
+            <Typography variant="h5" sx={{ fontWeight: 700 }} color="error.main">
               {attendanceSummary.absent}
             </Typography>
           </Box>
 
           <Box>
-            <Typography fontSize={12} color="text.secondary">
+            <Typography sx={{ fontSize: 12 }} color="text.secondary">
               Total Working Hours
             </Typography>
-            <Typography variant="h5" fontWeight={700}>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
               {formatHours(attendanceSummary.totalMinutes)}
             </Typography>
           </Box>
         </Box>
 
         {monthlyAttendance.length === 0 && (
-          <Typography fontSize={12} color="text.secondary" mt={2}>
+          <Typography sx={{ fontSize: 12, mt: 2 }} color="text.secondary">
             No attendance records available for this month.
           </Typography>
         )}
@@ -679,9 +675,7 @@ function MemberDashboard() {
                     borderColor: "divider",
                   }}
                 >
-                  <Typography
-                    fontSize={10}
-                    fontWeight={700}
+                  <Typography sx={{ fontSize: 10, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {heading}
@@ -697,7 +691,7 @@ function MemberDashboard() {
                     textAlign: "center",
                   }}
                 >
-                  <Typography fontSize={13} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     No tasks have been assigned to you yet.
                   </Typography>
                 </Box>
@@ -725,7 +719,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography fontSize={12} fontWeight={600}>
+                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
                           {title}
                         </Typography>
                       </Box>
@@ -740,7 +734,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography fontSize={11} color="text.secondary">
+                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
                           {projectName || "—"}
                         </Typography>
                       </Box>
@@ -754,7 +748,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography fontSize={11} color="text.secondary">
+                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
                           {dueDate
                             ? formatDate(dueDate, "No deadline")
                             : "No deadline"}
@@ -780,11 +774,8 @@ function MemberDashboard() {
           </Box>
 
           {tasks.length > 5 && (
-            <Typography
-              fontSize={11}
+            <Typography sx={{ fontSize: 11, textAlign: "center", mt: 2 }}
               color="text.secondary"
-              textAlign="center"
-              mt={2}
             >
               Showing 5 of {tasks.length} assigned tasks.
             </Typography>
@@ -805,7 +796,7 @@ function MemberDashboard() {
           <SectionHeader title="My Projects" />
 
           {memberProjects.length === 0 ? (
-            <Typography fontSize={13} color="text.secondary">
+            <Typography sx={{ fontSize: 13 }} color="text.secondary">
               You are not assigned to any projects yet.
             </Typography>
           ) : (
@@ -818,25 +809,22 @@ function MemberDashboard() {
                 return (
                   <Box key={projectId}>
                     <Stack
-                      direction="row"
-                      justifyContent="space-between"
-                      alignItems="center"
-                      mb={1}
+                      direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}
                       spacing={1}
                     >
                       <Typography
-                        fontSize={12}
-                        fontWeight={600}
                         sx={{
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
+                          fontSize: 12,
+                          fontWeight: 600
                         }}
                       >
                         {projectName}
                       </Typography>
 
-                      <Typography fontSize={12} fontWeight={700}>
+                      <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                         {progress}%
                       </Typography>
                     </Stack>
@@ -863,7 +851,7 @@ function MemberDashboard() {
           <Divider sx={{ my: 2.5 }} />
 
           {/* Working Hours */}
-          <Stack direction="row" alignItems="center" spacing={1.5}>
+          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <Avatar
               variant="rounded"
               sx={{
@@ -876,11 +864,11 @@ function MemberDashboard() {
             </Avatar>
 
             <Box>
-              <Typography fontSize={12} fontWeight={700}>
+              <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                 Total Working Hours
               </Typography>
 
-              <Typography fontSize={13} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 {formatHours(attendanceSummary.totalMinutes)} recorded
               </Typography>
             </Box>

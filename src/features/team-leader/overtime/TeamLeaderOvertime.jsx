@@ -195,13 +195,11 @@ function TeamLeaderOvertime() {
       {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
         spacing={2}
-        sx={{ mb: 4 }}
+        sx={{ mb: 4, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
-          <Typography variant="h4" fontWeight={700}>
+          <Typography variant="h4" sx={{ fontWeight: 700 }}>
             Overtime Requests
           </Typography>
 
@@ -284,17 +282,15 @@ function TeamLeaderOvertime() {
       >
         <Box sx={{ p: 3 }}>
           <Stack
-            direction={{ xs: "column", md: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "flex-start", md: "center" }}
+            direction={{ xs: "column", md: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", md: "center" } }}
             spacing={2}
           >
             <Box>
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 Team Overtime Requests
               </Typography>
 
-              <Typography color="text.secondary" fontSize={13} sx={{ mt: 0.5 }}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13}}>
                 Track and review overtime requests from your team.
               </Typography>
             </Box>
@@ -358,7 +354,7 @@ function TeamLeaderOvertime() {
                     sx={{ "&:last-child td": { borderBottom: 0 } }}
                   >
                     <TableCell>
-                      <Stack direction="row" alignItems="center" spacing={1.5}>
+                      <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
                         <Avatar
                           sx={{
                             width: 38,
@@ -373,11 +369,11 @@ function TeamLeaderOvertime() {
                         </Avatar>
 
                         <Box>
-                          <Typography fontSize={13} fontWeight={600}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                             {request.employee}
                           </Typography>
 
-                          <Typography fontSize={11} color="text.secondary">
+                          <Typography sx={{ fontSize: 11 }} color="text.secondary">
                             {request.role}
                           </Typography>
                         </Box>
@@ -385,19 +381,19 @@ function TeamLeaderOvertime() {
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13} fontWeight={500}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
                         {request.project}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {request.date}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography fontSize={13} fontWeight={600}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                         {request.hours} hrs
                       </Typography>
                     </TableCell>
@@ -472,11 +468,11 @@ function TeamLeaderOvertime() {
                         sx={{ fontSize: 40, color: "text.disabled", mb: 1 }}
                       />
 
-                      <Typography fontWeight={600}>
+                      <Typography sx={{ fontWeight: 600 }}>
                         No requests found
                       </Typography>
 
-                      <Typography color="text.secondary" fontSize={13}>
+                      <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                         Try changing your search or selected filter.
                       </Typography>
                     </Box>
@@ -490,7 +486,7 @@ function TeamLeaderOvertime() {
         <Divider />
 
         <Box sx={{ p: 2, backgroundColor: "#FAFBFC" }}>
-          <Typography fontSize={12} color="text.secondary">
+          <Typography sx={{ fontSize: 12 }} color="text.secondary">
             Showing {filteredRequests.length} of {requests.length} requests
           </Typography>
         </Box>
@@ -507,11 +503,9 @@ function TeamLeaderOvertime() {
           <>
             <DialogTitle sx={{ pb: 1 }}>
               <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
+                direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}
               >
-                <Typography fontWeight={700} variant="h6">
+                <Typography sx={{ fontWeight: 700 }} variant="h6">
                   Overtime Request Details
                 </Typography>
 
@@ -523,7 +517,7 @@ function TeamLeaderOvertime() {
 
             <DialogContent>
               <Stack spacing={2.5} sx={{ mt: 1 }}>
-                <Stack direction="row" alignItems="center" spacing={2}>
+                <Stack direction="row" sx={{ alignItems: "center" }} spacing={2}>
                   <Avatar
                     sx={{
                       width: 52,
@@ -536,11 +530,11 @@ function TeamLeaderOvertime() {
                   </Avatar>
 
                   <Box>
-                    <Typography fontWeight={700}>
+                    <Typography sx={{ fontWeight: 700 }}>
                       {selectedRequest.employee}
                     </Typography>
 
-                    <Typography color="text.secondary" fontSize={13}>
+                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                       {selectedRequest.role}
                     </Typography>
                   </Box>
@@ -548,50 +542,50 @@ function TeamLeaderOvertime() {
 
                 <Divider />
 
-                <Stack direction="row" alignItems="center" spacing={1.5}>
+                <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
                   <WorkOutlined color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" fontSize={12}>
+                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
                       Project
                     </Typography>
 
-                    <Typography fontWeight={600} fontSize={14}>
+                    <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
                       {selectedRequest.project}
                     </Typography>
                   </Box>
                 </Stack>
 
-                <Stack direction="row" alignItems="center" spacing={1.5}>
+                <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
                   <CalendarTodayRounded color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" fontSize={12}>
+                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
                       Overtime Date
                     </Typography>
 
-                    <Typography fontWeight={600} fontSize={14}>
+                    <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
                       {selectedRequest.date}
                     </Typography>
                   </Box>
                 </Stack>
 
-                <Stack direction="row" alignItems="center" spacing={1.5}>
+                <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
                   <AccessTimeRounded color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" fontSize={12}>
+                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
                       Requested Hours
                     </Typography>
 
-                    <Typography fontWeight={600} fontSize={14}>
+                    <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
                       {selectedRequest.hours} Hours
                     </Typography>
                   </Box>
                 </Stack>
 
                 <Box>
-                  <Typography color="text.secondary" fontSize={12} mb={1}>
+                  <Typography color="text.secondary" sx={{ fontSize: 12, mb: 1 }}>
                     Reason
                   </Typography>
 
@@ -602,18 +596,16 @@ function TeamLeaderOvertime() {
                       backgroundColor: "#F8FAFC",
                     }}
                   >
-                    <Typography fontSize={13}>
+                    <Typography sx={{ fontSize: 13 }}>
                       {selectedRequest.reason}
                     </Typography>
                   </Box>
                 </Box>
 
                 <Stack
-                  direction="row"
-                  alignItems="center"
-                  justifyContent="space-between"
+                  direction="row" sx={{ alignItems: "center", justifyContent: "space-between" }}
                 >
-                  <Typography color="text.secondary" fontSize={13}>
+                  <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                     Request Status
                   </Typography>
 

@@ -18,9 +18,8 @@ function PageHeader({ title, subtitle, action, sx = {} }) {
       <Box sx={{ minWidth: 0 }}>
         <Typography
           variant="h4"
-          fontWeight={800}
           color="#17365D"
-          sx={{ fontSize: { xs: 24, md: 30 } }}
+          sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 800}}
         >
           {title}
         </Typography>
@@ -28,8 +27,7 @@ function PageHeader({ title, subtitle, action, sx = {} }) {
         {subtitle ? (
           <Typography
             color="text.secondary"
-            fontSize={14}
-            sx={{ mt: 0.7 }}
+            sx={{ mt: 0.7, fontSize: 14}}
           >
             {subtitle}
           </Typography>

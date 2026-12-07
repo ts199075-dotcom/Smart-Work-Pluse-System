@@ -3,7 +3,7 @@ import { Box, Typography, Paper } from "@mui/material";
 function PlaceholderPage({ title = "Coming Soon" }) {
   return (
     <Box>
-      <Typography variant="h3" mb={3}>
+      <Typography variant="h3" sx={{ mb: 3 }}>
         {title}
       </Typography>
 

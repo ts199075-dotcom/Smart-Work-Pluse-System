@@ -313,11 +313,11 @@ function TeamLeaderTeams() {
                       </Avatar>
 
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography fontSize={15} fontWeight={800} color="#17365D">
+                        <Typography sx={{ fontSize: 15, fontWeight: 800 }} color="#17365D">
                           {member.name}
                         </Typography>
 
-                        <Typography fontSize={12} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {member.taskCount} task
                           {member.taskCount === 1 ? "" : "s"} · {member.completed}{" "}
                           completed · {member.overdue} overdue
@@ -351,9 +351,9 @@ function TeamLeaderTeams() {
                   <Divider sx={{ mb: 1.5 }} />
 
                   <Stack spacing={1}>
-                    {member.tasks.map((task) => (
+                    {member.tasks.map((task, index) => (
                       <Stack
-                        key={`${member.name}-${task.id}-${task.title}`}
+                        key={`${member.name}-${task.projectName}-${task.title}-${index}`}
                         direction={{ xs: "column", sm: "row" }}
                         spacing={1}
                         sx={{
@@ -362,11 +362,11 @@ function TeamLeaderTeams() {
                         }}
                       >
                         <Box sx={{ minWidth: 0 }}>
-                          <Typography fontSize={13} fontWeight={600}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                             {task.title}
                           </Typography>
 
-                          <Typography fontSize={11.5} color="text.secondary">
+                          <Typography sx={{ fontSize: 11.5 }} color="text.secondary">
                             {task.projectName} · due {formatDate(task.dueDate)}
                           </Typography>
                         </Box>
@@ -395,7 +395,7 @@ function TeamLeaderTeams() {
                             sx={{ height: 22, fontSize: 10.5, fontWeight: 600 }}
                           />
 
-                          <Typography fontSize={12} fontWeight={700}>
+                          <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
                             {task.progress}%
                           </Typography>
                         </Stack>
@@ -418,12 +418,12 @@ function TeamLeaderTeams() {
           >
             <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
               <CheckCircleRounded color="disabled" />
-              <Typography variant="h6" fontWeight={700}>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>
                 Team attendance
               </Typography>
             </Stack>
 
-            <Typography fontSize={13} color="text.secondary" mb={2}>
+            <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
               Who is present and who is absent among your team members.
             </Typography>
 
@@ -438,11 +438,11 @@ function TeamLeaderTeams() {
             >
               <ScheduleOutlined sx={{ fontSize: 36, color: "text.disabled" }} />
 
-              <Typography fontSize={14} fontWeight={700} sx={{ mt: 1 }}>
+              <Typography sx={{ mt: 1, fontSize: 14, fontWeight: 700}}>
                 No attendance to show yet
               </Typography>
 
-              <Typography fontSize={12.5} color="text.secondary" sx={{ mt: 0.5 }}>
+              <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12.5}}>
                 The backend has no manager endpoint for team attendance. This
                 table will show each member&apos;s check-in, check-out and status
                 once GET /api/Manager/ShowMYTeamAttendance?date=&#123;yyyy-mm-dd&#125;
