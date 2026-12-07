@@ -618,12 +618,14 @@ function FinancePayroll() {
             placeholder="Enter employee name..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search fontSize="small" color="action" />
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search fontSize="small" color="action" />
+                  </InputAdornment>
+                ),
+              },
             }}
           />
 
@@ -901,7 +903,7 @@ function FinancePayroll() {
 
         <DialogContent dividers>
           {detailsLoading && (
-            <Stack alignItems="center" spacing={1.5} sx={{ py: 3 }}>
+            <Stack spacing={1.5} sx={{ alignItems: "center", py: 3 }}>
               <CircularProgress size={24} />
               <Typography variant="body2" color="text.secondary">
                 Loading the payslip...

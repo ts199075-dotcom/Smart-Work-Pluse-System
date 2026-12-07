@@ -261,8 +261,12 @@ export default function HROvertime() {
                 placeholder="Search employee id, project or reason..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                InputProps={{
-                  startAdornment: <Search sx={{ mr: 1, color: "text.secondary" }} />,
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <Search sx={{ mr: 1, color: "text.secondary" }} />
+                    ),
+                  },
                 }}
               />
             </Grid>
