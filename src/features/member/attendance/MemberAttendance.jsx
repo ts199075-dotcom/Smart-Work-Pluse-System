@@ -28,9 +28,9 @@ import { getMyAttendance } from "../../../services/attendanceService";
 import {
   formatHours,
   formatTime,
-  getValue,
   normalizeAttendanceRecord,
   parseRecordDate,
+  toAttendanceList,
 } from "../../../utils/attendance";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -64,9 +64,9 @@ function MemberAttendance() {
       setError("");
 
       const response = await getMyAttendance();
-      const records = getValue(response, "data", "Data");
+      const records = toAttendanceList(response);
 
-      if (!Array.isArray(records)) {
+      if (!records) {
         throw new Error("Invalid attendance response from server.");
       }
 
@@ -85,9 +85,9 @@ function MemberAttendance() {
     const fetchAttendance = async () => {
       try {
         const response = await getMyAttendance();
-        const records = getValue(response, "data", "Data");
+        const records = toAttendanceList(response);
 
-        if (!Array.isArray(records)) {
+        if (!records) {
           throw new Error("Invalid attendance response from server.");
         }
 

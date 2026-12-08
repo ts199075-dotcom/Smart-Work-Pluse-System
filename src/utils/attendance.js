@@ -27,6 +27,17 @@ export const getValue = (object, ...keys) => {
   return null;
 };
 
+// The endpoint answers { success, message, data }. A bare array is accepted too,
+// so a change in the envelope does not break every attendance screen. Anything
+// else is null, which the caller reports as a failure.
+export const toAttendanceList = (response) => {
+  const list = Array.isArray(response)
+    ? response
+    : getValue(response, "data", "Data");
+
+  return Array.isArray(list) ? list : null;
+};
+
 export const parseRecordDate = (dateValue) => {
   if (!dateValue) return null;
 

@@ -40,6 +40,7 @@ import {
   formatTime,
   getValue,
   normalizeAttendanceRecord,
+  toAttendanceList,
 } from "../../../utils/attendance";
 
 const formatMoney = (value) =>
@@ -124,9 +125,9 @@ function MemberFinesRewards() {
 
     try {
       const response = await getMyAttendance();
-      const list = getValue(response, "data", "Data");
+      const list = toAttendanceList(response);
 
-      if (!Array.isArray(list)) {
+      if (!list) {
         throw new Error("Invalid attendance response from server.");
       }
 

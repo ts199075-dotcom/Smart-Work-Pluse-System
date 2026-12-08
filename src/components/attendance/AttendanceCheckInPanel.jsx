@@ -24,6 +24,7 @@ import {
   formatTime,
   getValue,
   normalizeAttendanceRecord,
+  toAttendanceList,
 } from "../../utils/attendance";
 
 // One check-in / check-out panel for every role. The endpoints behind it
@@ -65,9 +66,9 @@ export default function AttendanceCheckInPanel({
 
     try {
       const response = await getMyAttendance();
-      const list = getValue(response, "data", "Data");
+      const list = toAttendanceList(response);
 
-      if (!Array.isArray(list)) {
+      if (!list) {
         throw new Error("Invalid attendance response from server.");
       }
 

@@ -36,6 +36,7 @@ import {
   formatTime,
   getValue,
   normalizeAttendanceRecord,
+  toAttendanceList,
 } from "../../../utils/attendance";
 import { formatDate } from "../../../utils/formatters";
 
@@ -54,9 +55,9 @@ export default function FinanceAttendance() {
 
     try {
       const response = await getMyAttendance();
-      const list = getValue(response, "data", "Data");
+      const list = toAttendanceList(response);
 
-      if (!Array.isArray(list)) {
+      if (!list) {
         throw new Error("Invalid attendance response from server.");
       }
 
