@@ -244,7 +244,7 @@ function FinancePayroll() {
 
       setMessage({
         severity: "success",
-        text: `${row.employeeName}'s ${months[row.month - 1] ?? ""} payslip was ${labels[action]}.`,
+        text: `${row.employeeName}'s ${months[row.month - 1]?.label ?? ""} payslip was ${labels[action]}.`,
       });
 
       await loadPayroll();
@@ -897,7 +897,8 @@ function FinancePayroll() {
       >
         <DialogTitle sx={{ fontWeight: 800, color: "#17365D", pb: 1 }}>
           {selectedEmployee?.employeeName} ·{" "}
-          {selectedEmployee?.month && months[selectedEmployee.month - 1]}{" "}
+          {selectedEmployee?.month &&
+            months[selectedEmployee.month - 1]?.label}{" "}
           {selectedEmployee?.year}
         </DialogTitle>
 
