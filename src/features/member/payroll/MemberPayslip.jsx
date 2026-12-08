@@ -269,6 +269,10 @@ function MemberPayslip() {
     ? Number(selectedPayroll.overtimeTotal || 0)
     : overtimeSummary.totalAmount;
 
+  const payrollOvertimeCount = Number(
+    selectedPayroll?.overtimeSessionsCount || 0
+  );
+
   const effectiveRewards = hasPayroll
     ? Number(selectedPayroll.rewardsTotal || 0)
     : Number(rewardsSummary?.totalEarned || 0);
@@ -474,9 +478,15 @@ function MemberPayslip() {
           />
 
           <DetailRow
-            label={`Approved overtime · ${formatDuration(
-              overtimeSummary.totalMinutes
-            )}`}
+            label={
+              hasPayroll
+                ? `Approved overtime · ${payrollOvertimeCount} session${
+                    payrollOvertimeCount === 1 ? "" : "s"
+                  }`
+                : `Approved overtime · ${formatDuration(
+                    overtimeSummary.totalMinutes
+                  )}`
+            }
             value={
               `+${formatAmount(effectiveOvertime)}`
             }
@@ -620,10 +630,65 @@ function MemberPayslip() {
           </Stack>
 
           <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 1.5 }}>
-            Approved overtime details
+            {hasPayroll ? "Overtime in this payslip" : "Approved overtime details"}
           </Typography>
 
-          {selectedSessions.length > 0 ? (
+          {hasPayroll ? (
+            payrollOvertimeCount > 0 ? (
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 2,
+                  py: 1.5,
+                  borderBottom: "1px solid",
+                  borderColor: "divider",
+                  width: "100%",
+                }}
+              >
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                    {payrollOvertimeCount === 1
+                      ? "1 approved session"
+                      : `${payrollOvertimeCount} approved sessions`}
+                  </Typography>
+
+                  <Typography sx={{ fontSize: 11, mt: 0.5 }}
+                    color="text.secondary"
+                  >
+                    Included when this payslip was generated.
+                  </Typography>
+                </Box>
+
+                <Typography
+                  sx={{ whiteSpace: "nowrap", fontSize: 12, fontWeight: 600}}
+                >
+                  {formatAmount(effectiveOvertime)}
+                </Typography>
+              </Box>
+            ) : (
+              <Box sx={{ py: 4, textAlign: "center" }}>
+                <AccessTimeRounded
+                  sx={{
+                    fontSize: 35,
+                    color: "text.disabled",
+                    mb: 1,
+                  }}
+                />
+
+                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                  No overtime in this payslip
+                </Typography>
+
+                <Typography sx={{ fontSize: 11, mt: 0.75 }}
+                  color="text.secondary"
+                >
+                  This payslip was generated with no approved overtime.
+                </Typography>
+              </Box>
+            )
+          ) : selectedSessions.length > 0 ? (
             selectedSessions.map((item) => (
               <Box
                 key={item.id}
@@ -680,12 +745,14 @@ function MemberPayslip() {
             </Box>
           )}
 
-          <Typography sx={{ fontSize: 11, mt: 2, lineHeight: 1.7 }}
-            color="text.secondary"
-          >
-            Only approved overtime sessions are included. Pending and
-            rejected requests are excluded.
-          </Typography>
+          {!hasPayroll && (
+            <Typography sx={{ fontSize: 11, mt: 2, lineHeight: 1.7 }}
+              color="text.secondary"
+            >
+              Only approved overtime sessions are included. Pending and
+              rejected requests are excluded.
+            </Typography>
+          )}
         </Paper>
       </Box>
 
