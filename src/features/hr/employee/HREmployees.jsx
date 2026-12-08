@@ -37,11 +37,6 @@ const panelStyle = {
   borderRadius: 3,
 };
 
-// The member list comes from the shared directory reader, which tries
-// /api/Directory/members, then /api/HR/members, then the Admin controller's
-// ShowAllMembers. Whichever answers, the backend decides which roles may read
-// it: when this account is allowed the table fills, and a 403 is shown as a
-// permission answer rather than an empty company.
 export default function HREmployees() {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
 
@@ -138,7 +133,7 @@ export default function HREmployees() {
             </Typography>
 
             <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
-              The backend refused the employee list for this account (403).
+              Your account does not have access to the employee list yet.
               Adding an employee below still works.
             </Typography>
           </TableCell>
@@ -230,14 +225,6 @@ export default function HREmployees() {
         }
       />
 
-      {!loading && !error && !forbidden && (
-        <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-          The directory is read from the backend member list. Editing and
-          deleting employees still have no endpoint; Add Employee creates the
-          account for real.
-        </Alert>
-      )}
-
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack sx={{ mb: 2 }}>
           <Typography sx={{ fontSize: 16, fontWeight: 800 }} color="#17365D">
@@ -246,7 +233,7 @@ export default function HREmployees() {
 
           <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
             {loading
-              ? "Reading the member list from the backend."
+              ? "Reading the member list."
               : forbidden
                 ? "The employee list is not available for this account."
                 : error

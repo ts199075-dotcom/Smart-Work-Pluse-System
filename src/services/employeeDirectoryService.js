@@ -26,11 +26,6 @@ export const listEmployees = async ({ fullName, role, isActive } = {}) => {
 
   const queryString = query ? `?${query}` : "";
 
-  // The company directory is served by whichever controller is deployed:
-  // /api/Directory/members (Admin, HR and Finance), then /api/HR/members
-  // (Admin and HR), and last the Admin controller's ShowAllMembers, which only
-  // Admin can read. The next route is only tried after a bare 404, which is
-  // what a route that is not registered answers.
   const DIRECTORY_PATHS = [
     "/Directory/members",
     "/HR/members",

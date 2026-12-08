@@ -272,7 +272,6 @@ function MemberDashboard() {
         setProjects(projectRecords);
         setTasks(taskRecords);
 
-        // الموظف مرتبط بالمشروع من خلال الـ Tasks المسندة إليه.
         const memberProjectIds = [
           ...new Set(
             taskRecords
@@ -285,7 +284,6 @@ function MemberDashboard() {
           memberProjectIds.includes(getProjectId(project))
         );
 
-        // نحسب تقدم المشروع من كل الـ Tasks الخاصة بالمشروع.
         const progressResults = await Promise.allSettled(
           memberProjectRecords.map(async (project) => {
             const projectId = getProjectId(project);
@@ -455,7 +453,6 @@ function MemberDashboard() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Welcome Section */}
       <Box
         sx={{
           display: "flex",
@@ -484,7 +481,6 @@ function MemberDashboard() {
         />
       </Box>
 
-      {/* Attendance Overview */}
       <Paper
         elevation={0}
         sx={{
@@ -574,7 +570,6 @@ function MemberDashboard() {
         )}
       </Paper>
 
-      {/* Statistics Cards */}
       <Box
         sx={{
           display: "grid",
@@ -632,7 +627,6 @@ function MemberDashboard() {
         />
       </Box>
 
-      {/* Tasks and Projects */}
       <Box
         sx={{
           display: "grid",
@@ -644,7 +638,6 @@ function MemberDashboard() {
           alignItems: "stretch",
         }}
       >
-        {/* My Tasks */}
         <Paper
           elevation={0}
           sx={{
@@ -782,7 +775,6 @@ function MemberDashboard() {
           )}
         </Paper>
 
-        {/* Project Progress */}
         <Paper
           elevation={0}
           sx={{
@@ -850,7 +842,6 @@ function MemberDashboard() {
 
           <Divider sx={{ my: 2.5 }} />
 
-          {/* Working Hours */}
           <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <Avatar
               variant="rounded"

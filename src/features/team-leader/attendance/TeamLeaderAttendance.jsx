@@ -59,7 +59,6 @@ const statusOptions = [
   "Unknown",
 ];
 
-// Convert backend AttendanceStatus enum to readable status
 const normalizeStatus = (status, isLeaveDay) => {
   if (status === undefined || status === null) {
     return isLeaveDay ? "On Leave" : "Unknown";
@@ -211,7 +210,6 @@ const prepareAttendanceRecords = (records) => {
     if (checkInTime && !existing.checkInTime) {
       existing.checkInTime = checkInTime;
 
-      // Prefer the status of the record containing the check-in time.
       existing.status = currentStatus;
     }
 
@@ -285,7 +283,6 @@ function TeamLeaderAttendance() {
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
   );
 
-  // Fetch attendance records from backend
   const loadAttendance = useCallback(async () => {
     try {
       setLoading(true);
@@ -334,7 +331,6 @@ function TeamLeaderAttendance() {
     currentMonthDate
   );
 
-  // Navigate to previous month
   const handlePreviousMonth = () => {
     setSelectedMonthDate(
       (previous) =>
@@ -346,7 +342,6 @@ function TeamLeaderAttendance() {
     );
   };
 
-  // Navigate to next month without going beyond current month
   const handleNextMonth = () => {
     if (isCurrentMonth) return;
 
@@ -360,14 +355,12 @@ function TeamLeaderAttendance() {
     );
   };
 
-  // Records belonging to the selected month
   const monthRecords = useMemo(() => {
     return attendanceRecords.filter((record) =>
       isSameMonth(getRecordDate(record.dateKey), selectedMonthDate)
     );
   }, [attendanceRecords, selectedMonthDate]);
 
-  // Monthly attendance summary
   const summary = useMemo(() => {
     const eligibleRecords = monthRecords.filter(
       (record) =>
@@ -407,7 +400,6 @@ function TeamLeaderAttendance() {
     };
   }, [monthRecords]);
 
-  // Filter records by status and search
   const filteredRecords = useMemo(() => {
     return monthRecords.filter((record) => {
       const matchesStatus =
@@ -422,7 +414,6 @@ function TeamLeaderAttendance() {
     });
   }, [monthRecords, selectedStatus, searchTerm]);
 
-  // Employee information from AuthContext
   const employeeName =
     user?.name ||
     user?.fullName ||
@@ -442,7 +433,6 @@ function TeamLeaderAttendance() {
       ? "Team Leader"
       : user?.role || "Team Leader";
 
-  // Export filtered records as CSV
   const handleExportCSV = () => {
     const headers = [
       "Date",
@@ -486,12 +476,9 @@ function TeamLeaderAttendance() {
 
   return (
     <Box>
-      {/* Scope notice */}
       <Alert severity="info" sx={{ mb: 3 }}>
-        These are your own attendance records. The backend has no endpoint that
-        returns a team&apos;s attendance yet, so a team view is not available.
+        These are your own attendance records.
       </Alert>
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -565,7 +552,6 @@ function TeamLeaderAttendance() {
         onChanged={loadAttendance}
       />
 
-      {/* Employee Information */}
       <Card
         elevation={0}
         sx={{
@@ -615,7 +601,6 @@ function TeamLeaderAttendance() {
         </Stack>
       </Card>
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -704,7 +689,6 @@ function TeamLeaderAttendance() {
         </Card>
       </Box>
 
-      {/* Attendance Rules */}
       <Card
         elevation={0}
         sx={{
@@ -803,7 +787,6 @@ function TeamLeaderAttendance() {
         </Stack>
       </Card>
 
-      {/* Attendance History */}
       <Card
         elevation={0}
         sx={{

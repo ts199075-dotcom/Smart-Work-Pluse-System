@@ -59,7 +59,6 @@ function MemberAttendance() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Used after Check In / Check Out
   const loadAttendance = useCallback(async () => {
     try {
       setError("");
@@ -80,7 +79,6 @@ function MemberAttendance() {
     }
   }, []);
 
-  // Initial API request
   useEffect(() => {
     let ignore = false;
 
@@ -222,7 +220,6 @@ function MemberAttendance() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}
       >
         <Box>
@@ -293,7 +290,6 @@ function MemberAttendance() {
         onChanged={loadAttendance}
       />
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -351,7 +347,6 @@ function MemberAttendance() {
         })}
       </Box>
 
-      {/* Calendar and Daily Details */}
       <Box
         sx={{
           display: "grid",
@@ -472,7 +467,6 @@ function MemberAttendance() {
           </Box>
         </Paper>
 
-        {/* Daily Details */}
         <Paper
           elevation={0}
           sx={{

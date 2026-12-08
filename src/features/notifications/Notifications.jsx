@@ -33,7 +33,6 @@ import {
   notifyNotificationsUpdated,
 } from "../../services/notificationService";
 
-// Map notification types to icons
 const getNotificationIcon = (type) => {
   const normalizedType = type?.toLowerCase() || "";
 
@@ -81,7 +80,6 @@ const getNotificationIcon = (type) => {
   return <NotificationsNoneOutlinedIcon />;
 };
 
-// Convert API notification to UI notification
 const formatNotification = (notification) => {
   const type = notification.type || notification.Type || "General";
 
@@ -115,7 +113,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
   const [updatingId, setUpdatingId] = useState(null);
   const [markingAll, setMarkingAll] = useState(false);
 
-  // Fetch notifications whenever the role changes
   useEffect(() => {
     let ignore = false;
 
@@ -180,7 +177,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           (notification) => notification.category === activeFilter
         );
 
-  // Mark one notification as read
   const markAsRead = async (id) => {
     try {
       setUpdatingId(id);
@@ -196,7 +192,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         )
       );
 
-      // Update unread badge in Sidebar and Topbar
       notifyNotificationsUpdated();
     } catch (err) {
       console.error("Failed to mark notification as read:", err);
@@ -209,7 +204,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
     }
   };
 
-  // Mark all unread notifications as read
   const markAllAsRead = async () => {
     const unreadNotifications = notifications.filter(
       (notification) => !notification.read
@@ -239,7 +233,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         )
       );
 
-      // Update unread badge if at least one notification was marked
       if (successfulIds.length > 0) {
         notifyNotificationsUpdated();
       }
@@ -262,7 +255,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
 
   return (
     <Box>
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         spacing={2}
@@ -287,22 +279,18 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         </Button>
       </Stack>
 
-      {/* Not available for this role */}
       {!notificationsSupported && (
         <Alert severity="info" sx={{ mb: 3 }}>
-          Notifications are not available for this role yet. The backend only
-          exposes notifications for the Admin, HR, Finance and Team Leader roles.
+          Notifications are not available for this role yet.
         </Alert>
       )}
 
-      {/* Error Message */}
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}
         </Alert>
       )}
 
-      {/* Notifications Summary */}
       <Paper
         elevation={0}
         sx={{
@@ -341,7 +329,6 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         </Stack>
       </Paper>
 
-      {/* Notifications List */}
       <Paper
         elevation={0}
         sx={{

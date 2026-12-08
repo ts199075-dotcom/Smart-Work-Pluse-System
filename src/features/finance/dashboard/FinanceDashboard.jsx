@@ -91,8 +91,6 @@ function FinanceDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
-  // GET /api/Project/{id} - the single project behind a row of the list.
-  // A 404 means the project is gone, a 403 means this role may not read it.
   const openProjectDetails = async (project) => {
     setProjectDetails(project);
     setProjectDetailsLoading(true);
@@ -175,7 +173,7 @@ function FinanceDashboard() {
       title: "Total Fines",
       value: finesLoading ? "..." : formatCurrency(fineTotals.total),
       subtitle: finesLoading
-        ? "Loading from the backend"
+        ? "Loading..."
         : `${fineTotals.count} fine record(s)`,
       icon: <ReceiptLongOutlined />,
       color: "#7C3AED",
@@ -185,7 +183,7 @@ function FinanceDashboard() {
       title: "Unpaid Fines",
       value: finesLoading ? "..." : formatCurrency(fineTotals.unpaid),
       subtitle: finesLoading
-        ? "Loading from the backend"
+        ? "Loading..."
         : "Awaiting payment",
       icon: <TrendingUpRounded />,
       color: "#D97706",
@@ -195,7 +193,6 @@ function FinanceDashboard() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <PageHeader
         title="Finance Dashboard"
         subtitle="Your central workspace for financial operations and employee payments."
@@ -220,7 +217,6 @@ function FinanceDashboard() {
         </Alert>
       )}
 
-      {/* Dashboard Statistics */}
       <Box
         sx={{
           display: "grid",
@@ -246,7 +242,6 @@ function FinanceDashboard() {
         ))}
       </Box>
 
-      {/* Main Dashboard Content */}
       <Box
         sx={{
           display: "grid",
@@ -258,7 +253,6 @@ function FinanceDashboard() {
           alignItems: "stretch",
         }}
       >
-        {/* Finance Modules */}
         <Card
           elevation={0}
           sx={{
@@ -395,7 +389,6 @@ function FinanceDashboard() {
           </Box>
         </Card>
 
-        {/* Notifications Overview */}
         <Card
           elevation={0}
           sx={{
@@ -502,7 +495,6 @@ function FinanceDashboard() {
         </Card>
       </Box>
 
-      {/* Projects - GET /api/Project, open to any signed-in role */}
       <Card elevation={0} sx={{ p: 2.5, borderRadius: 3, mt: 3 }}>
         <Stack
           direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
@@ -522,10 +514,6 @@ function FinanceDashboard() {
               sx={{ height: 20, fontSize: 10 }}
             />
           </Stack>
-
-          <Typography sx={{ fontSize: 11 }} color="text.secondary">
-            From the project list endpoint
-          </Typography>
         </Stack>
 
         {projectsLoading ? (

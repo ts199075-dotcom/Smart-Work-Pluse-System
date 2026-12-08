@@ -44,20 +44,12 @@ import {
   deleteProjectTask,
 } from "../../../services/projectTaskService";
 
-// --------------------------------------------------
-// Constants
-// --------------------------------------------------
-
 const emptyTask = {
   title: "",
   projectId: "",
   assignedToId: "",
   dueDate: "",
 };
-
-// --------------------------------------------------
-// Helper Functions
-// --------------------------------------------------
 
 function getField(object, camelCase, pascalCase) {
   return object?.[camelCase] ?? object?.[pascalCase];
@@ -141,10 +133,6 @@ function formatDate(date) {
   });
 }
 
-// --------------------------------------------------
-// Task Card
-// --------------------------------------------------
-
 // The pencil is deliberately not rendered: the backend has no PUT for tasks
 // yet, so the control could only announce that it does nothing. The parent
 // still passes onEdit and handleEditTask is still here for when one lands.
@@ -174,7 +162,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
     >
       <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
         <Stack spacing={2.5}>
-          {/* Project and Actions */}
 
           <Stack
             direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 1 }}
@@ -211,8 +198,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
             </Stack>
           </Stack>
 
-          {/* Task Information */}
-
           <Box>
             <Typography
               sx={{
@@ -243,8 +228,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
             )}
           </Box>
 
-          {/* Status */}
-
           <Box>
             <Chip
               label={status}
@@ -253,8 +236,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
               variant="outlined"
             />
           </Box>
-
-          {/* Progress */}
 
           <Box>
             <Stack
@@ -286,8 +267,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
           </Box>
 
           <Divider />
-
-          {/* Assigned Employee and Deadline */}
 
           <Stack
             direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: 1.5 }}
@@ -341,10 +320,6 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
   );
 }
 
-// --------------------------------------------------
-// Main Page
-// --------------------------------------------------
-
 function TeamLeaderTasks() {
   const { user } = useAuth();
   const userId = user?.id;
@@ -378,10 +353,6 @@ function TeamLeaderTasks() {
     });
   }, []);
 
-  // --------------------------------------------------
-  // Leader Projects
-  // --------------------------------------------------
-
   // The manager endpoint already returns only the projects this leader owns
   // (the list has no leaderId field to filter on).
   const leaderProjects = useMemo(() => {
@@ -389,10 +360,6 @@ function TeamLeaderTasks() {
 
     return projects;
   }, [projects, userId]);
-
-  // --------------------------------------------------
-  // Load Projects and Tasks
-  // --------------------------------------------------
 
   const loadTasks = useCallback(async () => {
     // Defer execution so the effect does not trigger
@@ -412,7 +379,6 @@ function TeamLeaderTasks() {
 
       setProjects(projectsList);
 
-      // The manager endpoint already returns only this leader's projects.
       const myProjects = projectsList;
 
       const tasksResults = await Promise.allSettled(
@@ -495,10 +461,6 @@ function TeamLeaderTasks() {
     }
   }, [userId, showMessage]);
 
-  // --------------------------------------------------
-  // Initial Load
-  // --------------------------------------------------
-
   useEffect(() => {
     const timer = setTimeout(() => {
       loadTasks();
@@ -508,10 +470,6 @@ function TeamLeaderTasks() {
       clearTimeout(timer);
     };
   }, [loadTasks]);
-
-  // --------------------------------------------------
-  // Search and Filters
-  // --------------------------------------------------
 
   const filteredTasks = useMemo(() => {
     const searchTerm = search.trim().toLowerCase();
@@ -530,10 +488,6 @@ function TeamLeaderTasks() {
       return matchesSearch && matchesStatus;
     });
   }, [allTasks, search, statusFilter]);
-
-  // --------------------------------------------------
-  // Summary
-  // --------------------------------------------------
 
   const totalTasks = allTasks.length;
 
@@ -575,10 +529,6 @@ function TeamLeaderTasks() {
       background: "#DCFCE7",
     },
   ];
-
-  // --------------------------------------------------
-  // Create Task
-  // --------------------------------------------------
 
   const selectedProject = leaderProjects.find(
     (project) =>
@@ -643,7 +593,6 @@ function TeamLeaderTasks() {
       setOpenDialog(false);
       setNewTask(emptyTask);
 
-      // Refresh after successful creation.
       setLoading(true);
       await loadTasks();
     } catch (error) {
@@ -658,15 +607,8 @@ function TeamLeaderTasks() {
     }
   };
 
-  // --------------------------------------------------
-  // Edit and Delete
-  // --------------------------------------------------
-
-  const handleEditTask = (task) => {
-    showMessage(
-      `Edit endpoint is not available yet. Task ID: ${task.id}`,
-      "info"
-    );
+  const handleEditTask = () => {
+    showMessage("Editing a task is not available yet.", "info");
   };
 
   // Deleting is a real request now (ProjectTaskController gained
@@ -692,7 +634,6 @@ function TeamLeaderTasks() {
       showMessage("Task deleted.");
       setTaskToDelete(null);
 
-      // Refresh after a successful delete.
       setLoading(true);
       await loadTasks();
     } catch (error) {
@@ -705,13 +646,8 @@ function TeamLeaderTasks() {
     }
   };
 
-  // --------------------------------------------------
-  // Render
-  // --------------------------------------------------
-
   return (
     <Box>
-      {/* Page Header */}
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -757,8 +693,6 @@ function TeamLeaderTasks() {
           No projects are currently assigned to you as a project leader.
         </Alert>
       )}
-
-      {/* Summary Cards */}
 
       <Box
         sx={{
@@ -816,8 +750,6 @@ function TeamLeaderTasks() {
         ))}
       </Box>
 
-      {/* Search and Filters */}
-
       <Card
         elevation={0}
         sx={{
@@ -873,8 +805,6 @@ function TeamLeaderTasks() {
         </CardContent>
       </Card>
 
-      {/* Tasks List Header */}
-
       <Stack
         direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 2 }}
       >
@@ -886,8 +816,6 @@ function TeamLeaderTasks() {
           {loading ? "Loading..." : `${filteredTasks.length} tasks found`}
         </Typography>
       </Stack>
-
-      {/* Tasks List */}
 
       {loading ? (
         <Box
@@ -958,8 +886,6 @@ function TeamLeaderTasks() {
           </Typography>
         </Card>
       )}
-
-      {/* Create Task Dialog */}
 
       <Dialog
         open={openDialog}
@@ -1051,8 +977,6 @@ function TeamLeaderTasks() {
               helperText="Enter the ID of an active employee with the Employee role."
             />
 
-            {/* Due Date */}
-
             <Box>
               <Typography
                 variant="body2"
@@ -1080,8 +1004,8 @@ function TeamLeaderTasks() {
             </Box>
 
             <Alert severity="info">
-              New tasks start with To Do status and 0% progress. Task priority
-              and description are not currently supported by the backend API.
+              New tasks start with To Do status and 0% progress. Priority and
+              description are not available yet.
             </Alert>
           </Stack>
         </DialogContent>
@@ -1122,8 +1046,6 @@ function TeamLeaderTasks() {
         </DialogActions>
       </Dialog>
 
-      {/* Delete confirmation */}
-
       <Dialog
         open={Boolean(taskToDelete)}
         onClose={handleCancelDelete}
@@ -1138,7 +1060,7 @@ function TeamLeaderTasks() {
           </Typography>
 
           <Typography color="text.secondary" sx={{ fontSize: 12, mt: 1 }}>
-            The backend only lets the assigned employee delete a task.
+            Only the employee the task is assigned to can delete it.
           </Typography>
         </DialogContent>
 
@@ -1162,8 +1084,6 @@ function TeamLeaderTasks() {
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* Snackbar */}
 
       <Snackbar
         open={snackbar.open}

@@ -75,7 +75,6 @@ const Login = () => {
             boxShadow: "0 12px 40px rgba(23, 54, 93, 0.07)",
           }}
         >
-          {/* Logo */}
           <Box
             sx={{
               display: "flex",
@@ -99,7 +98,6 @@ const Login = () => {
             </Box>
           </Box>
 
-          {/* Heading */}
           <Box sx={{ textAlign: "center", mb: 4 }}>
             <Typography
               variant="h4"
@@ -117,14 +115,12 @@ const Login = () => {
             </Typography>
           </Box>
 
-          {/* Error Message */}
           {error && (
             <Alert severity="error" sx={{ mb: 3 }}>
               {error}
             </Alert>
           )}
 
-          {/* Login Form */}
           <Box component="form" onSubmit={handleSubmit}>
             <Typography
               variant="body2"
@@ -175,7 +171,6 @@ const Login = () => {
               } }}
             />
 
-            {/* Remember Me */}
             <Box
               sx={{
                 display: "flex",
@@ -200,7 +195,6 @@ const Login = () => {
               />
             </Box>
 
-            {/* Submit */}
             <Button
               fullWidth
               type="submit"

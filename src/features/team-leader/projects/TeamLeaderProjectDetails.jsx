@@ -230,7 +230,6 @@ function TeamLeaderProjectDetails() {
     return () => clearTimeout(timer);
   }, [loadProjectDetails]);
 
-  // GET /api/Project/{id}/members when the team dialog opens.
   useEffect(() => {
     if (!manageTeamOpen || !projectId) return undefined;
 
@@ -383,7 +382,6 @@ function TeamLeaderProjectDetails() {
 
   return (
     <Box>
-      {/* Back Button */}
       <Button
         startIcon={<ArrowBackRounded />}
         onClick={() => navigate("/projects")}
@@ -397,7 +395,6 @@ function TeamLeaderProjectDetails() {
         Back to Projects
       </Button>
 
-      {/* Project Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -424,7 +421,6 @@ function TeamLeaderProjectDetails() {
         />
       </Stack>
 
-      {/* Project Overview */}
       <Paper
         elevation={0}
         sx={{
@@ -499,7 +495,6 @@ function TeamLeaderProjectDetails() {
         </Box>
       </Paper>
 
-      {/* Progress and Project Team */}
       <Box
         sx={{
           display: "grid",
@@ -508,7 +503,6 @@ function TeamLeaderProjectDetails() {
           mb: 3,
         }}
       >
-        {/* Progress */}
         <Paper
           elevation={0}
           sx={{
@@ -550,7 +544,6 @@ function TeamLeaderProjectDetails() {
           </Typography>
         </Paper>
 
-        {/* Project Team */}
         <Paper
           elevation={0}
           sx={{
@@ -590,7 +583,6 @@ function TeamLeaderProjectDetails() {
             Project members and team leader.
           </Typography>
 
-          {/* Project Leader */}
           <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
             <Avatar
               sx={{
@@ -616,7 +608,6 @@ function TeamLeaderProjectDetails() {
 
           <Divider sx={{ my: 2 }} />
 
-          {/* Members Placeholder */}
           <Box
             sx={{
               minHeight: 75,
@@ -630,14 +621,12 @@ function TeamLeaderProjectDetails() {
             }}
           >
             <Typography variant="body2" color="text.secondary">
-              Project members will appear here when team management is
-              connected to the backend.
+              No team members yet.
             </Typography>
           </Box>
         </Paper>
       </Box>
 
-      {/* Project Tasks */}
       <Paper
         elevation={0}
         sx={{
@@ -776,7 +765,6 @@ function TeamLeaderProjectDetails() {
         </Box>
       </Paper>
 
-      {/* Recent Activity */}
       <Paper
         elevation={0}
         sx={{
@@ -790,12 +778,10 @@ function TeamLeaderProjectDetails() {
         </Typography>
 
         <Typography color="text.secondary" sx={{ mt: 2 }}>
-          Recent project activity is not currently available through the
-          backend API.
+          No recent activity to show yet.
         </Typography>
       </Paper>
 
-      {/* Manage Team Dialog */}
       <Dialog
         open={manageTeamOpen}
         onClose={() => setManageTeamOpen(false)}
@@ -954,7 +940,6 @@ function TeamLeaderProjectDetails() {
         </DialogActions>
       </Dialog>
 
-      {/* Notifications */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}

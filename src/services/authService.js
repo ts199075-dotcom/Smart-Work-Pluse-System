@@ -1,6 +1,5 @@
 import apiRequest from "./api";
 
-// Login
 export const loginUser = async (email, password, rememberMe = false) => {
   let response;
 
@@ -27,7 +26,6 @@ export const loginUser = async (email, password, rememberMe = false) => {
   return response;
 };
 
-// Register
 export const registerUser = async (form, image) => {
   const formData = new FormData();
 

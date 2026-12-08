@@ -102,7 +102,6 @@ function Topbar({
           gap: { xs: 1, md: 2 },
         }}
       >
-        {/* Left Section */}
         <Box
           sx={{
             display: "flex",
@@ -112,7 +111,6 @@ function Topbar({
             flex: 1,
           }}
         >
-          {/* Mobile Menu */}
           <IconButton
             onClick={onMenuClick}
             aria-label="Open navigation menu"
@@ -125,7 +123,6 @@ function Topbar({
             <MenuRounded />
           </IconButton>
 
-          {/* Breadcrumbs */}
           <Box sx={{ minWidth: 0, overflow: "hidden" }}>
             <Breadcrumbs
               separator={<NavigateNextRounded fontSize="small" />}
@@ -169,7 +166,6 @@ function Topbar({
           </Box>
         </Box>
 
-        {/* Actions */}
         <Box
           sx={{
             display: "flex",
@@ -179,7 +175,6 @@ function Topbar({
             flexShrink: 0,
           }}
         >
-          {/* Search */}
           <Box
             sx={{
               display: { xs: "none", sm: "flex" },
@@ -200,7 +195,6 @@ function Topbar({
             />
           </Box>
 
-          {/* Notifications */}
           {hasNotifications && (
             <IconButton
               onClick={handleNotificationsClick}
@@ -220,7 +214,6 @@ function Topbar({
             </IconButton>
           )}
 
-          {/* Profile */}
           <Box
             sx={{
               display: "flex",
@@ -262,7 +255,6 @@ function Topbar({
             </Box>
           </Box>
 
-          {/* Logout */}
           <Tooltip title="Logout">
             <IconButton
               onClick={handleLogout}

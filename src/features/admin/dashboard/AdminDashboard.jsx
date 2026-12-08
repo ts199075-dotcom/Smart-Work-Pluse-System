@@ -55,10 +55,6 @@ import {
   calculateProjectProgress,
 } from "../../team-leader/projects/projectsData";
 
-// ==============================
-// Constants
-// ==============================
-
 const chartColors = [
   "#2563EB",
   "#16A34A",
@@ -108,10 +104,6 @@ const isProjectOverdue = (project) => {
     endDate < today
   );
 };
-
-// ==============================
-// Chart Card
-// ==============================
 
 function ChartCard({
   title,
@@ -164,10 +156,6 @@ function ChartCard({
     </Paper>
   );
 }
-
-// ==============================
-// Project Row
-// ==============================
 
 function ProjectRow({ project }) {
   const progress = calculateProjectProgress(
@@ -284,10 +272,6 @@ function ProjectRow({ project }) {
   );
 }
 
-// ==============================
-// Main Admin Dashboard
-// ==============================
-
 export default function AdminDashboard() {
   const [employees, setEmployees] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -337,10 +321,6 @@ export default function AdminDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
-  // ==============================
-  // Employee Statistics
-  // ==============================
-
   const totalEmployees = employees.length;
 
   const departmentsData = useMemo(() => {
@@ -361,10 +341,6 @@ export default function AdminDashboard() {
       })
     );
   }, [employees]);
-
-  // ==============================
-  // Project Statistics
-  // ==============================
 
   const totalProjects = projects.length;
 
@@ -393,10 +369,6 @@ export default function AdminDashboard() {
   const overdueProjects = projects.filter(
     isProjectOverdue
   ).length;
-
-  // ==============================
-  // Task Statistics
-  // ==============================
 
   const allTasks = projects.flatMap(
     (project) => project.tasks || []
@@ -433,10 +405,6 @@ export default function AdminDashboard() {
         )
       : 0;
 
-  // ==============================
-  // Project Status Chart
-  // ==============================
-
   const projectStatusData = [
     {
       name: "In Progress",
@@ -469,10 +437,6 @@ export default function AdminDashboard() {
     },
   ].filter((item) => item.value > 0);
 
-  // ==============================
-  // Tasks Chart
-  // ==============================
-
   const taskStatusData = [
     {
       name: "Completed",
@@ -496,10 +460,6 @@ export default function AdminDashboard() {
       : []),
   ];
 
-  // ==============================
-  // Projects Progress
-  // ==============================
-
   const projectsProgressData = projects.map(
     (project) => ({
       ...project,
@@ -508,10 +468,6 @@ export default function AdminDashboard() {
       ),
     })
   );
-
-  // ==============================
-  // Project Search and Filters
-  // ==============================
 
   const filteredProjects = useMemo(() => {
     return projects.filter((project) => {
@@ -545,10 +501,6 @@ export default function AdminDashboard() {
     statusFilter,
   ]);
 
-  // ==============================
-  // Recent Activities
-  // ==============================
-
   const recentActivities = useMemo(() => {
     return projects
       .flatMap((project) =>
@@ -575,14 +527,8 @@ export default function AdminDashboard() {
       .slice(0, 5);
   }, [projects, employees]);
 
-  // ==============================
-  // Render
-  // ==============================
-
   return (
     <Box sx={{ pb: 4 }}>
-
-      {/* Header */}
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -653,8 +599,6 @@ export default function AdminDashboard() {
         </Alert>
       )}
 
-      {/* Statistics Cards */}
-
       <Box
         sx={{
           display: "grid",
@@ -680,7 +624,7 @@ export default function AdminDashboard() {
           title="Active Projects"
           value={loading ? "..." : formatNumber(activeProjects)}
           subtitle={
-            loading ? "Loading from the backend" : `${totalProjects} projects in total`
+            loading ? "Loading..." : `${totalProjects} projects in total`
           }
           icon={<BusinessCenterOutlined />}
           color="#D97706"
@@ -691,7 +635,7 @@ export default function AdminDashboard() {
           title="Completed Projects"
           value={loading ? "..." : formatNumber(completedProjects)}
           subtitle={
-            loading ? "Loading from the backend" : `${overallProgress}% average progress`
+            loading ? "Loading..." : `${overallProgress}% average progress`
           }
           icon={<CheckCircleOutlineRounded />}
           color="#16A34A"
@@ -703,7 +647,7 @@ export default function AdminDashboard() {
           value={loading ? "..." : `${taskCompletionRate}%`}
           subtitle={
             loading
-              ? "Loading from the backend"
+              ? "Loading..."
               : `${completedTasks} of ${totalTasks} tasks completed`
           }
           icon={<TrendingUpRounded />}
@@ -711,8 +655,6 @@ export default function AdminDashboard() {
           bgColor="#F5F3FF"
         />
       </Box>
-
-      {/* Charts */}
 
       <Box
         sx={{
@@ -725,8 +667,6 @@ export default function AdminDashboard() {
           mb: 3,
         }}
       >
-
-        {/* Projects Status */}
 
         <ChartCard
           title="Projects Status"
@@ -812,8 +752,6 @@ export default function AdminDashboard() {
             </Box>
           )}
         </ChartCard>
-
-        {/* Tasks Analytics */}
 
         <ChartCard
           title="Tasks Analytics"
@@ -902,8 +840,6 @@ export default function AdminDashboard() {
           )}
         </ChartCard>
 
-        {/* Department Distribution */}
-
         <ChartCard
           title="Department Distribution"
           subtitle="Employees distribution by department"
@@ -990,8 +926,6 @@ export default function AdminDashboard() {
             <EmptyState message="No employee data available." />
           )}
         </ChartCard>
-
-        {/* Project Progress */}
 
         <ChartCard
           title="Project Progress"
@@ -1110,8 +1044,6 @@ export default function AdminDashboard() {
           </Box>
         </ChartCard>
       </Box>
-
-      {/* Projects Overview */}
 
       <Paper
         elevation={0}
@@ -1285,8 +1217,6 @@ export default function AdminDashboard() {
         )}
       </Paper>
 
-      {/* Bottom Section */}
-
       <Box
         sx={{
           display: "grid",
@@ -1297,8 +1227,6 @@ export default function AdminDashboard() {
           gap: 2,
         }}
       >
-
-        {/* Recent Activities */}
 
         <Paper
           elevation={0}
@@ -1398,8 +1326,6 @@ export default function AdminDashboard() {
           </Stack>
         </Paper>
 
-        {/* Company Overview */}
-
         <Paper
           elevation={0}
           sx={{
@@ -1476,10 +1402,6 @@ export default function AdminDashboard() {
   );
 }
 
-// ==============================
-// Overview Item
-// ==============================
-
 function OverviewItem({
   icon,
   title,
@@ -1520,10 +1442,6 @@ function OverviewItem({
     </Stack>
   );
 }
-
-// ==============================
-// Empty State
-// ==============================
 
 function EmptyState({ message }) {
   return (

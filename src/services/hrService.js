@@ -1,50 +1,21 @@
 import apiRequest from "./api";
+import {
+  buildQueryString,
+  isEmptyListAnswer,
+  unwrapPayload,
+} from "./apiHelpers";
 
-// Endpoints an HR user can call today. The HR controller only exposes
-// notifications, attendance records and cards (read only). Cards can be
-// cancelled through the Card controller, and overtime sessions can be
-// approved or rejected by id.
+// Endpoints an HR user can call today: the HR controller's attendance records
+// and cards, read only.
 const HR_ENDPOINT = "/HR";
-
-const buildQueryString = (params) => {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === null) return;
-
-    const normalizedValue = String(value).trim();
-
-    if (!normalizedValue) return;
-
-    searchParams.set(key, normalizedValue);
-  });
-
-  const query = searchParams.toString();
-
-  return query ? `?${query}` : "";
-};
 
 // Responses are { message, data }. A 404 with "No ... found." means an empty
 // list, not a failure.
-const unwrap = (response) => {
-  if (response === null || response === undefined) return null;
-
-  if (Array.isArray(response)) return response;
-
-  if (typeof response === "object" && "data" in response) {
-    return response.data;
-  }
-
-  return response;
-};
-
-const isEmptyAnswer = (message) => /^No .+ found\.$/i.test(message || "");
-
 const requestHr = async (path, options) => {
   try {
-    return unwrap(await apiRequest(`${HR_ENDPOINT}${path}`, options));
+    return unwrapPayload(await apiRequest(`${HR_ENDPOINT}${path}`, options));
   } catch (error) {
-    if (isEmptyAnswer(error?.message)) return [];
+    if (isEmptyListAnswer(error?.message)) return [];
 
     throw error;
   }
@@ -74,13 +45,6 @@ const hrService = {
     requestHr(`/ShowAttendanceRecordById/${id}`, { method: "GET" }),
 
   getCardById: (id) => requestHr(`/ShowCardById/${id}`, { method: "GET" }),
-
-  // Needs a session id, which no HR endpoint can list yet.
-  approveOvertimeSession: (sessionId) =>
-    apiRequest(`/OvertimeSession/${sessionId}/approve`, { method: "PUT" }),
-
-  rejectOvertimeSession: (sessionId) =>
-    apiRequest(`/OvertimeSession/${sessionId}/reject`, { method: "PUT" }),
 };
 
 export default hrService;

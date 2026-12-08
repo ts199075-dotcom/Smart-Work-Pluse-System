@@ -99,9 +99,6 @@ function CardColorChip({ color }) {
   );
 }
 
-// The backend has no endpoint for a member's own fines (there is no
-// FineController, and /api/Fine/GetAllFine returns 404), so this page never
-// invents fine rows. The fines section states that it is unavailable instead.
 function MemberFinesRewards() {
   const [cards, setCards] = useState([]);
   const [cardsLoading, setCardsLoading] = useState(true);
@@ -117,8 +114,6 @@ function MemberFinesRewards() {
   const [recordsLoading, setRecordsLoading] = useState(true);
   const [recordsError, setRecordsError] = useState("");
 
-  // Rewards are live: GET /api/Reward/my-rewards and GET /api/Reward/summary
-  // are open to any signed-in user. Only fines have no member endpoint.
   const [rewards, setRewards] = useState([]);
   const [rewardSummary, setRewardSummary] = useState(null);
   const [rewardsLoading, setRewardsLoading] = useState(true);
@@ -241,7 +236,6 @@ function MemberFinesRewards() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Header */}
       <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2 }}
       >
         <Box>
@@ -270,14 +264,6 @@ function MemberFinesRewards() {
         </Button>
       </Box>
 
-      {/* Preview notice */}
-      <Alert severity="info" sx={{ py: 0, mb: 2, borderRadius: 1.5, alignItems: "center", "& .MuiAlert-message": { py: 0.8, fontSize: 12 }, "& .MuiAlert-icon": { py: 0.8, mr: 1 } }}>
-        Fines are not available from the backend yet: no endpoint returns a
-        member&apos;s own fines. Your rewards, attendance cards and attendance
-        records below are live.
-      </Alert>
-
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -292,7 +278,7 @@ function MemberFinesRewards() {
         <StatCard
           title="Unpaid fines"
           value="—"
-          subtitle="Not available from the backend yet"
+          subtitle="Not available yet"
           icon={<WarningAmberRounded />}
           color="#D97706"
           bg="#FEF3C7"
@@ -303,7 +289,7 @@ function MemberFinesRewards() {
         <StatCard
           title="Paid fines"
           value="—"
-          subtitle="Not available from the backend yet"
+          subtitle="Not available yet"
           icon={<AccountBalanceWalletRounded />}
           color="#2563EB"
           bg="#DBEAFE"
@@ -358,7 +344,6 @@ function MemberFinesRewards() {
         </Card>
       </Box>
 
-      {/* My attendance cards - live from GET /api/Card/GetAllCards */}
       <Card
         elevation={0}
         sx={{
@@ -488,8 +473,6 @@ function MemberFinesRewards() {
         )}
       </Card>
 
-      {/* My attendance records - live from
-          GET /api/AttendanceRecordAndCard/GetAllAttendanceRecords */}
       <Card
         elevation={0}
         sx={{
@@ -628,15 +611,10 @@ function MemberFinesRewards() {
               </Typography>
             )}
 
-            <Typography sx={{ fontSize: 10, mt: 1 }} color="text.secondary">
-              The backend does not send the attendance status yet, so a row that
-              arrives without one is shown as Not reported.
-            </Typography>
           </>
         )}
       </Card>
 
-      {/* Main Content */}
       <Box
         sx={{
           display: "grid",
@@ -648,7 +626,6 @@ function MemberFinesRewards() {
           alignItems: "start",
         }}
       >
-        {/* Fines */}
         <Card
           elevation={0}
           sx={{
@@ -679,13 +656,11 @@ function MemberFinesRewards() {
             <Typography sx={{ fontSize: 12, mt: 0.5, maxWidth: 290, mx: "auto" }}
               color="text.secondary"
             >
-              The backend has no endpoint that returns a member&apos;s own
-              fines, so this section shows nothing instead of sample rows.
+              Nothing to show here yet.
             </Typography>
           </Box>
         </Card>
 
-        {/* Rewards */}
         <Card
           elevation={0}
           sx={{
@@ -783,7 +758,6 @@ function MemberFinesRewards() {
         </Card>
       </Box>
 
-      {/* Settle confirmation */}
       <Dialog open={settleOpen} onClose={() => setSettleOpen(false)}>
         <DialogTitle>Settle your cards?</DialogTitle>
 
@@ -807,7 +781,6 @@ function MemberFinesRewards() {
         </DialogActions>
       </Dialog>
 
-      {/* Feedback */}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={3000}

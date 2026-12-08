@@ -54,8 +54,6 @@ const CARD_STATUS_FILTERS = ["All", "Active", "Cancelled", "Settled"];
 const FINE_TYPES = ["All", "Blackcard", "Bluecard"];
 const FINE_STATUSES = ["All", "Unpaid", "Paid"];
 
-// Colours come from the shared card palette so every screen shows the same
-// four card colours.
 const cardColorStyles = Object.values(CARD_COLOR_PALETTE).reduce(
   (styles, entry) => ({
     ...styles,
@@ -806,8 +804,7 @@ export default function AdminDisciplinary({
         <DialogContent dividers>
           <Typography sx={{ fontSize: 13 }} color="text.secondary">
             The {cancelTarget?.color || ""} card for{" "}
-            {cancelTarget?.userName || "this employee"} will be cancelled in the
-            backend.
+            {cancelTarget?.userName || "this employee"} will be cancelled.
           </Typography>
         </DialogContent>
 

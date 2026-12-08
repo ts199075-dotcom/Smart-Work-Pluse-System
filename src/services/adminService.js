@@ -1,53 +1,23 @@
 import apiRequest from "./api";
+import {
+  buildQueryString,
+  isEmptyListAnswer,
+  unwrapPayload,
+} from "./apiHelpers";
 
 const ADMIN_ENDPOINT = "/Admin";
 const PROJECT_ENDPOINT = "/Project";
 
-const buildQueryString = (params) => {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === null) return;
-
-    const normalizedValue = String(value).trim();
-
-    if (!normalizedValue) return;
-
-    searchParams.set(key, normalizedValue);
-  });
-
-  const query = searchParams.toString();
-
-  return query ? `?${query}` : "";
-};
-
-// The Admin endpoints answer in two shapes: a bare array (notifications,
-// members) or { message, data }. Everything here returns the payload itself.
-const unwrap = (response) => {
-  if (response === null || response === undefined) return null;
-
-  if (Array.isArray(response)) return response;
-
-  if (typeof response === "object" && "data" in response) {
-    return response.data;
-  }
-
-  return response;
-};
-
 // Most Admin list endpoints answer 404 when there is nothing to show, and the
 // message they send is their only marker. A 404 with an empty body means the
 // route itself is wrong, so it is not treated as an empty list.
-const isEmptyAnswer = (message) =>
-  /^No .+ found\.$/i.test(message || "");
-
 const requestAdmin = async (path, options, { emptyOn404 = false } = {}) => {
   try {
     const response = await apiRequest(`${ADMIN_ENDPOINT}${path}`, options);
 
-    return unwrap(response);
+    return unwrapPayload(response);
   } catch (error) {
-    if (isEmptyAnswer(error?.message)) {
+    if (isEmptyListAnswer(error?.message)) {
       return [];
     }
 
@@ -63,14 +33,6 @@ const requestAdmin = async (path, options, { emptyOn404 = false } = {}) => {
 };
 
 const adminService = {
-  // Notifications: a bare array, newest first.
-  getNotifications: () =>
-    requestAdmin("/GetAllNotification", { method: "GET" }),
-
-  // Also marks the notification as read on the server.
-  getNotificationById: (id) =>
-    requestAdmin(`/GetNotificationById/${id}`, { method: "GET" }),
-
   // Members: bare array of
   // { id, fullName, phone, email, basicSalary, department, isActive,
   //   gavernate, city, gender, imageUrl, managerName, role }
@@ -90,9 +52,9 @@ const adminService = {
           method: "GET",
         });
 
-        return unwrap(response);
+        return unwrapPayload(response);
       } catch (directoryError) {
-        if (isEmptyAnswer(directoryError?.message)) return [];
+        if (isEmptyListAnswer(directoryError?.message)) return [];
 
         if (directoryError?.status !== 404) throw directoryError;
       }

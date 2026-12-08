@@ -54,7 +54,6 @@ import {
 import { useAuth } from "../../../contexts/AuthContext";
 import { formatCurrency } from "../../../utils/formatters";
 
-/* Backend URL */
 // Uploaded pictures are served by the API out of wwwroot/images. The Vite dev
 // server proxies /images to the backend, so the default stays relative and the
 // browser never has to trust the backend's self-signed certificate. Set
@@ -86,8 +85,6 @@ const fieldSx = {
     bgcolor: "#FFFFFF",
   },
 };
-
-/* Image URL Helper */
 
 function getImageUrl(path) {
   if (!path || typeof path !== "string") return "";
@@ -170,8 +167,6 @@ function normalizeProfile(response) {
   };
 }
 
-/* Reusable section heading */
-
 function SectionHeading({ title, subtitle, icon }) {
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
@@ -212,8 +207,6 @@ function SectionHeading({ title, subtitle, icon }) {
     </Stack>
   );
 }
-
-/* Reusable information item */
 
 function InfoItem({ icon, label, value }) {
   const displayValue =
@@ -272,8 +265,6 @@ function InfoItem({ icon, label, value }) {
     </Stack>
   );
 }
-
-/* Reusable card wrapper */
 
 function ProfileSection({ title, subtitle, icon, children }) {
   return (
@@ -357,8 +348,6 @@ function MemberProfile() {
     },
   ];
 
-  /* Load profile */
-
   const loadProfile = async () => {
     try {
       setLoading(true);
@@ -394,8 +383,6 @@ function MemberProfile() {
     return () => window.clearTimeout(timeoutId);
   }, []);
 
-  /* Clean up image preview */
-
   useEffect(() => {
     return () => {
       if (imagePreview) {
@@ -403,8 +390,6 @@ function MemberProfile() {
       }
     };
   }, [imagePreview]);
-
-  /* Profile editing */
 
   const handleEdit = () => {
     setError("");
@@ -521,8 +506,6 @@ function MemberProfile() {
     }
   };
 
-  /* Password handling */
-
   const handlePasswordChange = (event) => {
     const { name, value } = event.target;
 
@@ -615,8 +598,6 @@ function MemberProfile() {
     }
   };
 
-  /* Employment information */
-
   const employmentFields = [
     {
       label: "Department",
@@ -634,8 +615,6 @@ function MemberProfile() {
     },
   ];
 
-  /* Loading */
-
   if (loading && !profile) {
     return (
       <Box sx={{ minHeight: "450px", display: "flex", justifyContent: "center", alignItems: "center" }}
@@ -644,8 +623,6 @@ function MemberProfile() {
       </Box>
     );
   }
-
-  /* Error state */
 
   if (!profile) {
     return (
@@ -670,7 +647,6 @@ function MemberProfile() {
         mx: "auto",
       }}
     >
-      {/* PAGE HEADER */}
 
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -722,8 +698,6 @@ function MemberProfile() {
         </Button>
       </Stack>
 
-      {/* NOTIFICATIONS */}
-
       {error && !editing && !passwordDialogOpen && (
         <Alert
           severity="error"
@@ -743,8 +717,6 @@ function MemberProfile() {
           {success}
         </Alert>
       )}
-
-      {/* PROFILE OVERVIEW */}
 
       <Card
         sx={{
@@ -908,10 +880,7 @@ function MemberProfile() {
         </CardContent>
       </Card>
 
-      {/* MAIN INFORMATION */}
-
       <Grid container spacing={2.5}>
-        {/* PERSONAL INFORMATION */}
 
         <Grid size={{ xs: 12, md: 7 }}>
           <ProfileSection
@@ -955,8 +924,6 @@ function MemberProfile() {
           </ProfileSection>
         </Grid>
 
-        {/* EMPLOYMENT INFORMATION */}
-
         <Grid size={{ xs: 12, md: 5 }}>
           <ProfileSection
             title="Employment Details"
@@ -975,8 +942,6 @@ function MemberProfile() {
             </Stack>
           </ProfileSection>
         </Grid>
-
-        {/* LOCATION INFORMATION */}
 
         <Grid size={{ xs: 12 }}>
           <ProfileSection
@@ -1003,8 +968,6 @@ function MemberProfile() {
             </Grid>
           </ProfileSection>
         </Grid>
-
-        {/* SECURITY SETTINGS */}
 
         <Grid size={{ xs: 12 }}>
           <Card sx={cardSx}>
@@ -1120,8 +1083,6 @@ function MemberProfile() {
         </Grid>
       </Grid>
 
-      {/* EDIT PROFILE DIALOG */}
-
       <Dialog
         open={editing}
         onClose={handleCancelEdit}
@@ -1185,8 +1146,6 @@ function MemberProfile() {
               {error}
             </Alert>
           )}
-
-          {/* PROFILE PICTURE */}
 
           <Box
             sx={{
@@ -1266,8 +1225,8 @@ function MemberProfile() {
                   mt: 0.5,
                 }}
               >
-                Uploads are saved, but the new avatar will not show yet: the
-                backend deletes the picture file right after writing it.
+                Uploads are saved, but the new picture may not show up right
+                away.
               </Typography>
 
               <Button
@@ -1286,8 +1245,6 @@ function MemberProfile() {
               </Button>
             </Box>
           </Box>
-
-          {/* EDITABLE FIELDS */}
 
           <Stack spacing={2}>
             <TextField
@@ -1395,8 +1352,6 @@ function MemberProfile() {
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* CHANGE PASSWORD DIALOG */}
 
       <Dialog
         open={passwordDialogOpen}

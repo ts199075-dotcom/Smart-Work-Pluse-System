@@ -210,7 +210,6 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         </Alert>
       )}
 
-      {/* Personal Information */}
       <Typography color="#17365D" sx={{ mb: 2, fontWeight: 700, fontSize: 16}}>
         Personal Information
       </Typography>
@@ -271,7 +270,6 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         </TextField>
       </Box>
 
-      {/* Account Information */}
       <Typography
         color="#17365D"
         sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
@@ -367,7 +365,6 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         </Box>
       </Stack>
 
-      {/* Location */}
       <Typography
         color="#17365D"
         sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
@@ -405,7 +402,6 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         />
       </Box>
 
-      {/* Profile Image */}
       <Typography
         color="#17365D"
         sx={{ mt: 3.5, mb: 2, fontWeight: 700, fontSize: 16}}
@@ -445,7 +441,6 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         </Typography>
       )}
 
-      {/* Submit */}
       <Button
         fullWidth
         type="submit"

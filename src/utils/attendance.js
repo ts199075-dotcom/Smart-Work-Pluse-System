@@ -3,8 +3,6 @@
 // date handling in one place means the member, the team leader, HR, Finance
 // and Admin all read the same record the same way.
 
-// AttendanceStatus on the backend: 1 Present, 2 Absent, 3 Late, 4 Verylate,
-// 5 OnLeave, 6 UnpaidAbsence.
 export const ATTENDANCE_STATUS = {
   1: "Present",
   2: "Absent",

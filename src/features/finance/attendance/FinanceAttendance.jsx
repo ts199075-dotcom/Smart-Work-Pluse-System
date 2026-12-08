@@ -39,9 +39,6 @@ import {
 } from "../../../utils/attendance";
 import { formatDate } from "../../../utils/formatters";
 
-// Finance had no attendance screen at all. Checkin and CheckOut on the
-// backend are open to any signed-in user, so the same panel the member uses
-// works here unchanged, and the summary is built from the same records.
 export default function FinanceAttendance() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -83,7 +80,6 @@ export default function FinanceAttendance() {
     return () => clearTimeout(timer);
   }, [loadRecords]);
 
-  // GET AttendanceRecordAndCard/GetAttendanceRecordById/{id}
   const openDetails = async (record) => {
     setDetailsOpen(true);
     setDetailsRecord(record);
@@ -141,11 +137,6 @@ export default function FinanceAttendance() {
         title="My Attendance"
         subtitle="Record your own check-in and check-out for today."
       />
-
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        This is your own attendance. The backend has no endpoint that returns a
-        finance-wide attendance view yet, so only your record is shown here.
-      </Alert>
 
       <AttendanceCheckInPanel
         records={records}

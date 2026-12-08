@@ -1,6 +1,5 @@
 import apiRequest from "./api";
 
-// Get current user's profile
 export const getMyProfile = async () => {
   return apiRequest("/Profile/ShowProfile", {
     method: "GET",
@@ -31,7 +30,6 @@ export const updateMyProfile = async (profileData) => {
   });
 };
 
-// Update current user's password
 export const updateMyPassword = async (passwordData) => {
   return apiRequest("/Profile/UpdatePassword", {
     method: "PUT",

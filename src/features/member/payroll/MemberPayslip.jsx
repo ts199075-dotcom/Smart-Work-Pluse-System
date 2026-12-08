@@ -148,13 +148,11 @@ function MemberPayslip() {
           await Promise.all([
             getMyProfile(),
             getMyOvertimeSessions(),
-            // GET /api/Payroll/my-payrolls - the payslips Finance generated.
             payrollService.getMine().catch((payrollError) => {
               console.warn("No payroll records available:", payrollError);
 
               return [];
             }),
-            // GET /api/Reward/summary - the employee's own reward total.
             rewardService.getMySummary().catch((rewardError) => {
               console.warn("No reward summary available:", rewardError);
 
@@ -239,7 +237,6 @@ function MemberPayslip() {
     );
   }, [selectedSessions]);
 
-  // The payslip Finance generated for the selected month, when there is one.
   const selectedPayroll = useMemo(() => {
     const [year, month] = selectedMonth.split("-").map(Number);
 
@@ -303,7 +300,6 @@ function MemberPayslip() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}
       >
         <Box>
@@ -348,7 +344,6 @@ function MemberPayslip() {
         </Stack>
       </Box>
 
-      {/* Payslip Information */}
       <Box sx={{ mb: 2.5 }}>
         <Typography variant="h5" sx={{ mb: 0.5 }}>
           Salary Overview · {getMonthLabel(selectedMonth)}
@@ -359,7 +354,6 @@ function MemberPayslip() {
         </Typography>
       </Box>
 
-      {/* Net Salary Card */}
       <Paper
         elevation={0}
         sx={{
@@ -410,7 +404,6 @@ function MemberPayslip() {
         </Box>
       </Paper>
 
-      {/* Salary Breakdown */}
       <Box
         sx={{
           display: "grid",
@@ -422,7 +415,6 @@ function MemberPayslip() {
           alignItems: "start",
         }}
       >
-        {/* Earnings and Deductions */}
         <Paper
           elevation={0}
           sx={{
@@ -553,7 +545,6 @@ function MemberPayslip() {
           </Alert>
         </Paper>
 
-        {/* How It Adds Up */}
         <Paper
           elevation={0}
           sx={{
@@ -568,7 +559,6 @@ function MemberPayslip() {
             Salary Overview
           </Typography>
 
-          {/* Salary Composition */}
           <Box
             sx={{
               display: "flex",
@@ -599,7 +589,6 @@ function MemberPayslip() {
             )}
           </Box>
 
-          {/* Legend */}
           <Stack
             direction="row"
             spacing={2}
@@ -700,7 +689,6 @@ function MemberPayslip() {
         </Paper>
       </Box>
 
-      {/* Information Notice */}
       <Box sx={{ mt: 2.5, p: 2, borderRadius: "10px", bgcolor: "#EFF6FF" }}
       >
         <Typography sx={{ fontSize: 11 }} color="#1D4ED8">
@@ -710,7 +698,6 @@ function MemberPayslip() {
         </Typography>
       </Box>
 
-      {/* Print Styles */}
       <Box
         sx={{
           "@media print": {

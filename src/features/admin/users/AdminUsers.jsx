@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -55,10 +54,6 @@ import {
   mapMember,
 } from "../adminMappers";
 
-// ==============================
-// Constants
-// ==============================
-
 const ROLES = [
   { value: "member", label: "Member" },
   { value: "team-leader", label: "Team Leader" },
@@ -66,10 +61,6 @@ const ROLES = [
   { value: "finance", label: "Finance" },
   { value: "admin", label: "Admin" },
 ];
-
-const ROLE_MAPPING = ROLE_TO_BACKEND;
-
-const ROLE_REVERSE_MAPPING = ROLE_TO_APP;
 
 const emptyForm = {
   name: "",
@@ -83,11 +74,11 @@ const emptyForm = {
 
 const getRoleLabel = (role) =>
   ROLES.find((item) => item.value === role)?.label ||
-  ROLE_REVERSE_MAPPING[role] ||
+  ROLE_TO_APP[role] ||
   role;
 
 const getRoleValue = (role) =>
-  ROLE_REVERSE_MAPPING[role] || role || "member";
+  ROLE_TO_APP[role] || role || "member";
 
 const getRoleColor = (role) => {
   switch (role) {
@@ -120,32 +111,6 @@ const getInitials = (name = "") =>
     .slice(0, 2)
     .join("")
     .toUpperCase();
-
-const getLocalDate = () => {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-};
-
-const getProjectMemberIds = (project) => {
-  const members =
-    project.membersIds ??
-    project.memberIds ??
-    project.memberId ??
-    [];
-
-  if (Array.isArray(members)) return members;
-
-  return members ? [members] : [];
-};
-
-// ==============================
-// User Dialog
-// ==============================
 
 function UserDialog({
   open,
@@ -216,7 +181,7 @@ function UserDialog({
 
     if (Object.keys(newErrors).length > 0) return;
 
-    const selectedRole = ROLE_MAPPING[form.role];
+    const selectedRole = ROLE_TO_BACKEND[form.role];
 
     onSave({
       ...form,
@@ -380,10 +345,6 @@ function UserDialog({
   );
 }
 
-// ==============================
-// Main Component
-// ==============================
-
 export default function AdminUsers() {
 
   const [employees, setEmployees] = useState([]);
@@ -433,10 +394,6 @@ export default function AdminUsers() {
     return () => clearTimeout(timer);
   }, []);
 
-  // ==============================
-  // Statistics
-  // ==============================
-
   const totalUsers = loading ? "..." : employees.length;
 
   const activeUsers = loading
@@ -450,14 +407,6 @@ export default function AdminUsers() {
   const adminUsers = loading
     ? "..."
     : employees.filter((user) => user.role === "admin").length;
-
-  // ==============================
-  // Project Leader Check
-  // ==============================
-
-  // ==============================
-  // Search and Filters
-  // ==============================
 
   const filteredUsers = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
@@ -494,14 +443,9 @@ export default function AdminUsers() {
     statusFilter,
   ]);
 
-  // ==============================
-  // Add User
-  // ==============================
-
   const [addDialogOpen, setAddDialogOpen] = useState(false);
 
   const handleOpenAdd = () => {
-    // Users are created through the shared registration form, in place.
     setAddDialogOpen(true);
   };
 
@@ -509,35 +453,23 @@ export default function AdminUsers() {
     loadMembers();
   };
 
-  // ==============================
-  // Edit User
-  // ==============================
-
   const handleOpenEdit = (user) => {
     setEditingUser(user);
     setDialogOpen(true);
   };
 
-  // ==============================
-  // Save User
-  // ==============================
-
   const handleSaveUser = () => {
     setSnackbar({
       open: true,
       message: editingUser
-        ? "Preview only: the backend has no endpoint to update a user yet, so nothing was saved."
-        : "Preview only: the backend creates users through a different form, so nothing was saved.",
+        ? "Editing a user is not available yet, so nothing was saved."
+        : "Adding a user is not available yet, so nothing was saved.",
       severity: "info",
     });
 
     setDialogOpen(false);
     setEditingUser(null);
   };
-
-  // ==============================
-  // Toggle User Status
-  // ==============================
 
   const handleToggleStatus = async (userId) => {
     const user = employees.find((employee) => employee.id === userId);
@@ -581,10 +513,6 @@ export default function AdminUsers() {
       });
     }
   };
-
-  // ==============================
-  // Basic Salary (HR and Finance only)
-  // ==============================
 
   const [salaryUser, setSalaryUser] = useState(null);
   const [salaryAmount, setSalaryAmount] = useState("");
@@ -639,10 +567,6 @@ export default function AdminUsers() {
     }
   };
 
-  // ==============================
-  // Deactivate User (confirmation)
-  // ==============================
-
   const handleOpenDelete = (user) => {
     setSelectedUser(user);
     setDeleteDialogOpen(true);
@@ -659,14 +583,8 @@ export default function AdminUsers() {
     await handleToggleStatus(userId);
   };
 
-  // ==============================
-  // Render
-  // ==============================
-
   return (
     <Box sx={{ pb: 4 }}>
-
-      {/* Header */}
 
       <PageHeader
         title="Users Management"
@@ -707,18 +625,6 @@ export default function AdminUsers() {
           </Stack>
         }
       />
-
-      <Alert
-        severity="info"
-        sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
-      >
-        The user list and the deactivate/re-activate action are live from the
-        backend. Accounts are deactivated, not deleted: the backend has no
-        delete endpoint. Adding and editing a user are preview only: the
-        backend has no endpoint for them yet.
-      </Alert>
-
-      {/* Statistics */}
 
       <Box
         sx={{
@@ -768,8 +674,6 @@ export default function AdminUsers() {
           bgColor="#F5F3FF"
         />
       </Box>
-
-      {/* Users Table */}
 
       <Paper
         elevation={0}
@@ -1135,8 +1039,6 @@ export default function AdminUsers() {
         </TableContainer>
       </Paper>
 
-      {/* Add / Edit Dialog */}
-
       <UserDialog
         key={`${editingUser?.id ?? "new"}-${dialogOpen}`}
         open={dialogOpen}
@@ -1148,8 +1050,6 @@ export default function AdminUsers() {
         editingUser={editingUser}
         users={employees}
       />
-
-      {/* Deactivate Confirmation */}
 
       <Dialog
         open={addDialogOpen}
@@ -1169,7 +1069,6 @@ export default function AdminUsers() {
         </DialogActions>
       </Dialog>
 
-
       <Dialog
 
         open={Boolean(salaryUser)}
@@ -1184,7 +1083,6 @@ export default function AdminUsers() {
 
         <DialogTitle>Set basic salary</DialogTitle>
 
-
         <DialogContent>
 
           <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
@@ -1194,7 +1092,6 @@ export default function AdminUsers() {
             accounts can be given a basic salary here.
 
           </Typography>
-
 
           <TextField
 
@@ -1216,11 +1113,9 @@ export default function AdminUsers() {
 
         </DialogContent>
 
-
         <DialogActions sx={{ px: 3, pb: 2.5 }}>
 
           <Button onClick={() => setSalaryUser(null)}>Cancel</Button>
-
 
           <Button
 
@@ -1239,7 +1134,6 @@ export default function AdminUsers() {
         </DialogActions>
 
       </Dialog>
-
 
       <Dialog
         open={deleteDialogOpen}
@@ -1296,8 +1190,6 @@ export default function AdminUsers() {
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* Snackbar */}
 
       <Snackbar
         open={snackbar.open}

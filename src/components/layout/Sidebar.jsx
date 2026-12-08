@@ -93,7 +93,6 @@ function Sidebar({
         },
       }}
     >
-      {/* Brand */}
       <Box sx={{ display: "flex", alignItems: "center", mb: 4, px: 1 }}>
         <BusinessRounded
           sx={{ fontSize: 30, mr: 1.2, color: "#FFFFFF" }}
@@ -104,7 +103,6 @@ function Sidebar({
         </Typography>
       </Box>
 
-      {/* Current Role */}
       <Box
         sx={{
           backgroundColor: "rgba(255,255,255,0.08)",
@@ -124,7 +122,6 @@ function Sidebar({
         </Typography>
       </Box>
 
-      {/* Navigation */}
       <List disablePadding>
         {navigationItems.map((item) => {
           const Icon = iconMap[item.label] || DashboardRounded;

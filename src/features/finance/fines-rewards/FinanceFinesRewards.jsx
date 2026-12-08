@@ -82,8 +82,6 @@ const mapFine = (fine) => ({
   issuedAt: fine.issuedAt,
 });
 
-// RewardResponse from the backend: id, employeeId, employeeName, amount,
-// createdAt, isIncludedInPayroll, payrollId.
 const mapReward = (reward) => ({
   id: reward.id,
   employeeId: reward.employeeId || "",
@@ -94,8 +92,6 @@ const mapReward = (reward) => ({
   payrollId: reward.payrollId ?? null,
 });
 
-// Paid and unpaid are the only two states the backend has, so each one gets
-// its own colour and icon instead of a shared outlined pill.
 const FINE_STATUS_META = {
   Paid: {
     label: "Paid",
@@ -250,7 +246,6 @@ export default function FinanceFinesRewards() {
   const [rewardDetailsLoading, setRewardDetailsLoading] = useState(false);
   const [rewardDetailsError, setRewardDetailsError] = useState("");
 
-  // GET /api/Reward/all - Admin and Finance only, the rewards already granted.
   const loadRewards = async () => {
     setRewardsLoading(true);
 
@@ -270,7 +265,6 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  // GET /api/Reward/leaderboard - who holds the most green cards.
   const loadLeaderboard = async () => {
     setLeaderboardLoading(true);
 
@@ -301,7 +295,6 @@ export default function FinanceFinesRewards() {
     return () => clearTimeout(timer);
   }, []);
 
-  // POST /api/Reward/evaluate-all - turns settled green cards into rewards.
   const handleEvaluateAll = async () => {
     setEvaluatingAll(true);
     setRewardsMessage("");
@@ -331,7 +324,6 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  // POST /api/Reward/evaluate/{employeeId} - one employee at a time.
   const handleEvaluateOne = async (reward) => {
     if (!reward.employeeId) return;
 
@@ -361,7 +353,6 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  // GET /api/Reward/{id} - one reward record in full.
   const openRewardDetails = async (reward) => {
     setRewardDetails(reward);
     setRewardDetailsLoading(true);
@@ -380,7 +371,6 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  // Summary calculations
   const totalFines = fines.reduce(
     (sum, item) => sum + item.amount,
     0
@@ -412,7 +402,6 @@ export default function FinanceFinesRewards() {
       ? finesLoading
       : rewardsLoading;
 
-  // Fine filtering
   const filteredFines = useMemo(
     () =>
       fines.filter((item) => {
@@ -428,7 +417,6 @@ export default function FinanceFinesRewards() {
     [fines, search, fineStatus]
   );
 
-  // Reward filtering
   const filteredRewards = useMemo(
     () =>
       rewards.filter((item) =>
@@ -510,8 +498,6 @@ export default function FinanceFinesRewards() {
     setPayFineError("");
   };
 
-  // A row pays itself with the employee id it carries. A row without one stays
-  // disabled and says why rather than guessing whose fine to pay.
   const handleRowPayClick = (fine) => {
     setPayFineMessage("");
     setPayFineError("");
@@ -691,10 +677,10 @@ export default function FinanceFinesRewards() {
       >
         {activeTab === "fines"
           ? finesMissingEmployeeId === 0
-            ? "The fines table and the two fine summary cards are live data. Pay is enabled only on each employee's oldest unpaid fine, because PUT /api/Finance/PaidFine/{userid} settles that employee's oldest unpaid fine and cannot be aimed at a specific row; the other unpaid rows are disabled and say why. One call pays one fine, and the table reloads after every payment."
-            : `${finesMissingEmployeeId} of these fines came back without an employee account id, so those rows cannot be paid from this screen. Pay is also limited to each employee's oldest unpaid fine, because the backend settles that one and cannot be aimed at a specific row.`
+            ? "Pay is available on each employee's oldest unpaid fine. One payment settles one fine, and the table refreshes after every payment."
+            : `${finesMissingEmployeeId} of these fines cannot be paid from this screen because they carry no employee account id. Pay is also limited to each employee's oldest unpaid fine.`
 
-          : "Rewards are live: the table and its two cards come from GET /api/Reward/all. Rewards are created from settled green cards by POST /api/Reward/evaluate-all (or one employee at a time), and each one moves into a payroll when Finance generates that month."}
+          : "Rewards are created from settled green cards, and each one moves into a payroll when Finance generates that month."}
       </Alert>
 
       {activeTab === "rewards" && rewardsMessage && (
@@ -717,7 +703,6 @@ export default function FinanceFinesRewards() {
         </Alert>
       )}
 
-      {/* My own attendance cards - GET /api/Card/GetAllCards and PUT /api/Card/settle */}
       <Card elevation={0} sx={{ ...panelStyle, p: 2.25, mb: 3 }}>
         <Stack
           direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
@@ -856,7 +841,6 @@ export default function FinanceFinesRewards() {
         </DialogActions>
       </Dialog>
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -908,7 +892,7 @@ export default function FinanceFinesRewards() {
                   </Typography>
 
                   <Chip
-                    label={card.live ? "Live" : "No endpoint"}
+                    label={card.live ? "Live" : "Not available"}
                     size="small"
                     sx={{
                       mt: 0.5,
@@ -954,9 +938,7 @@ export default function FinanceFinesRewards() {
         ))}
       </Box>
 
-      {/* Main Content */}
       <Paper sx={{ ...panelStyle, overflow: "hidden" }}>
-        {/* Tabs */}
         <Box
           sx={{
             p: 2,
@@ -1025,7 +1007,6 @@ export default function FinanceFinesRewards() {
           </Button>
         </Box>
 
-        {/* Search and Filters */}
         <Box sx={{ p: 2.5 }}>
           <Stack
             direction={{ xs: "column", sm: "row" }}
@@ -1126,7 +1107,6 @@ export default function FinanceFinesRewards() {
             )}
           </Stack>
 
-          {/* Fines Table */}
           {activeTab === "fines" ? (
             <TableContainer>
               <Table sx={{ minWidth: 560 }}>
@@ -1215,8 +1195,8 @@ export default function FinanceFinesRewards() {
                         : !employeeKey
                           ? "This fine came back without an employee account id, so it cannot be paid from this screen."
                           : isNextUnpaid
-                            ? `Pay ${item.employee}'s next unpaid fine (${formatCurrency(item.amount)}). The backend settles this row.`
-                            : `${item.employee} has an older unpaid fine. The backend always settles the oldest one first, so pay that row before this one.`;
+                            ? `Pay ${item.employee}'s next unpaid fine (${formatCurrency(item.amount)}). This settles this fine.`
+                            : `${item.employee} has an older unpaid fine. The oldest one is always settled first, so pay that row before this one.`;
 
                       return (
                       <TableRow key={item.id} hover>
@@ -1319,7 +1299,6 @@ export default function FinanceFinesRewards() {
             </TableContainer>
           ) : (
             <>
-              {/* Top green-card holders - GET /api/Reward/leaderboard */}
               <Box
                 sx={{
                   mx: 2.5,
@@ -1596,7 +1575,6 @@ export default function FinanceFinesRewards() {
         </Box>
       </Paper>
 
-      {/* One reward record in full - GET /api/Reward/{id} */}
       <Dialog
         open={Boolean(rewardDetails)}
         onClose={() => setRewardDetails(null)}
@@ -1657,8 +1635,6 @@ export default function FinanceFinesRewards() {
         </DialogActions>
       </Dialog>
 
-      {/* Pay one fine straight from its row: PUT /api/Finance/PaidFine/{id}
-          with the employee id that fine carries. */}
       <Dialog
         open={Boolean(confirmFine)}
         onClose={() => {
@@ -1673,10 +1649,9 @@ export default function FinanceFinesRewards() {
 
         <DialogContent dividers>
           <Typography color="text.secondary" sx={{ mb: 2, fontSize: 13}}>
-            This is {confirmFine?.employee}&apos;s oldest unpaid fine, so it is
-            the one PUT /api/Finance/PaidFine/{"{userid}"} will settle. The
-            backend cannot be aimed at a specific fine id, so a newer unpaid
-            fine can only be paid after this one is cleared.
+            This is {confirmFine?.employee}&apos;s oldest unpaid fine, so this
+            payment settles it. A newer unpaid fine can only be paid after this
+            one is cleared.
           </Typography>
 
           <Box

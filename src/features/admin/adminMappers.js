@@ -84,7 +84,6 @@ export const mapProject = (project) => ({
   startDate: toDateOnly(project.startDate),
   endDate: toDateOnly(project.expectedEndDate),
   membersIds: [],
-  // The endpoint does not return project members yet.
   memberCount: null,
   tasks: (project.projectTasks || []).map((task, index) => ({
     id: `${project.id}-${index}`,

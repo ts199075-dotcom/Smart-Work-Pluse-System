@@ -1,4 +1,3 @@
-// Calculate project progress based on completed tasks
 export const calculateProjectProgress = (tasks = []) => {
   if (tasks.length === 0) return 0;
 

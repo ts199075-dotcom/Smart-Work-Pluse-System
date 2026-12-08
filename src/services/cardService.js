@@ -1,12 +1,10 @@
 import apiRequest from "./api";
+import { isEmptyListAnswer } from "./apiHelpers";
 
 // Endpoints any logged-in user can call for their own attendance cards.
 // GetAllCards answers 404 "No cards found for this user." when the member has
 // none, which is an empty list, not a failure.
 const CARD_ENDPOINT = "/Card";
-
-const isEmptyAnswer = (message) =>
-  /^No .+ found/i.test(message || "");
 
 const cardService = {
   // The member's own active cards:
@@ -22,13 +20,12 @@ const cardService = {
 
       return Array.isArray(response) ? response : [];
     } catch (error) {
-      if (isEmptyAnswer(error?.message)) return [];
+      if (isEmptyListAnswer(error?.message)) return [];
 
       throw error;
     }
   },
 
-  // Settles every active card the member owns. No id needed.
   settleMyCards: () =>
     apiRequest(`${CARD_ENDPOINT}/settle`, { method: "PUT" }),
 

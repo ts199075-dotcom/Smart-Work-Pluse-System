@@ -198,13 +198,6 @@ function TeamLeaderTeams() {
         subtitle="The people on the projects you lead, with their tasks and progress"
       />
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        The roster is built from the projects you lead: every task assignee is
-        listed with their tasks and progress, through
-        GET /api/Manager/ShowMYAllProject and
-        GET /api/Manager/ShowMYProjectWithDetails/&#123;projectId&#125;.
-      </Alert>
-
       {error ? (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}

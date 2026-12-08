@@ -24,13 +24,13 @@ import {
 import DetailsDialog from "../../../components/common/DetailsDialog";
 
 import {
-  getProjects,
   getMyOvertimeSessions,
   getMyOvertimeSummary,
   getOvertimeSessionById,
   createOvertimeSession,
   stopOvertimeSession,
 } from "../../../services/overtimeService";
+import { getProjects } from "../../../services/projectService";
 import { getMyTasks } from "../../../services/projectTaskService";
 import { formatCurrency } from "../../../utils/formatters";
 
@@ -52,7 +52,6 @@ const statusStyles = {
 function formatDuration(minutes = 0) {
   const total = Number(minutes || 0);
 
-  // A session that has not been stopped yet has no duration to show.
   if (total <= 0) return "—";
 
   const hours = Math.floor(total / 60);
@@ -221,7 +220,6 @@ function MemberOvertime() {
     Boolean(request.startedAt) &&
     !request.endedAt;
 
-  // PUT /api/OvertimeSession/{id}/stop closes the running clock.
   const handleStop = async (request) => {
     setStoppingId(request.id);
     setMessage("");
@@ -430,7 +428,6 @@ function MemberOvertime() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 4 }}
       >
         <Box>
@@ -462,7 +459,6 @@ function MemberOvertime() {
         </Button>
       </Box>
 
-      {/* Error */}
       {error && (
         <Alert
           severity="error"
@@ -481,7 +477,6 @@ function MemberOvertime() {
         </Alert>
       )}
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -550,7 +545,6 @@ function MemberOvertime() {
         })}
       </Box>
 
-      {/* Daily Limit */}
       {summary && (
         <Alert
           severity="info"
@@ -574,7 +568,6 @@ function MemberOvertime() {
         </Alert>
       )}
 
-      {/* Main Content */}
       <Box
         sx={{
           display: "grid",
@@ -586,7 +579,6 @@ function MemberOvertime() {
           alignItems: "start",
         }}
       >
-        {/* New Overtime Request */}
         <Paper
           id="overtime-request-form"
           elevation={0}
@@ -700,7 +692,6 @@ function MemberOvertime() {
           </Box>
         </Paper>
 
-        {/* Overtime History */}
         <Paper
           elevation={0}
           sx={{

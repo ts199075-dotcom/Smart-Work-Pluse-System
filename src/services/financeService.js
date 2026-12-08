@@ -1,24 +1,7 @@
 import apiRequest from "./api";
+import { buildQueryString } from "./apiHelpers";
 
 const FINANCE_ENDPOINT = "/Finance";
-
-const buildQueryString = (params) => {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === null) return;
-
-    const normalizedValue = String(value).trim();
-
-    if (!normalizedValue) return;
-
-    searchParams.set(key, normalizedValue);
-  });
-
-  const query = searchParams.toString();
-
-  return query ? `?${query}` : "";
-};
 
 const financeService = {
   updateBasicSalary: (userId, basicSalary) => {

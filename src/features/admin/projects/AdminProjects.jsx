@@ -147,7 +147,6 @@ export default function AdminProjects() {
     });
   }, [safeProjects]);
 
-  // Statistics
   const totalProjects = enrichedProjects.length;
 
   const completedProjects = enrichedProjects.filter(
@@ -173,7 +172,6 @@ export default function AdminProjects() {
         )
       : 0;
 
-  // Search and filters
   const filteredProjects = useMemo(() => {
     const search = searchTerm.toLowerCase().trim();
 
@@ -197,7 +195,6 @@ export default function AdminProjects() {
 
   return (
     <Box sx={{ pb: 4 }}>
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -260,7 +257,6 @@ export default function AdminProjects() {
         </Alert>
       )}
 
-      {/* Statistics */}
       <Box
         sx={{
           display: "grid",
@@ -276,7 +272,7 @@ export default function AdminProjects() {
         <StatCard
           title="Total Projects"
           value={loading ? "..." : totalProjects}
-          subtitle={loading ? "Loading from the backend" : "All company projects"}
+          subtitle={loading ? "Loading..." : "All company projects"}
           icon={<FolderOutlined />}
           color="#2563EB"
           bgColor="#EFF6FF"
@@ -286,7 +282,7 @@ export default function AdminProjects() {
           title="In Progress"
           value={loading ? "..." : inProgressProjects}
           subtitle={
-            loading ? "Loading from the backend" : "Currently active projects"
+            loading ? "Loading..." : "Currently active projects"
           }
           icon={<PendingActionsOutlined />}
           color="#0891B2"
@@ -296,7 +292,7 @@ export default function AdminProjects() {
         <StatCard
           title="Completed"
           value={loading ? "..." : completedProjects}
-          subtitle={loading ? "Loading from the backend" : "Successfully completed"}
+          subtitle={loading ? "Loading..." : "Successfully completed"}
           icon={<CheckCircleOutlineRounded />}
           color="#16A34A"
           bgColor="#F0FDF4"
@@ -305,14 +301,13 @@ export default function AdminProjects() {
         <StatCard
           title="Overdue Projects"
           value={loading ? "..." : overdueProjects}
-          subtitle={loading ? "Loading from the backend" : "Passed their due date"}
+          subtitle={loading ? "Loading..." : "Passed their due date"}
           icon={<WarningAmberRounded />}
           color="#DC2626"
           bgColor="#FEF2F2"
         />
       </Box>
 
-      {/* Overall Progress */}
       <Paper
         elevation={0}
         sx={{
@@ -357,7 +352,6 @@ export default function AdminProjects() {
         />
       </Paper>
 
-      {/* Projects Table */}
       <Paper
         elevation={0}
         sx={{
@@ -495,7 +489,6 @@ export default function AdminProjects() {
                         "&:last-child td": { borderBottom: 0 },
                       }}
                     >
-                      {/* Project */}
                       <TableCell sx={{ py: 2 }}>
                         <Stack direction="row" spacing={1.2} sx={{ alignItems: "center" }}>
                           <Avatar
@@ -533,7 +526,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Team Leader */}
                       <TableCell>
                         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                           <Avatar
@@ -555,7 +547,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Team Members */}
                       <TableCell>
                         <Stack direction="row" spacing={0.7} sx={{ alignItems: "center" }}>
                           <GroupsOutlined
@@ -571,7 +562,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Tasks */}
                       <TableCell>
                         <Stack spacing={0.4}>
                           <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
@@ -584,7 +574,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Progress */}
                       <TableCell sx={{ minWidth: 150 }}>
                         <Stack spacing={0.7}>
                           <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
@@ -610,7 +599,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Status */}
                       <TableCell>
                         <Stack spacing={0.6} sx={{ alignItems: "flex-start" }}>
                           <Chip
@@ -631,7 +619,6 @@ export default function AdminProjects() {
                         </Stack>
                       </TableCell>
 
-                      {/* Due Date */}
                       <TableCell>
                         <Stack direction="row" spacing={0.7} sx={{ alignItems: "center" }}>
                           <CalendarMonthOutlined
@@ -675,7 +662,6 @@ export default function AdminProjects() {
         </TableContainer>
       </Paper>
 
-      {/* Footer */}
       <Stack
         direction="row"
         spacing={1}

@@ -62,8 +62,6 @@ function FinanceSalaries() {
   const [salaryAmount, setSalaryAmount] = useState("");
   const [salarySaving, setSalarySaving] = useState(false);
 
-  // Live: GET /api/Finance/AddBasicSalaryToUser?userId=&basicSalary= for the
-  // employee picked above (the controller route is a GET with query values).
   const handleSaveSalary = async () => {
     const amount = Number(salaryAmount);
 
@@ -106,9 +104,6 @@ function FinanceSalaries() {
 
   const [message, setMessage] = useState(null);
 
-  // The member directory, read through the same shared reader as HR >
-  // Employees. Each row carries the employee's basic salary, so the table and
-  // the picker below both come from it.
   const loadEmployees = async () => {
     setLoading(true);
 
@@ -180,8 +175,6 @@ function FinanceSalaries() {
     setEditedSalary("");
   };
 
-  // Live: GET /api/Finance/AddBasicSalaryToUser?userId=&basicSalary= for the
-  // row that was opened.
   const handleLocalUpdate = async () => {
     const salary = Number(editedSalary);
 
@@ -228,7 +221,7 @@ function FinanceSalaries() {
       title: "Total Employees",
       value: loading ? "..." : employees.length,
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : "Employees in the current list",
       icon: <People />,
       color: "#2563EB",
@@ -238,7 +231,7 @@ function FinanceSalaries() {
       title: "Total Basic Salaries",
       value: loading ? "..." : formatCurrency(totalSalary),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : "Combined monthly basic salaries",
       icon: <AccountBalanceWalletOutlined />,
       color: "#059669",
@@ -248,7 +241,7 @@ function FinanceSalaries() {
       title: "Average Salary",
       value: loading ? "..." : formatCurrency(averageSalary),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : "Average basic salary per employee",
       icon: <TrendingUpOutlined />,
       color: "#7C3AED",
@@ -258,7 +251,6 @@ function FinanceSalaries() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <PageHeader
         title="Salaries"
         subtitle="View and update employee basic salaries."
@@ -275,7 +267,6 @@ function FinanceSalaries() {
         }
       />
 
-      {/* Feedback Message */}
       {message && (
         <Alert
           severity={message.severity}
@@ -286,22 +277,12 @@ function FinanceSalaries() {
         </Alert>
       )}
 
-      {forbidden ? (
+      {forbidden && (
         <Alert severity="warning" sx={{ mb: 3, borderRadius: 2 }}>
-          Finance is not allowed to read the employee list yet: the backend
-          answered 403 for this account. Setting a basic salary still works if
-          you pick the employee once the backend allows the list.
-        </Alert>
-      ) : (
-        <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-          The table and the picker read the backend member list, which carries
-          each employee&apos;s basic salary. Setting a basic salary calls
-          GET /api/Finance/AddBasicSalaryToUser with the employee id and the new
-          salary as query values.
+          Finance is not allowed to read the employee list yet.
         </Alert>
       )}
 
-      {/* Live: set a basic salary by user id */}
       <Paper
         elevation={0}
         sx={{
@@ -326,7 +307,7 @@ function FinanceSalaries() {
         </Stack>
 
         <Typography sx={{ fontSize: 12, mb: 2 }} color="text.secondary">
-          Calls the backend directly for the employee you pick from the list.
+          For the employee you pick from the list.
         </Typography>
 
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
@@ -384,7 +365,6 @@ function FinanceSalaries() {
         </Stack>
       </Paper>
 
-      {/* Statistics */}
       <Box
         sx={{
           display: "grid",
@@ -410,7 +390,6 @@ function FinanceSalaries() {
         ))}
       </Box>
 
-      {/* Search and Filters */}
       <Paper
         elevation={0}
         sx={{
@@ -465,7 +444,6 @@ function FinanceSalaries() {
         </Stack>
       </Paper>
 
-      {/* Employee Salary Table */}
       <Paper
         elevation={0}
         sx={{
@@ -634,7 +612,7 @@ function FinanceSalaries() {
                       >
                         {employees.length === 0
                           ? forbidden
-                            ? "The backend does not allow Finance to read the employee list yet."
+                            ? "Your account does not have access to the employee list yet."
                             : "The member list came back empty."
                           : "Try changing your search or department filter."}
                       </Typography>
@@ -659,7 +637,6 @@ function FinanceSalaries() {
         </Box>
       </Paper>
 
-      {/* Edit Salary Dialog */}
       <Dialog
         open={Boolean(selectedEmployee)}
         onClose={closeEditDialog}
@@ -704,8 +681,7 @@ function FinanceSalaries() {
             severity="info"
             sx={{ mt: 2, borderRadius: 2 }}
           >
-            This saves for real through
-            GET /api/Finance/AddBasicSalaryToUser?userId=&amp;basicSalary=.
+            This saves the new salary for real.
           </Alert>
         </DialogContent>
 

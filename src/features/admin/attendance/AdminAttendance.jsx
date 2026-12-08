@@ -86,7 +86,7 @@ const panelStyle = {
 export default function AdminAttendance({
   title = "Attendance Records",
   subtitle = "Review employee attendance and remove records that were logged by mistake.",
-  notice = "Records come from the backend. Deleting a record is permanent and asks for confirmation first.",
+  notice = "Deleting a record is permanent and asks for confirmation first.",
   fetchRecords = adminService.getAttendanceRecords,
   fetchRecordById = adminService.getAttendanceRecordById,
   allowDelete = true,
@@ -582,8 +582,8 @@ export default function AdminAttendance({
         <DialogContent dividers>
           <Typography sx={{ fontSize: 13 }} color="text.secondary">
             The record for {selectedRecord?.username || "this employee"} on{" "}
-            {formatDate(selectedRecord?.date, "—")} will be deleted from the
-            backend. This cannot be undone.
+            {formatDate(selectedRecord?.date, "—")} will be deleted. This
+            cannot be undone.
           </Typography>
         </DialogContent>
 

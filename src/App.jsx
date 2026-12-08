@@ -6,7 +6,6 @@ import { Box, CircularProgress } from "@mui/material";
 import DashboardLayout from "./layouts/DashboardLayout";
 import PlaceholderPage from "./components/common/PlaceholderPage";
 
-// Authentication
 import ProtectedRoute from "./guards/ProtectedRoute";
 import PublicRoute from "./guards/PublicRoute";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
@@ -18,10 +17,8 @@ import RoleProtectedRoute from "./guards/RoleProtectedRoute";
 const Login = lazy(() => import("./features/auth/Login"));
 const Register = lazy(() => import("./features/auth/Register"));
 
-// Shared Features
 const Notifications = lazy(() => import("./features/notifications/Notifications"));
 
-// Member Pages
 const MemberDashboard = lazy(() => import("./features/member/dashboard/MemberDashboard"));
 const MemberAttendance = lazy(() => import("./features/member/attendance/MemberAttendance"));
 const MemberOvertime = lazy(() => import("./features/member/overtime/MemberOvertime"));
@@ -30,7 +27,6 @@ const MemberFinesRewards = lazy(() => import("./features/member/cards-fines/Memb
 const MemberProjectsTasks = lazy(() => import("./features/member/tasks/MemberProjectsTasks"));
 const MemberProfile = lazy(() => import("./features/member/profile/MemberProfile"));
 
-// Team Leader Pages
 const TeamLeaderDashboard = lazy(() => import("./features/team-leader/dashboard/TeamLeaderDashboard"));
 const TeamLeaderProjects = lazy(() => import("./features/team-leader/projects/TeamLeaderProjects"));
 const TeamLeaderProjectDetails = lazy(() => import("./features/team-leader/projects/TeamLeaderProjectDetails"));
@@ -40,13 +36,11 @@ const TeamLeaderReports = lazy(() => import("./features/team-leader/reports/Team
 const TeamLeaderAttendance = lazy(() => import("./features/team-leader/attendance/TeamLeaderAttendance"));
 const TeamLeaderOvertime = lazy(() => import("./features/team-leader/overtime/TeamLeaderOvertime"));
 
-// HR Pages
 const HRDashboard = lazy(() => import("./features/hr/dashboard/HRDashboard"));
 const HREmployees = lazy(() => import("./features/hr/employee/HREmployees"));
 const HRAttendance = lazy(() => import("./features/hr/attendance/HRAttendance"));
 const HROvertime = lazy(() => import("./features/hr/overtime/HROvertime"));
 
-// Admin Pages
 const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
 const AdminUsers = lazy(() => import("./features/admin/users/AdminUsers"));
 const AdminProjects = lazy(() => import("./features/admin/projects/AdminProjects"));
@@ -55,16 +49,12 @@ const CompanySettings = lazy(() => import("./features/admin/settings/CompanySett
 const AdminAttendance = lazy(() => import("./features/admin/attendance/AdminAttendance"));
 const AdminDisciplinary = lazy(() => import("./features/admin/disciplinary/AdminDisciplinary"));
 
-// Finance Pages
 const FinanceDashboard = lazy(() => import("./features/finance/dashboard/FinanceDashboard"));
 const FinanceAttendance = lazy(() => import("./features/finance/attendance/FinanceAttendance"));
 const FinanceSalaries = lazy(() => import("./features/finance/salaries/FinanceSalaries"));
 const FinancePayroll = lazy(() => import("./features/finance/Payroll/FinancePayroll"));
 const FinanceFinesRewards = lazy(() => import("./features/finance/fines-rewards/FinanceFinesRewards"));
 
-// Shared Context
-
-// Navigation
 import {
   USER_ROLES,
   getNavigationByRole,
@@ -147,7 +137,6 @@ function getPageByRole(
   return <PlaceholderPage title={label} />;
 }
 
-// Main application content
 function AppContent() {
   const { user, isAuthenticated } = useAuth();
 
@@ -171,12 +160,10 @@ function AppContent() {
         }
       >
         <Routes>
-        {/* Public Routes */}
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<Login />} />
         </Route>
 
-        {/* Register Route - Admin & HR Only */}
         <Route element={<ProtectedRoute />}>
           <Route
             element={
@@ -189,7 +176,6 @@ function AppContent() {
           </Route>
         </Route>
 
-        {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout role={currentRole} />}>
             <Route
@@ -225,7 +211,6 @@ function AppContent() {
           </Route>
         </Route>
 
-        {/* Fallback */}
         <Route
           path="*"
           element={
@@ -241,7 +226,6 @@ function AppContent() {
   );
 }
 
-// Application root
 function App() {
   return (
     <AuthProvider>

@@ -122,9 +122,6 @@ export default function HRDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
-  // GET /api/HR/ShowCardById/{id} - the full record behind one card in the
-  // list above. A 404 means the card is gone, a 403 means this role may not
-  // read it; both are shown inside the dialog instead of breaking the page.
   const openCardDetails = async (card) => {
     setCardDetails(card);
     setCardDetailsLoading(true);
@@ -139,7 +136,7 @@ export default function HRDashboard() {
 
       setCardDetailsError(
         cardError.status === 404
-          ? "This card is no longer on the backend."
+          ? "This card no longer exists."
           : cardError.status === 403
             ? "Your role is not allowed to read this card."
             : cardError.message || "Failed to load the card details."
@@ -206,14 +203,6 @@ export default function HRDashboard() {
           </Stack>
         }
       />
-
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        These numbers come from the backend. Employee counts and payroll are not
-        shown here because those endpoints are role-gated: ShowAllMembers is
-        Admin only, and every payroll endpoint is Admin or Finance only. Overtime
-        requests are live on the Overtime page, and there is no leave endpoint on
-        the backend at all.
-      </Alert>
 
       {error && (
         <Alert
@@ -295,7 +284,7 @@ export default function HRDashboard() {
             </Typography>
 
             <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
-              The most recent records returned by the backend.
+              The most recent attendance records.
             </Typography>
           </Box>
 
@@ -423,8 +412,7 @@ export default function HRDashboard() {
             </Typography>
 
             <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
-              The cards issued to employees. A row opens the card through
-              GET /api/HR/ShowCardById/&#123;id&#125;.
+              The cards issued to employees.
             </Typography>
           </Box>
 

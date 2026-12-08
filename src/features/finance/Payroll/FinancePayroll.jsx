@@ -161,7 +161,7 @@ function FinancePayroll() {
       title: "Total Net Payroll",
       value: loading ? "..." : formatCurrency(totals.net),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : `${filteredPayroll.length} employee payslip(s) in ${months[selectedMonth - 1].label} ${selectedYear}`,
       icon: <AccountBalanceWalletOutlined />,
       color: "#2563EB",
@@ -171,7 +171,7 @@ function FinancePayroll() {
       title: "Paid",
       value: loading ? "..." : formatCurrency(totals.paid),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : summary
           ? `${summary.paidCount ?? 0} payslip(s) marked paid`
           : "Salaries already paid",
@@ -183,7 +183,7 @@ function FinancePayroll() {
       title: "Awaiting payment",
       value: loading ? "..." : formatCurrency(totals.waiting),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : summary
           ? `${summary.pendingApprovalCount ?? 0} pending approval · ${summary.approvedCount ?? 0} approved`
           : "Pending approval or approved",
@@ -195,7 +195,7 @@ function FinancePayroll() {
       title: "Deductions",
       value: loading ? "..." : formatCurrency(totals.deductions),
       subtitle: loading
-        ? "Loading from the backend"
+        ? "Loading..."
         : summary
           ? `${formatCurrency(summary.totalFines)} fines · ${formatCurrency(summary.totalAttendanceDeductions)} attendance`
           : "Fines and attendance deductions",
@@ -482,10 +482,9 @@ function FinancePayroll() {
       )}
 
       <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-        Live data from <strong>GET /api/Payroll</strong>. Generating a month
-        pulls in approved overtime, rewards not yet in a payroll and unpaid
-        fines for that month, then moves each payslip Draft → Pending approval
-        → Approved → Paid.
+        Generating a month pulls in approved overtime, rewards not yet in a
+        payroll and unpaid fines for that month, then moves each payslip Draft
+        → Pending approval → Approved → Paid.
       </Alert>
 
       <Box
@@ -676,7 +675,7 @@ function FinancePayroll() {
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 {loading
-                  ? "Loading payroll from the backend..."
+                  ? "Loading payroll..."
                   : `${filteredPayroll.length} payslip(s) for ${months[selectedMonth - 1].label} ${selectedYear}`}
               </Typography>
             </Box>
@@ -841,7 +840,6 @@ function FinancePayroll() {
         </TableContainer>
       </Paper>
 
-      {/* Generate payroll for the selected period */}
       <Dialog
         open={generateOpen}
         onClose={() => (generating ? null : setGenerateOpen(false))}
@@ -854,7 +852,7 @@ function FinancePayroll() {
 
         <DialogContent dividers>
           <Typography sx={{ fontSize: 13 }} color="text.secondary">
-            POST /api/Payroll/generate creates one payslip per employee for{" "}
+            This creates one payslip per employee for{" "}
             <strong>
               {months[selectedMonth - 1].label} {selectedYear}
             </strong>
@@ -888,7 +886,6 @@ function FinancePayroll() {
         </DialogActions>
       </Dialog>
 
-      {/* One payslip in full - GET /api/Payroll/{id} */}
       <Dialog
         open={Boolean(selectedEmployee)}
         onClose={() => setSelectedEmployee(null)}

@@ -5,14 +5,12 @@ import apiRequest from "./api";
 // records, including their ids.
 const SETTINGS_ENDPOINT = "/CompanySetting";
 
-// "08:00" from a time input becomes "08:00:00" for TimeSpan.
 export const toTimeSpan = (value) => {
   if (!value) return "00:00:00";
 
   return value.length === 5 ? `${value}:00` : value;
 };
 
-// "08:00:00" from the backend becomes "08:00" for a time input.
 export const fromTimeSpan = (value) => {
   if (!value) return "";
 
@@ -39,21 +37,18 @@ const companySettingService = {
   getById: (id) =>
     apiRequest(`${SETTINGS_ENDPOINT}/${id}`, { method: "GET" }),
 
-  // POST answers 200 with an empty body.
   create: (settings) =>
     apiRequest(SETTINGS_ENDPOINT, {
       method: "POST",
       body: JSON.stringify(settings),
     }),
 
-  // PUT answers 204 with no body.
   update: (id, settings) =>
     apiRequest(`${SETTINGS_ENDPOINT}/${id}`, {
       method: "PUT",
       body: JSON.stringify(settings),
     }),
 
-  // DELETE answers 204 with no body.
   remove: (id) =>
     apiRequest(`${SETTINGS_ENDPOINT}/${id}`, { method: "DELETE" }),
 };

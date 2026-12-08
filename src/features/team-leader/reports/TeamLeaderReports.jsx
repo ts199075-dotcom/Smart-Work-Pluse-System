@@ -249,7 +249,6 @@ function TeamLeaderReports() {
   const exportCSV = () => {
     const rows = [
       ["Team Leader Report"],
-      ["Source", "GET /api/Manager/ShowMYAllProject and /ShowMYProjectWithDetails/{projectId}"],
       ["Generated At", new Date().toLocaleString()],
       [],
       ["Task Statistics"],
@@ -420,21 +419,12 @@ function TeamLeaderReports() {
 
   return (
     <Box>
-      <Alert severity="info" sx={{ mb: 3 }}>
-        Live data: this report is built from the projects you lead and their
-        tasks, through GET /api/Manager/ShowMYAllProject and
-        GET /api/Manager/ShowMYProjectWithDetails/&#123;projectId&#125;. The
-        backend has no historical report endpoint yet, so there is no period
-        filter and no previous-period comparison.
-      </Alert>
-
       {error ? (
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}
         </Alert>
       ) : null}
 
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -496,7 +486,6 @@ function TeamLeaderReports() {
         </Alert>
       ) : null}
 
-      {/* Overview Cards */}
       <Box
         sx={{
           display: "grid",
@@ -557,7 +546,6 @@ function TeamLeaderReports() {
         ))}
       </Box>
 
-      {/* Report Insights */}
       <Card
         elevation={0}
         sx={{
@@ -641,7 +629,6 @@ function TeamLeaderReports() {
         </CardContent>
       </Card>
 
-      {/* Task Distribution */}
       <Card
         elevation={0}
         sx={{
@@ -717,7 +704,6 @@ function TeamLeaderReports() {
         </CardContent>
       </Card>
 
-      {/* Project Progress */}
       <Card
         elevation={0}
         sx={{
@@ -787,7 +773,6 @@ function TeamLeaderReports() {
         </CardContent>
       </Card>
 
-      {/* Team Progress */}
       <Card
         elevation={0}
         sx={{

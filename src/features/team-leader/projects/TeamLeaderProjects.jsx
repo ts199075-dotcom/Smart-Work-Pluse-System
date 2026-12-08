@@ -173,7 +173,6 @@ function TeamLeaderProjects() {
     });
   };
 
-  // Load projects and their tasks
   const loadProjects = useCallback(async () => {
     if (!currentLeaderId) {
       setLoading(false);
@@ -181,7 +180,6 @@ function TeamLeaderProjects() {
     }
 
     try {
-      // Scoped to this leader by the backend.
       const response = await getMyProjectsWithTasks();
       const leaderProjects = normalizeArray(response);
 
@@ -219,7 +217,6 @@ function TeamLeaderProjects() {
     return projects;
   }, [projects]);
 
-  // Search and tabs
   const filteredProjects = useMemo(() => {
     const searchValue = search.trim().toLowerCase();
 
@@ -271,7 +268,6 @@ function TeamLeaderProjects() {
     setOpenDialog(true);
   };
 
-  // Create project
   const handleCreateProject = async () => {
     if (
       !form.name.trim() ||
@@ -316,7 +312,6 @@ function TeamLeaderProjects() {
     }
   };
 
-  // Update project status
   const handleUpdateStatus = async () => {
     if (!selectedProject) return;
 
@@ -344,7 +339,6 @@ function TeamLeaderProjects() {
     }
   };
 
-  // Delete project
   const handleDeleteProject = async () => {
     if (!selectedProject) return;
 
@@ -413,7 +407,6 @@ function TeamLeaderProjects() {
 
   return (
     <Box>
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -445,7 +438,6 @@ function TeamLeaderProjects() {
         </Button>
       </Stack>
 
-      {/* Summary */}
       <Box
         sx={{
           display: "grid",
@@ -494,7 +486,6 @@ function TeamLeaderProjects() {
         ))}
       </Box>
 
-      {/* Projects Table */}
       <Paper
         elevation={0}
         sx={{
@@ -759,7 +750,6 @@ function TeamLeaderProjects() {
         )}
       </Paper>
 
-      {/* Actions Menu */}
       <Menu
         anchorEl={menuAnchor}
         open={Boolean(menuAnchor)}
@@ -793,7 +783,6 @@ function TeamLeaderProjects() {
         </MenuItem>
       </Menu>
 
-      {/* Create Project Dialog */}
       <Dialog
         open={openDialog}
         onClose={closeDialog}
@@ -863,7 +852,6 @@ function TeamLeaderProjects() {
         </DialogActions>
       </Dialog>
 
-      {/* Update Status Dialog */}
       <Dialog
         open={statusDialog}
         onClose={() => setStatusDialog(false)}
@@ -910,7 +898,6 @@ function TeamLeaderProjects() {
         </DialogActions>
       </Dialog>
 
-      {/* Delete Confirmation */}
       <Dialog
         open={deleteDialog}
         onClose={() => !submitting && setDeleteDialog(false)}
@@ -952,7 +939,6 @@ function TeamLeaderProjects() {
         </DialogActions>
       </Dialog>
 
-      {/* Notifications */}
       <Snackbar
         open={notification.open}
         autoHideDuration={3000}

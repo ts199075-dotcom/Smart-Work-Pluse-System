@@ -34,7 +34,6 @@ import {
   updateTaskProgress,
 } from "../../../services/projectTaskService";
 
-// Status styles
 const statusColors = {
   Active: { color: "#2563EB", bg: "#DBEAFE" },
   Completed: { color: "#15803D", bg: "#DCFCE7" },
@@ -148,7 +147,6 @@ function MemberProjectsTasks() {
     severity: "success",
   });
 
-  // Load projects and employee tasks
   const fetchData = useCallback(async () => {
     try {
       setError("");
@@ -161,7 +159,6 @@ function MemberProjectsTasks() {
       const allProjects = getArray(projectsResponse);
       const myTasks = getArray(tasksResponse);
 
-      // Only projects that have tasks assigned to this employee
       const assignedProjectIds = [
         ...new Set(myTasks.map((task) => task.projectId)),
       ];
@@ -170,7 +167,6 @@ function MemberProjectsTasks() {
         assignedProjectIds.includes(project.id)
       );
 
-      // Get all tasks for each assigned project
       const projectTasksResponses = await Promise.all(
         assignedProjects.map(async (project) => {
           const response = await getProjectTasks(project.id);
@@ -210,7 +206,6 @@ function MemberProjectsTasks() {
     return () => clearTimeout(timer);
   }, [fetchData]);
 
-  // Calculate summary
   const activeProjectsCount = projects.filter(
     (project) => project.status !== "Completed"
   ).length;
@@ -220,8 +215,6 @@ function MemberProjectsTasks() {
 
   const overdueTasksCount = memberTasks.filter(isOverdue).length;
 
-  // GET /api/Project/{id} - the single project behind a row of the portfolio.
-  // A 404 means the project is gone, a 403 means this role may not read it.
   const openProjectDetails = async (project) => {
     setProjectDetails(project);
     setProjectDetailsLoading(true);
@@ -246,7 +239,6 @@ function MemberProjectsTasks() {
     }
   };
 
-  // Update task status
   const handleStatusChange = async (task, newStatus) => {
     try {
       setUpdatingTaskId(task.id);
@@ -267,7 +259,6 @@ function MemberProjectsTasks() {
         status: newStatus,
       };
 
-      // Update employee tasks
       setMemberTasks((previousTasks) =>
         previousTasks.map((item) =>
           item.id === task.id
@@ -281,7 +272,6 @@ function MemberProjectsTasks() {
         )
       );
 
-      // Update project tasks
       setProjectTasks((previousProjects) => ({
         ...previousProjects,
         [task.projectId]: (previousProjects[task.projectId] || []).map(
@@ -316,7 +306,6 @@ function MemberProjectsTasks() {
     }
   };
 
-  // Loading state
   if (loading) {
     return (
       <Box
@@ -332,7 +321,6 @@ function MemberProjectsTasks() {
     );
   }
 
-  // Error state
   if (error && projects.length === 0 && memberTasks.length === 0) {
     return (
       <Box sx={{ width: "100%", p: 2 }}>
@@ -357,7 +345,6 @@ function MemberProjectsTasks() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Page Header */}
       <Box sx={{ mb: 3 }}>
         <Typography variant="h3" sx={{ fontWeight: 700, mb: 0.5 }}>
           Projects & Tasks
@@ -374,7 +361,6 @@ function MemberProjectsTasks() {
         </Alert>
       )}
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -420,7 +406,6 @@ function MemberProjectsTasks() {
         />
       </Box>
 
-      {/* Projects and Progress */}
       <Box
         sx={{
           display: "grid",
@@ -432,7 +417,6 @@ function MemberProjectsTasks() {
           mb: 3,
         }}
       >
-        {/* Project Portfolio */}
         <Card
           elevation={0}
           sx={{
@@ -529,7 +513,6 @@ function MemberProjectsTasks() {
           </Box>
         </Card>
 
-        {/* Project Progress */}
         <Card
           elevation={0}
           sx={{
@@ -589,7 +572,6 @@ function MemberProjectsTasks() {
         </Card>
       </Box>
 
-      {/* My Tasks */}
       <Card
         elevation={0}
         sx={{
@@ -711,7 +693,6 @@ function MemberProjectsTasks() {
         </Box>
       </Card>
 
-      {/* Snackbar */}
       <DetailsDialog
         open={Boolean(projectDetails)}
         onClose={() => setProjectDetails(null)}

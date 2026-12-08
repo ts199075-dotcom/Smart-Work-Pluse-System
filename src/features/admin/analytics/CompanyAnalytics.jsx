@@ -99,7 +99,6 @@ const calculateProgress = (tasks = []) => {
   return Math.round((completed / tasks.length) * 100);
 };
 
-// Reusable chart container
 const ChartCard = ({ title, subtitle, children }) => (
   <Paper
     elevation={0}
@@ -323,7 +322,6 @@ const CompanyAnalytics = () => {
     };
   }, [safeProjects]);
 
-  // Workforce distribution
   const workforceData = useMemo(() => {
     const departments = {};
 
@@ -343,7 +341,6 @@ const CompanyAnalytics = () => {
 
   const totalEmployees = safeEmployees.length;
 
-  // Attendance analytics
   const attendanceAnalytics = useMemo(() => {
     const validRecords = safeAttendance.filter(
       (record) =>
@@ -365,7 +362,6 @@ const CompanyAnalytics = () => {
       ? Math.round((presentCount / totalRecords) * 100)
       : 0;
 
-    // Group attendance by recorded date.
     const attendanceByDate = {};
 
     validRecords.forEach((record) => {
@@ -385,7 +381,6 @@ const CompanyAnalytics = () => {
       }
     });
 
-    // Latest 7 dates that actually have attendance records.
     const attendanceTrend = Object.entries(attendanceByDate)
       .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
       .slice(-7)
@@ -440,7 +435,6 @@ const CompanyAnalytics = () => {
         overflowX: "hidden",
       }}
     >
-      {/* Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={1.5}
@@ -515,7 +509,6 @@ const CompanyAnalytics = () => {
         </Alert>
       )}
 
-      {/* Statistics */}
       <SectionHeading
         title="Performance Overview"
         subtitle="Key metrics across your company"
@@ -571,7 +564,6 @@ const CompanyAnalytics = () => {
         />
       </Box>
 
-      {/* Overall Project Progress */}
       <Paper
         elevation={0}
         sx={{
@@ -627,14 +619,12 @@ const CompanyAnalytics = () => {
         </Stack>
       </Paper>
 
-      {/* Analytics Charts */}
       <SectionHeading
         title="Company Insights"
         subtitle="A complete overview of projects, tasks, workforce and attendance"
       />
 
       <Box sx={chartGridStyles}>
-        {/* Projects by Status */}
         <ChartCard
           title="Projects by Status"
           subtitle="Distribution based on project progress and status"
@@ -671,7 +661,6 @@ const CompanyAnalytics = () => {
           )}
         </ChartCard>
 
-        {/* Project Performance */}
         <ChartCard
           title="Project Performance"
           subtitle="Completion percentage for each project"
@@ -730,7 +719,6 @@ const CompanyAnalytics = () => {
           )}
         </ChartCard>
 
-        {/* Tasks Overview */}
         <ChartCard
           title="Tasks Overview"
           subtitle="Current task status across all projects"
@@ -787,7 +775,6 @@ const CompanyAnalytics = () => {
           )}
         </ChartCard>
 
-        {/* Workforce Distribution */}
         <ChartCard
           title="Workforce Distribution"
           subtitle="Employees across company departments"
@@ -838,7 +825,6 @@ const CompanyAnalytics = () => {
           )}
         </ChartCard>
 
-        {/* Attendance Trend */}
         <ChartCard
           title="Attendance Trend"
           subtitle="Latest 7 recorded attendance dates"
@@ -903,7 +889,6 @@ const CompanyAnalytics = () => {
           )}
         </ChartCard>
 
-        {/* Average Attendance */}
         <ChartCard
           title="Average Attendance"
           subtitle="Based on recorded employee attendance"
@@ -965,7 +950,6 @@ const CompanyAnalytics = () => {
         </ChartCard>
       </Box>
 
-      {/* Data Notice */}
       <Paper
         elevation={0}
         sx={{
@@ -977,9 +961,9 @@ const CompanyAnalytics = () => {
         }}
       >
         <Typography sx={{ fontSize: 12, lineHeight: 1.7 }} color="#1E40AF">
-          <strong>Data information:</strong> All analytics are calculated
-          from the employees, projects, tasks and attendance records returned
-          by the backend. Use Refresh to pull the latest figures.
+          <strong>Data information:</strong> All analytics are calculated from
+          your employees, projects, tasks and attendance records. Use Refresh to
+          pull the latest figures.
         </Typography>
       </Paper>
     </Box>

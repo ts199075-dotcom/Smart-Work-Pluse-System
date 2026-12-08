@@ -220,10 +220,6 @@ const toRequest = (form) => ({
   maxOvertimeMinutes: Number(form.maxOvertimeMinutes) || 0,
 });
 
-// ==============================
-// Values
-// ==============================
-
 const isBlank = (value) =>
   value === null || value === undefined || value === "";
 
@@ -304,8 +300,6 @@ function MoneyText({
   );
 }
 
-// Yes/No and On/Off as a status chip. Colour carries the meaning: green when
-// something is on or allowed, neutral when it is off.
 function StatusChip({ on, onLabel = "Yes", offLabel = "No", dark = false }) {
   const palette = dark
     ? {
@@ -393,10 +387,6 @@ const renderFieldValue = (field, record, options = {}) => {
       return <ValueText value={String(raw)} />;
   }
 };
-
-// ==============================
-// Hero: the headline facts, and the only place they appear
-// ==============================
 
 function HeroStrip({ record }) {
   const start = fromTimeSpan(record.workStartTime) || "—";
@@ -508,10 +498,6 @@ function HeroStrip({ record }) {
     </Paper>
   );
 }
-
-// ==============================
-// Cards
-// ==============================
 
 function SectionCard({ section, subtitle, children }) {
   return (
@@ -696,10 +682,6 @@ function SettingsSummary({ record }) {
   );
 }
 
-// ==============================
-// Edit form, card for card with the summary
-// ==============================
-
 const unitFor = (type) => {
   switch (type) {
     case "minutes":
@@ -839,10 +821,6 @@ function SettingsForm({ form, handleChange }) {
     </Box>
   );
 }
-
-// ==============================
-// Page
-// ==============================
 
 export default function CompanySettings() {
   const [records, setRecords] = useState([]);
@@ -1218,8 +1196,8 @@ export default function CompanySettings() {
             color="text.secondary"
             sx={{ mt: 1, maxWidth: 460, mx: "auto", lineHeight: 1.7, fontSize: 13}}
           >
-            The backend has no settings record, so attendance, cards, fines and
-            overtime have no configuration to read.
+            Attendance, cards, fines and overtime have no configuration to
+            read yet.
           </Typography>
 
           <Stack

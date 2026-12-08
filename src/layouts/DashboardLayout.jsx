@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-vars */
-
 import { useState } from "react";
 import { Box, useMediaQuery } from "@mui/material";
 import { Outlet } from "react-router-dom";
@@ -17,18 +15,8 @@ function DashboardLayout({ role }) {
 
   const { user } = useAuth();
 
-  const roleMapping = {
-    member: "Employee",
-    "team-leader": "Team Leader",
-    hr: "HR",
-    admin: "Admin",
-    finance: "Finance",
-  };
-
-  // Get authenticated user information
   const userName = user?.name || "User";
   const userEmail = user?.email || "";
-  const userRole = roleMapping[role] || role;
 
   const userInitials = userName
     .split(" ")

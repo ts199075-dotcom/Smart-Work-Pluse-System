@@ -34,7 +34,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../contexts/AuthContext";
 import { getTeamLeaderDashboardData } from "../../../services/teamLeaderDashboardService";
 
-// Shared Card Style
 const cardStyle = {
   p: 2.5,
   border: "1px solid",
@@ -43,7 +42,6 @@ const cardStyle = {
   boxShadow: "0 2px 8px rgba(23, 54, 93, 0.025)",
 };
 
-// Section Header
 function SectionHeader({ title, subtitle, action }) {
   return (
     <Stack
@@ -65,7 +63,6 @@ function SectionHeader({ title, subtitle, action }) {
   );
 }
 
-// Overview Card
 function OverviewCard({ item }) {
   return (
     <Paper
@@ -117,7 +114,6 @@ function OverviewCard({ item }) {
   );
 }
 
-// Project Card
 function ProjectCard({ project }) {
   const statusColor =
     project.status === "Completed"
@@ -191,7 +187,6 @@ function ProjectCard({ project }) {
   );
 }
 
-// Tasks Table
 function TasksTable({ tasks }) {
   const getStatusColor = (task) => {
     if (task.isOverdue) return "error";
@@ -303,7 +298,6 @@ function TasksTable({ tasks }) {
   );
 }
 
-// Empty State
 function EmptyState({ title, description }) {
   return (
     <Box sx={{ textAlign: "center", py: 5 }}>
@@ -322,7 +316,6 @@ function EmptyState({ title, description }) {
   );
 }
 
-// Main Dashboard
 function TeamLeaderDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -426,7 +419,6 @@ function TeamLeaderDashboard() {
 
   return (
     <Box sx={{ width: "100%" }}>
-      {/* Welcome Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
         spacing={2}
@@ -477,7 +469,6 @@ function TeamLeaderDashboard() {
         </Stack>
       </Stack>
 
-      {/* Error State */}
       {error && (
         <Alert
           severity="error"
@@ -496,7 +487,6 @@ function TeamLeaderDashboard() {
         </Alert>
       )}
 
-      {/* Loading State */}
       {loading && (
         <Paper elevation={0} sx={{ ...cardStyle, mb: 3 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -507,10 +497,8 @@ function TeamLeaderDashboard() {
         </Paper>
       )}
 
-      {/* Dashboard Content */}
       {!loading && dashboardData && (
         <>
-          {/* Overview Cards */}
           <Box
             sx={{
               display: "grid",
@@ -528,7 +516,6 @@ function TeamLeaderDashboard() {
             ))}
           </Box>
 
-          {/* Projects Progress */}
           <Paper
             elevation={0}
             sx={{ ...cardStyle, mb: 3 }}
@@ -566,7 +553,6 @@ function TeamLeaderDashboard() {
             )}
           </Paper>
 
-          {/* Tasks Overview */}
           <Paper
             elevation={0}
             sx={{ ...cardStyle, mb: 3 }}

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -27,7 +26,6 @@ import {
   DialogActions,
   IconButton,
   Divider,
-  MenuItem,
   LinearProgress,
 } from "@mui/material";
 
@@ -50,7 +48,6 @@ import {
   CloseRounded,
   CalendarTodayRounded,
   WorkOutlined,
-  PersonOutlined,
 } from "@mui/icons-material";
 
 // The list endpoint answers with the raw session: a status number, the
@@ -260,8 +257,6 @@ function TeamLeaderOvertime() {
     });
   }, [requests, activeTab, searchTerm]);
 
-  // Approve and reject call the real endpoints, and every row now carries the
-  // backend session id the list endpoint returned.
   const handleDecision = async (request, approve) => {
     if (!request?.sessionId) return;
 
@@ -322,7 +317,6 @@ function TeamLeaderOvertime() {
           {feedback.text}
         </Alert>
       )}
-      {/* Page Header */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}
@@ -350,7 +344,6 @@ function TeamLeaderOvertime() {
         />
       </Stack>
 
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -406,7 +399,6 @@ function TeamLeaderOvertime() {
         </Alert>
       )}
 
-      {/* Requests Section */}
       <Card
         elevation={0}
         sx={{
@@ -449,7 +441,6 @@ function TeamLeaderOvertime() {
             />
           </Stack>
 
-          {/* Tabs */}
           <Box sx={{ borderBottom: 1, borderColor: "divider", mt: 3 }}>
             <Tabs
               value={activeTab}
@@ -465,7 +456,6 @@ function TeamLeaderOvertime() {
           </Box>
         </Box>
 
-        {/* Requests Table */}
         <TableContainer component={Paper} elevation={0}>
           <Table sx={{ minWidth: 850 }}>
             <TableHead>
@@ -616,7 +606,7 @@ function TeamLeaderOvertime() {
                         sx={{ fontSize: 13, maxWidth: 470, mx: "auto" }}
                       >
                         {listingMissing
-                          ? "You can approve or reject a session, but the backend has no endpoint that lists a manager's team sessions yet, so nothing appears here until it lands."
+                          ? "Nothing to show here yet."
                           : "No overtime session has been charged to the projects you lead yet."}
                       </Typography>
                     </Box>
@@ -636,7 +626,6 @@ function TeamLeaderOvertime() {
         </Box>
       </Card>
 
-      {/* Request Details Dialog */}
       <Dialog
         open={Boolean(selectedRequest)}
         onClose={handleCloseDetails}

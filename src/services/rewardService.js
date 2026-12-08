@@ -1,30 +1,7 @@
 import apiRequest from "./api";
+import { buildQueryString, unwrapPayload } from "./apiHelpers";
 
 const REWARD_ENDPOINT = "/Reward";
-
-// Every reward endpoint answers { message, data }; unwrap the payload so the
-// screens deal with one shape.
-const unwrap = (response) => {
-  if (response && typeof response === "object" && "data" in response) {
-    return response.data;
-  }
-
-  return response;
-};
-
-const buildQuery = (params = {}) => {
-  const searchParams = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === null || value === "") return;
-
-    searchParams.set(key, String(value));
-  });
-
-  const query = searchParams.toString();
-
-  return query ? `?${query}` : "";
-};
 
 // RewardController.cs:
 //   POST /api/Reward/evaluate/{employeeId}   Admin, HR, Finance
@@ -36,39 +13,39 @@ const buildQuery = (params = {}) => {
 //   GET  /api/Reward/{id}                    owner, Admin, Finance
 const rewardService = {
   evaluateEmployee: async (employeeId) =>
-    unwrap(
+    unwrapPayload(
       await apiRequest(`${REWARD_ENDPOINT}/evaluate/${employeeId}`, {
         method: "POST",
       })
     ),
 
   evaluateAll: async () =>
-    unwrap(
+    unwrapPayload(
       await apiRequest(`${REWARD_ENDPOINT}/evaluate-all`, { method: "POST" })
     ),
 
   getMine: async (isIncludedInPayroll) =>
-    unwrap(
+    unwrapPayload(
       await apiRequest(
-        `${REWARD_ENDPOINT}/my-rewards${buildQuery({ isIncludedInPayroll })}`,
+        `${REWARD_ENDPOINT}/my-rewards${buildQueryString({ isIncludedInPayroll })}`,
         { method: "GET" }
       )
     ),
 
   getMySummary: async () =>
-    unwrap(await apiRequest(`${REWARD_ENDPOINT}/summary`, { method: "GET" })),
+    unwrapPayload(await apiRequest(`${REWARD_ENDPOINT}/summary`, { method: "GET" })),
 
   getLeaderboard: async (top = 10) =>
-    unwrap(
-      await apiRequest(`${REWARD_ENDPOINT}/leaderboard${buildQuery({ top })}`, {
+    unwrapPayload(
+      await apiRequest(`${REWARD_ENDPOINT}/leaderboard${buildQueryString({ top })}`, {
         method: "GET",
       })
     ),
 
   getAll: async ({ employeeId, isIncludedInPayroll } = {}) =>
-    unwrap(
+    unwrapPayload(
       await apiRequest(
-        `${REWARD_ENDPOINT}/all${buildQuery({
+        `${REWARD_ENDPOINT}/all${buildQueryString({
           employeeId,
           isIncludedInPayroll,
         })}`,
@@ -77,7 +54,7 @@ const rewardService = {
     ),
 
   getById: async (id) =>
-    unwrap(
+    unwrapPayload(
       await apiRequest(`${REWARD_ENDPOINT}/${id}`, { method: "GET" })
     ),
 };

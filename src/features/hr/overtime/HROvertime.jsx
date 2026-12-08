@@ -73,8 +73,6 @@ export default function HROvertime() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // One employee's sessions, loaded from
-  // GET /api/OvertimeSession/member/{employeeId}.
   const [employeeFilter, setEmployeeFilter] = useState("All");
   const [employeeSessions, setEmployeeSessions] = useState([]);
   const [employeeLoading, setEmployeeLoading] = useState(false);
@@ -109,7 +107,6 @@ export default function HROvertime() {
     return () => clearTimeout(timer);
   }, [loadRequests]);
 
-  // The employee ids present in the company list, for the employee picker.
   const employeeIds = useMemo(
     () => [...new Set(requests.map((row) => row.employeeId).filter(Boolean))],
     [requests]
@@ -160,7 +157,6 @@ export default function HROvertime() {
     .filter((r) => Number(r.status) === 1)
     .reduce((sum, r) => sum + Number(r.amount || 0), 0);
 
-  // Picking an employee swaps the table to that employee's sessions.
   const sourceRows = employeeFilter === "All" ? requests : employeeSessions;
 
   const tableLoading = loading || employeeLoading;
@@ -224,14 +220,6 @@ export default function HROvertime() {
         }
       />
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
-        Live data from <strong>GET /api/OvertimeSession</strong>. Deciding on a
-        session is the project manager&apos;s job: PUT
-        /api/OvertimeSession/&#123;id&#125;/approve and /reject are Manager-only,
-        and there is still no endpoint that lists a manager&apos;s sessions, so
-        HR and Admin see them read-only here.
-      </Alert>
-
       {error && (
         <Alert
           severity="error"
@@ -250,7 +238,6 @@ export default function HROvertime() {
         </Alert>
       )}
 
-      {/* Statistics */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {cards.map((card) => (
           <Grid size={{ xs: 12, sm: 6, md: 3 }} key={card.title}>
@@ -301,7 +288,6 @@ export default function HROvertime() {
         ))}
       </Grid>
 
-      {/* Filters */}
       <Card
         elevation={0}
         sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3, mb: 3 }}
@@ -364,7 +350,6 @@ export default function HROvertime() {
         </CardContent>
       </Card>
 
-      {/* Sessions table */}
       <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3 }}>
         <Box
           sx={{
@@ -382,7 +367,7 @@ export default function HROvertime() {
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {tableLoading
-                ? "Loading from the backend..."
+                ? "Loading..."
                 : `${filtered.length} session(s) · ${totalHours.toFixed(1)} approved hour(s)`}
             </Typography>
           </Box>

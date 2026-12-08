@@ -1,26 +1,9 @@
 import apiRequest from "./api";
+import { buildQueryString } from "./apiHelpers";
 
 // Endpoints a signed-in Manager (Team Leader) can call. The backend scopes the
 // list and the details to the projects whose LeaderId is the caller.
 const MANAGER_ENDPOINT = "/Manager";
-
-const buildQueryString = (params) => {
-  const search = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value === undefined || value === null) return;
-
-    const text = String(value).trim();
-
-    if (text === "") return;
-
-    search.append(key, text);
-  });
-
-  const query = search.toString();
-
-  return query ? `?${query}` : "";
-};
 
 export const getMyProjects = async ({
   projectName,
