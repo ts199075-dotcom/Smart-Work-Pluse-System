@@ -11,12 +11,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
   IconButton,
-  InputLabel,
   MenuItem,
   Paper,
-  Select,
   Stack,
   Table,
   TableBody,
@@ -78,6 +75,19 @@ const mapFine = (fine) => ({
   issuedAt: fine.issuedAt,
 });
 
+const toDayKey = (value) => {
+  if (!value) return "";
+
+  const parsed = new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) return "";
+
+  const month = String(parsed.getMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getDate()).padStart(2, "0");
+
+  return `${parsed.getFullYear()}-${month}-${day}`;
+};
+
 const mapReward = (reward) => ({
   id: reward.id,
   employeeId: reward.employeeId || "",
@@ -96,7 +106,7 @@ const FINE_STATUS_META = {
     icon: CheckCircleOutlined,
   },
   Unpaid: {
-    label: "Deducted in payroll",
+    label: "Pending payroll",
     color: "#B45309",
     bgcolor: "#FEF3C7",
     icon: Schedule,
@@ -199,6 +209,10 @@ export default function FinanceFinesRewards() {
 
   const [search, setSearch] = useState("");
   const [fineStatus, setFineStatus] = useState("All");
+  const [fineType, setFineType] = useState("All");
+  const [fineEmployee, setFineEmployee] = useState("All");
+  const [issuedFrom, setIssuedFrom] = useState("");
+  const [issuedTo, setIssuedTo] = useState("");
   const [activeTab, setActiveTab] = useState("fines");
 
   const [message, setMessage] = useState("");
@@ -398,6 +412,22 @@ export default function FinanceFinesRewards() {
       ? finesLoading
       : rewardsLoading;
 
+  const fineEmployees = useMemo(() => {
+    const employees = new Map();
+
+    fines.forEach((item) => {
+      const key = item.employeeId || item.employee;
+
+      if (key && !employees.has(key)) {
+        employees.set(key, item.employee);
+      }
+    });
+
+    return Array.from(employees, ([id, name]) => ({ id, name })).sort(
+      (first, second) => first.name.localeCompare(second.name)
+    );
+  }, [fines]);
+
   const filteredFines = useMemo(
     () =>
       fines.filter((item) => {
@@ -408,9 +438,29 @@ export default function FinanceFinesRewards() {
         const matchesStatus =
           fineStatus === "All" || item.status === fineStatus;
 
-        return matchesSearch && matchesStatus;
+        const matchesType = fineType === "All" || item.type === fineType;
+
+        const matchesEmployee =
+          fineEmployee === "All" ||
+          (item.employeeId || item.employee) === fineEmployee;
+
+        const issuedDay = toDayKey(item.issuedAt);
+
+        const matchesFrom =
+          !issuedFrom || (issuedDay && issuedDay >= issuedFrom);
+
+        const matchesTo = !issuedTo || (issuedDay && issuedDay <= issuedTo);
+
+        return (
+          matchesSearch &&
+          matchesStatus &&
+          matchesType &&
+          matchesEmployee &&
+          matchesFrom &&
+          matchesTo
+        );
       }),
-    [fines, search, fineStatus]
+    [fines, search, fineStatus, fineType, fineEmployee, issuedFrom, issuedTo]
   );
 
   const filteredRewards = useMemo(
@@ -480,15 +530,31 @@ export default function FinanceFinesRewards() {
     [unpaidFines]
   );
 
+  const hasActiveFineFilters =
+    Boolean(search) ||
+    fineStatus !== "All" ||
+    fineType !== "All" ||
+    fineEmployee !== "All" ||
+    Boolean(issuedFrom) ||
+    Boolean(issuedTo);
+
   const handleResetFilters = () => {
     setSearch("");
     setFineStatus("All");
+    setFineType("All");
+    setFineEmployee("All");
+    setIssuedFrom("");
+    setIssuedTo("");
   };
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
     setSearch("");
     setFineStatus("All");
+    setFineType("All");
+    setFineEmployee("All");
+    setIssuedFrom("");
+    setIssuedTo("");
   };
 
   return (
@@ -866,7 +932,9 @@ export default function FinanceFinesRewards() {
 
               <Typography variant="body2" color="text.secondary">
                 {activeTab === "fines"
-                  ? `${filteredFines.length} fine record(s) found`
+                  ? hasActiveFineFilters
+                    ? `${filteredFines.length} of ${fines.length} fine record(s)`
+                    : `${filteredFines.length} fine record(s) found`
                   : `${filteredRewards.length} reward record(s) found`}
               </Typography>
 
@@ -915,11 +983,7 @@ export default function FinanceFinesRewards() {
             </Button>
           </Stack>
 
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            sx={{ mb: 2.5 }}
-          >
+          <Stack spacing={2} sx={{ mb: 2.5 }}>
             <TextField
               size="small"
               fullWidth
@@ -934,22 +998,80 @@ export default function FinanceFinesRewards() {
             />
 
             {activeTab === "fines" && (
-              <FormControl
-                size="small"
-                sx={{ minWidth: { xs: "100%", sm: 190 } }}
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={2}
+                sx={{ flexWrap: "wrap", rowGap: 2 }}
               >
-                <InputLabel>Status</InputLabel>
+                <TextField
+                  select
+                  size="small"
+                  label="Fine Type"
+                  value={fineType}
+                  onChange={(event) => setFineType(event.target.value)}
+                  sx={{ flex: "1 1 160px", minWidth: { xs: "100%", sm: 150 } }}
+                >
+                  <MenuItem value="All">All Types</MenuItem>
+                  <MenuItem value="Black card">Black card</MenuItem>
+                  <MenuItem value="Blue card">Blue card</MenuItem>
+                </TextField>
 
-                <Select
-                  value={fineStatus}
+                <TextField
+                  select
+                  size="small"
                   label="Status"
+                  value={fineStatus}
                   onChange={(event) => setFineStatus(event.target.value)}
+                  sx={{ flex: "1 1 160px", minWidth: { xs: "100%", sm: 150 } }}
                 >
                   <MenuItem value="All">All Statuses</MenuItem>
                   <MenuItem value="Unpaid">Unpaid</MenuItem>
                   <MenuItem value="Paid">Paid</MenuItem>
-                </Select>
-              </FormControl>
+                </TextField>
+
+                <TextField
+                  select
+                  size="small"
+                  label="Employee"
+                  value={fineEmployee}
+                  onChange={(event) => setFineEmployee(event.target.value)}
+                  sx={{ flex: "1 1 190px", minWidth: { xs: "100%", sm: 170 } }}
+                >
+                  <MenuItem value="All">All Employees</MenuItem>
+
+                  {fineEmployees.map((employee) => (
+                    <MenuItem key={employee.id} value={employee.id}>
+                      {employee.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
+
+                <TextField
+                  size="small"
+                  type="date"
+                  label="Issued From"
+                  value={issuedFrom}
+                  onChange={(event) => setIssuedFrom(event.target.value)}
+                  sx={{ flex: "1 1 160px", minWidth: { xs: "100%", sm: 150 } }}
+                  slotProps={{
+                    inputLabel: { shrink: true },
+                    htmlInput: { max: issuedTo || undefined },
+                  }}
+                />
+
+                <TextField
+                  size="small"
+                  type="date"
+                  label="Issued To"
+                  value={issuedTo}
+                  onChange={(event) => setIssuedTo(event.target.value)}
+                  sx={{ flex: "1 1 160px", minWidth: { xs: "100%", sm: 150 } }}
+                  slotProps={{
+                    inputLabel: { shrink: true },
+                    htmlInput: { min: issuedFrom || undefined },
+                  }}
+                />
+              </Stack>
             )}
           </Stack>
 
@@ -1092,7 +1214,7 @@ export default function FinanceFinesRewards() {
                         <Typography color="text.secondary">
                           {fines.length === 0
                             ? "No fines recorded for this company yet."
-                            : "No fines match your search or status filter."}
+                            : "No fines match your search or filters."}
                         </Typography>
                       </TableCell>
                     </TableRow>
