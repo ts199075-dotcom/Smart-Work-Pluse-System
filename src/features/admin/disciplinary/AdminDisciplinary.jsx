@@ -43,6 +43,7 @@ import {
 
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import PageHeader from "../../../components/common/PageHeader";
+import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import StatCard from "../../../components/common/StatCard";
 import adminService from "../../../services/adminService";
 import cardService from "../../../services/cardService";
@@ -391,6 +392,8 @@ export default function AdminDisciplinary({
           </>
         )}
       </Box>
+
+      <MyAttendanceCards sx={{ mb: 3 }} />
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         {showFines && (
