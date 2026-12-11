@@ -38,6 +38,7 @@ import {
 import PageHeader from "../../../components/common/PageHeader";
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
+import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import StatCard from "../../../components/common/StatCard";
 import hrService from "../../../services/hrService";
 import { getAllNotifications } from "../../../services/notificationService";
@@ -271,6 +272,8 @@ export default function HRDashboard() {
           bgColor="#F5F3FF"
         />
       </Box>
+
+      <MyAttendanceCards sx={{ mb: 3 }} />
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         <Stack

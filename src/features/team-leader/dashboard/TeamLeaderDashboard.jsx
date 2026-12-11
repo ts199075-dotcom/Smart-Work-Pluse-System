@@ -31,6 +31,7 @@ import {
 } from "@mui/icons-material";
 
 import { useNavigate } from "react-router-dom";
+import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import { useAuth } from "../../../contexts/AuthContext";
 import { getTeamLeaderDashboardData } from "../../../services/teamLeaderDashboardService";
 
@@ -515,6 +516,8 @@ function TeamLeaderDashboard() {
               <OverviewCard key={item.title} item={item} />
             ))}
           </Box>
+
+          <MyAttendanceCards sx={{ mb: 3 }} />
 
           <Paper
             elevation={0}
