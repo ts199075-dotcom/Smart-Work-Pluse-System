@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Box,
@@ -66,10 +66,6 @@ const getFineTypeLabel = (type) => {
 
 const mapFine = (fine) => ({
   id: fine.id,
-  // The employee's account id is what PUT /api/Finance/PaidFine/{userid}
-  // pays with, so the row carries it. FineAllResponse returns it as `userId`
-  // (mapped from the fine's ApplicationUserId). A row whose response has no id
-  // cannot be paid from here, and says so instead of guessing.
   employeeId: fine.userId || fine.UserId || "",
   employee: fine.userFullName || "—",
   type: getFineTypeLabel(fine.type),
@@ -100,7 +96,7 @@ const FINE_STATUS_META = {
     icon: CheckCircleOutlined,
   },
   Unpaid: {
-    label: "Unpaid",
+    label: "Deducted in payroll",
     color: "#B45309",
     bgcolor: "#FEF3C7",
     icon: Schedule,
@@ -474,147 +470,10 @@ export default function FinanceFinesRewards() {
     }
   };
 
-  // Paying a fine: PUT /api/Finance/PaidFine/{userid} takes the employee's
-  // account id. GET /api/Finance/ShowAllFines returns it on each fine as
-  // `userId` (mapped from the fine's ApplicationUserId), so a row pays its own
-  // fine with no employee picker anywhere on this screen.
-  const [confirmFine, setConfirmFine] = useState(null);
-  const [payingFine, setPayingFine] = useState(false);
-  const [payFineMessage, setPayFineMessage] = useState("");
-  const [payFineError, setPayFineError] = useState("");
-
-  // Rows whose response carries no employee id. The backend fills userId from
-  // the fine's ApplicationUserId, so this is normally zero; when it is not,
-  // those rows say so instead of opening a picker.
-  const finesMissingEmployeeId = useMemo(
-    () =>
-      fines.filter((item) => !String(item.employeeId || "").trim()).length,
-    [fines]
-  );
-
-  const closeConfirmPay = () => {
-    setConfirmFine(null);
-    setPayingFine(false);
-    setPayFineError("");
-  };
-
-  const handleRowPayClick = (fine) => {
-    setPayFineMessage("");
-    setPayFineError("");
-
-    if (!String(fine.employeeId || "").trim()) {
-      setPayFineError(
-        "This fine came back without an employee account id, so it cannot be paid from this screen."
-      );
-
-      return;
-    }
-
-    setConfirmFine(fine);
-  };
-
-  // Live: PUT /api/Finance/PaidFine/{userid}. The backend takes that employee's
-  // first unpaid fine, so one call pays one fine.
-  const payFineForEmployee = async (employeeId, employeeName) => {
-    const id = String(employeeId || "").trim();
-
-    if (!id) {
-      setPayFineError(
-        "This fine came back without an employee account id, so it cannot be paid from this screen."
-      );
-
-      return false;
-    }
-
-    setPayingFine(true);
-    setPayFineMessage("");
-    setPayFineError("");
-
-    try {
-      const response = await financeService.payFine(id);
-      const answer =
-        typeof response === "string" ? response : response?.message;
-
-      setPayFineMessage(
-        answer ||
-          `A fine was marked as paid for ${employeeName || "this employee"}.`
-      );
-
-      await loadFines();
-
-      return true;
-    } catch (payError) {
-      setPayFineError(payError.message || "Failed to mark the fine as paid.");
-
-      return false;
-    } finally {
-      setPayingFine(false);
-    }
-  };
-
-  // One payment per confirmation. The button is disabled while the request is
-  // in flight, but that only happens on the next render, so a fast second click
-  // in the same tick would send a second PUT; this guard closes that gap.
-  const payingRef = useRef(false);
-
-  const handleConfirmPay = async () => {
-    if (!confirmFine || payingRef.current) return;
-
-    payingRef.current = true;
-
-    try {
-      const paid = await payFineForEmployee(
-        confirmFine.employeeId,
-        confirmFine.employee
-      );
-
-      if (paid) {
-        setConfirmFine(null);
-      }
-    } finally {
-      payingRef.current = false;
-    }
-  };
-
   const unpaidFines = useMemo(
     () => fines.filter((item) => item.status === "Unpaid"),
     [fines]
   );
-
-  // PUT /api/Finance/PaidFine/{userid} settles that employee's oldest unpaid
-  // fine and nothing else, and the backend applies no ordering of its own. So
-  // only the row that is that employee's oldest unpaid fine can be paid. Every
-  // other row is disabled with the reason instead of sending a request that
-  // would settle a different fine than the one that was clicked.
-  const oldestUnpaidFineByEmployee = useMemo(() => {
-    const oldest = new Map();
-
-    unpaidFines.forEach((fine) => {
-      const employeeKey = String(fine.employeeId || "").trim();
-
-      if (!employeeKey) return;
-
-      const current = oldest.get(employeeKey);
-
-      if (!current) {
-        oldest.set(employeeKey, fine);
-        return;
-      }
-
-      const currentIssued = new Date(current.issuedAt || 0).getTime() || 0;
-      const nextIssued = new Date(fine.issuedAt || 0).getTime() || 0;
-
-      const isOlder =
-        nextIssued < currentIssued ||
-        (nextIssued === currentIssued && Number(fine.id) < Number(current.id));
-
-      if (isOlder) {
-        oldest.set(employeeKey, fine);
-      }
-    });
-
-    return oldest;
-  }, [unpaidFines]);
 
   const unpaidTotal = useMemo(
     () => unpaidFines.reduce((sum, item) => sum + item.amount, 0),
@@ -676,10 +535,7 @@ export default function FinanceFinesRewards() {
         }}
       >
         {activeTab === "fines"
-          ? finesMissingEmployeeId === 0
-            ? "Pay is available on each employee's oldest unpaid fine. One payment settles one fine, and the table refreshes after every payment."
-            : `${finesMissingEmployeeId} of these fines cannot be paid from this screen because they carry no employee account id. Pay is also limited to each employee's oldest unpaid fine.`
-
+          ? "Fines are not paid from this screen. Unpaid fines are deducted from salary in that month's payroll, and they are marked as paid when the payroll is marked as paid."
           : "Rewards are created from settled green cards, and each one moves into a payroll when Finance generates that month."}
       </Alert>
 
@@ -806,16 +662,6 @@ export default function FinanceFinesRewards() {
           </Stack>
         )}
       </Card>
-
-      {payFineMessage && !confirmFine && (
-        <Alert
-          severity="success"
-          onClose={() => setPayFineMessage("")}
-          sx={{ mb: 3, borderRadius: 2 }}
-        >
-          {payFineMessage}
-        </Alert>
-      )}
 
       <Dialog open={settleOpen} onClose={() => setSettleOpen(false)}>
         <DialogTitle>Settle your cards?</DialogTitle>
@@ -1178,27 +1024,7 @@ export default function FinanceFinesRewards() {
 
                   {!finesLoading &&
                     !finesError &&
-                    filteredFines.map((item) => {
-                      const employeeKey = String(item.employeeId || "").trim();
-                      const nextUnpaidForEmployee =
-                        oldestUnpaidFineByEmployee.get(employeeKey);
-                      const isNextUnpaid =
-                        item.status === "Unpaid" &&
-                        nextUnpaidForEmployee !== undefined &&
-                        nextUnpaidForEmployee.id === item.id;
-
-                      const payDisabled =
-                        item.status === "Paid" || !employeeKey || !isNextUnpaid;
-
-                      const payTooltip = item.status === "Paid"
-                        ? "This fine is already paid."
-                        : !employeeKey
-                          ? "This fine came back without an employee account id, so it cannot be paid from this screen."
-                          : isNextUnpaid
-                            ? `Pay ${item.employee}'s next unpaid fine (${formatCurrency(item.amount)}). This settles this fine.`
-                            : `${item.employee} has an older unpaid fine. The oldest one is always settled first, so pay that row before this one.`;
-
-                      return (
+                    filteredFines.map((item) => (
                       <TableRow key={item.id} hover>
                         <TableCell>
                           <Typography sx={{ fontWeight: 600 }} color="#17365D">
@@ -1256,32 +1082,9 @@ export default function FinanceFinesRewards() {
                               <VisibilityOutlined fontSize="small" />
                             </IconButton>
                           </Tooltip>
-
-                          <Tooltip
-                            title={payTooltip}
-                          >
-                            <span>
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                color="success"
-                                disabled={payDisabled}
-                                onClick={() => handleRowPayClick(item)}
-                                sx={{
-                                  ml: 1,
-                                  textTransform: "none",
-                                  whiteSpace: "nowrap",
-                                  fontWeight: 600,
-                                }}
-                              >
-                                Pay
-                              </Button>
-                            </span>
-                          </Tooltip>
                         </TableCell>
                       </TableRow>
-                      );
-                    })}
+                    ))}
 
                   {!finesLoading && !finesError && filteredFines.length === 0 && (
                     <TableRow>
@@ -1631,94 +1434,6 @@ export default function FinanceFinesRewards() {
         <DialogActions sx={{ px: 3, py: 2 }}>
           <Button onClick={() => setRewardDetails(null)} sx={{ textTransform: "none" }}>
             Close
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog
-        open={Boolean(confirmFine)}
-        onClose={() => {
-          if (!payingFine) closeConfirmPay();
-        }}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle sx={{ fontWeight: 800, color: "#17365D", pb: 1 }}>
-          Pay this fine?
-        </DialogTitle>
-
-        <DialogContent dividers>
-          <Typography color="text.secondary" sx={{ mb: 2, fontSize: 13}}>
-            This is {confirmFine?.employee}&apos;s oldest unpaid fine, so this
-            payment settles it. A newer unpaid fine can only be paid after this
-            one is cleared.
-          </Typography>
-
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 2,
-              border: "1px solid #E2E8F0",
-              bgcolor: "#F8FAFC",
-            }}
-          >
-            <Stack direction="row" sx={{ justifyContent: "space-between" }} spacing={2}>
-              <Typography sx={{ fontSize: 14, fontWeight: 700 }} color="#17365D">
-                {confirmFine?.employee || "—"}
-              </Typography>
-
-              <Typography sx={{ fontSize: 14, fontWeight: 800 }} color="#B45309">
-                {formatCurrency(confirmFine?.amount || 0)}
-              </Typography>
-            </Stack>
-
-            <Typography
-              color="text.secondary"
-              sx={{ mt: 0.75, fontSize: 11.5}}
-            >
-              {confirmFine?.type} · Due {confirmFine?.dueDate} · Employee id{" "}
-              {String(confirmFine?.employeeId || "").slice(0, 8)}...
-            </Typography>
-
-            {confirmFine?.blocksCheckIn && (
-              <Typography
-                sx={{ color: "#B45309", mt: 0.5, fontSize: 11.5, fontWeight: 600}}
-              >
-                This fine blocks check-in until it is paid.
-              </Typography>
-            )}
-          </Box>
-
-          {payFineError && (
-            <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>
-              {payFineError}
-            </Alert>
-          )}
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            onClick={closeConfirmPay}
-            disabled={payingFine}
-            sx={{ textTransform: "none" }}
-          >
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleConfirmPay}
-            disabled={payingFine}
-            sx={{
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: 700,
-              bgcolor: "#17365D",
-              boxShadow: "none",
-              "&:hover": { bgcolor: "#102A49", boxShadow: "none" },
-            }}
-          >
-            {payingFine ? "Marking as paid..." : "Mark as paid"}
           </Button>
         </DialogActions>
       </Dialog>
