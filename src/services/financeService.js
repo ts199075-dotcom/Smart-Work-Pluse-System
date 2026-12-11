@@ -26,14 +26,6 @@ const financeService = {
       method: "GET",
     });
   },
-
-  // Marks one unpaid fine of one employee as paid. The employee id comes from
-  // the fine row itself: FineAllResponse returns it as applicationUserId.
-  payFine: (userId) => {
-    return apiRequest(`${FINANCE_ENDPOINT}/PaidFine/${userId}`, {
-      method: "PUT",
-    });
-  },
 };
 
 export default financeService;
