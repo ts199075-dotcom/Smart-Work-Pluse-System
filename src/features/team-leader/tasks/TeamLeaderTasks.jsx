@@ -694,6 +694,17 @@ function TeamLeaderTasks() {
         </Alert>
       )}
 
+      {!loading &&
+        filteredTasks.length > 0 &&
+        filteredTasks.some((task) => task.assignedToId !== userId) && (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            Delete is only accepted from the employee a task is assigned to, so
+            the delete button is disabled on the tasks assigned to your team.
+            A task assigned to you can still be deleted. Deleting a team
+            member's task needs that rule changed on the backend.
+          </Alert>
+        )}
+
       <Box
         sx={{
           display: "grid",
