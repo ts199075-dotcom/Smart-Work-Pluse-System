@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
@@ -8,6 +7,7 @@ import {
 } from "react";
 
 import { loginUser } from "../services/authService";
+import { getMyProfile } from "../services/profileService";
 
 const AuthContext = createContext(null);
 
@@ -84,32 +84,68 @@ const isTokenValid = (token) => {
   }
 };
 
+// The token's name claim is the account username, which is the email address
+// for every account created through Register. The profile endpoint is the only
+// place that carries the real full name, so the session reads it once and keeps
+// the token name as the fallback when that call fails.
+const resolveDisplayName = async (user) => {
+  if (!user) return user;
+
+  try {
+    const profile = await getMyProfile();
+
+    const fullName = String(
+      profile?.fullName ?? profile?.FullName ?? ""
+    ).trim();
+
+    if (!fullName) return user;
+
+    return { ...user, name: fullName };
+  } catch {
+    return user;
+  }
+};
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedAuth =
-      localStorage.getItem(STORAGE_KEY) ||
-      sessionStorage.getItem(STORAGE_KEY);
+    let isActive = true;
 
-    if (savedAuth) {
-      try {
-        const { token } = JSON.parse(savedAuth);
+    const restoreSession = async () => {
+      const savedAuth =
+        localStorage.getItem(STORAGE_KEY) ||
+        sessionStorage.getItem(STORAGE_KEY);
 
-        if (isTokenValid(token)) {
-          setUser(getUserFromToken(token));
-        } else {
+      if (savedAuth) {
+        try {
+          const { token } = JSON.parse(savedAuth);
+
+          if (isTokenValid(token)) {
+            const restoredUser = await resolveDisplayName(
+              getUserFromToken(token)
+            );
+
+            if (isActive) setUser(restoredUser);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+            sessionStorage.removeItem(STORAGE_KEY);
+          }
+        } catch {
           localStorage.removeItem(STORAGE_KEY);
           sessionStorage.removeItem(STORAGE_KEY);
         }
-      } catch {
-        localStorage.removeItem(STORAGE_KEY);
-        sessionStorage.removeItem(STORAGE_KEY);
       }
-    }
 
-    setLoading(false);
+      if (isActive) setLoading(false);
+    };
+
+    restoreSession();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const login = async (email, password, rememberMe = false) => {
@@ -141,9 +177,11 @@ export const AuthProvider = ({ children }) => {
       })
     );
 
-    setUser(loggedInUser);
+    const resolvedUser = await resolveDisplayName(loggedInUser);
 
-    return loggedInUser;
+    setUser(resolvedUser);
+
+    return resolvedUser;
   };
 
   const logout = () => {
