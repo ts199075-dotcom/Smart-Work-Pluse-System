@@ -38,6 +38,8 @@ import {
 import PageHeader from "../../../components/common/PageHeader";
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
+import { getCardColor, getCardStatusLabel } from "../../../utils/cardStyles";
+import StatusPill from "../../../components/common/StatusPill";
 import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import StatCard from "../../../components/common/StatCard";
 import hrService from "../../../services/hrService";
@@ -473,9 +475,14 @@ export default function HRDashboard() {
 
                     <TableCell>
                       <Chip
-                        label={card.color || "—"}
+                        label={`${getCardColor(card.color).label} card`}
                         size="small"
-                        sx={{ fontSize: 12, fontWeight: 600 }}
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: getCardColor(card.color).color,
+                          backgroundColor: getCardColor(card.color).bg,
+                        }}
                       />
                     </TableCell>
 
@@ -492,18 +499,7 @@ export default function HRDashboard() {
                     </TableCell>
 
                     <TableCell>
-                      <Chip
-                        label={card.status || "—"}
-                        size="small"
-                        color={
-                          card.status === "Active"
-                            ? "warning"
-                            : card.status === "Settled"
-                              ? "success"
-                              : "default"
-                        }
-                        sx={{ fontSize: 12, fontWeight: 600 }}
-                      />
+                      <StatusPill status={getCardStatusLabel(card.status)} />
                     </TableCell>
 
                     <TableCell align="right">
@@ -547,7 +543,7 @@ export default function HRDashboard() {
           cardDetails
             ? [
                 { label: "Employee", value: cardDetails.userName },
-                { label: "Colour", value: cardDetails.color },
+                { label: "Colour", value: getCardColor(cardDetails.color).label },
                 { label: "Source", value: cardDetails.source },
                 { label: "Status", value: cardDetails.status },
                 { label: "Issued", value: formatDate(cardDetails.issuedAt, "—") },

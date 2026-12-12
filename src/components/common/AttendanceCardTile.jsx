@@ -1,25 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { attendanceCard, radius, surface } from "../../theme/tokens";
-
-const normalizeColor = (color) => {
-  if (typeof color === "number" || /^\d+$/.test(String(color ?? ""))) {
-    return (
-      {
-        1: "Green",
-        2: "Blue",
-        3: "Black",
-        4: "Yellow",
-      }[Number(color)] || "Green"
-    );
-  }
-
-  const key = String(color || "Green").trim().toLowerCase();
-
-  return key.charAt(0).toUpperCase() + key.slice(1);
-};
-
-export const getAttendanceCardStyle = (color) =>
-  attendanceCard[normalizeColor(color)] || attendanceCard.Green;
+import { radius, surface } from "../../theme/tokens";
+import { getAttendanceCardStyle } from "../../utils/attendanceCardStyle";
 
 /**
  * One attendance card drawn as a real coloured card: the colour, the card

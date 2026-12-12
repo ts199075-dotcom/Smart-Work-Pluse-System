@@ -29,8 +29,8 @@ import StatusPill from "../../../components/common/StatusPill";
 import {
   AttendanceCardTile,
   AttendanceCardLegend,
-  getAttendanceCardStyle,
 } from "../../../components/common/AttendanceCardTile";
+import { getAttendanceCardStyle } from "../../../utils/attendanceCardStyle";
 import { brand, text } from "../../../theme/tokens";
 import { getMyAttendance } from "../../../services/attendanceService";
 import {
