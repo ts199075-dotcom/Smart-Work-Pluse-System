@@ -171,8 +171,8 @@ function StatusChip({ status }) {
         color: style.color,
         backgroundColor: style.backgroundColor,
         fontWeight: 600,
-        fontSize: 12,
-        borderRadius: 2,
+        fontSize: 13,
+        borderRadius: "10px",
         minWidth: 85,
       }}
     />
@@ -323,7 +323,7 @@ function TeamLeaderOvertime() {
         sx={{ mb: 4, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography variant="h3" sx={{ fontWeight: 700 }}>
             Overtime Requests
           </Typography>
 
@@ -339,7 +339,7 @@ function TeamLeaderOvertime() {
             backgroundColor: "#DBEAFE",
             color: "#1D4ED8",
             fontWeight: 600,
-            borderRadius: 2,
+            borderRadius: "10px",
           }}
         />
       </Stack>
@@ -404,7 +404,7 @@ function TeamLeaderOvertime() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           overflow: "hidden",
         }}
       >
@@ -620,7 +620,7 @@ function TeamLeaderOvertime() {
         <Divider />
 
         <Box sx={{ p: 2, backgroundColor: "#FAFBFC" }}>
-          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             Showing {filteredRequests.length} of {requests.length} requests
           </Typography>
         </Box>
@@ -676,7 +676,7 @@ function TeamLeaderOvertime() {
                   <WorkOutlined color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
+                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                       Project
                     </Typography>
 
@@ -690,7 +690,7 @@ function TeamLeaderOvertime() {
                   <CalendarTodayRounded color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
+                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                       Overtime Date
                     </Typography>
 
@@ -704,7 +704,7 @@ function TeamLeaderOvertime() {
                   <AccessTimeRounded color="action" />
 
                   <Box>
-                    <Typography color="text.secondary" sx={{ fontSize: 12 }}>
+                    <Typography color="text.secondary" sx={{ fontSize: 13 }}>
                       Requested Hours
                     </Typography>
 
@@ -715,14 +715,14 @@ function TeamLeaderOvertime() {
                 </Stack>
 
                 <Box>
-                  <Typography color="text.secondary" sx={{ fontSize: 12, mb: 1 }}>
+                  <Typography color="text.secondary" sx={{ fontSize: 13, mb: 1 }}>
                     Reason
                   </Typography>
 
                   <Box
                     sx={{
                       p: 2,
-                      borderRadius: 2,
+                      borderRadius: "10px",
                       backgroundColor: "#F8FAFC",
                     }}
                   >

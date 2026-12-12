@@ -34,7 +34,7 @@ import { listEmployees } from "../../../services/employeeDirectoryService";
 
 const panelStyle = {
   border: "1px solid #E8EDF5",
-  borderRadius: 3,
+  borderRadius: "14px",
 };
 
 export default function HREmployees() {
@@ -105,7 +105,7 @@ export default function HREmployees() {
       return (
         <TableRow>
           <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
-            <Alert severity="error" sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}>
+            <Alert severity="error" sx={{ mb: 2, textAlign: "left", borderRadius: "10px" }}>
               {error}
             </Alert>
 
@@ -132,7 +132,7 @@ export default function HREmployees() {
               HR is not allowed to read the employee list yet
             </Typography>
 
-            <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
+            <Typography sx={{ fontSize: 13, mt: 0.5 }} color="text.secondary">
               Your account does not have access to the employee list yet.
               Adding an employee below still works.
             </Typography>
@@ -162,7 +162,7 @@ export default function HREmployees() {
             {employee.fullName}
           </Typography>
 
-          <Typography sx={{ fontSize: 11.5 }} color="text.secondary">
+          <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
             {employee.email}
           </Typography>
         </TableCell>
@@ -208,7 +208,7 @@ export default function HREmployees() {
               startIcon={<Refresh />}
               onClick={loadEmployees}
               disabled={loading}
-              sx={{ borderRadius: 2, textTransform: "none" }}
+              sx={{ borderRadius: "10px", textTransform: "none" }}
             >
               Refresh
             </Button>
@@ -217,7 +217,7 @@ export default function HREmployees() {
               variant="contained"
               startIcon={<PersonAddAltOutlined />}
               onClick={handleAdd}
-              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+              sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
             >
               Add Employee
             </Button>
@@ -231,7 +231,7 @@ export default function HREmployees() {
             Employee Directory
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
+          <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 13 }}>
             {loading
               ? "Reading the member list."
               : forbidden
@@ -251,7 +251,7 @@ export default function HREmployees() {
                     key={heading}
                     sx={{
                       fontWeight: 700,
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#64748B",
                       borderBottom: "none",
                       py: 1.8,
@@ -273,7 +273,7 @@ export default function HREmployees() {
         onClose={handleCloseAdd}
         maxWidth="md"
         fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee

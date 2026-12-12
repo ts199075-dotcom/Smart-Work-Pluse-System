@@ -255,7 +255,7 @@ function ValueText({ value, unit, size = 13.5, color = "#17365D" }) {
       </Typography>
 
       {unit ? (
-        <Typography component="span" sx={{ fontSize: 11 }} color="text.secondary">
+        <Typography component="span" sx={{ fontSize: 12 }} color="text.secondary">
           {unit}
         </Typography>
       ) : null}
@@ -452,7 +452,7 @@ function HeroStrip({ record }) {
     <Paper
       elevation={0}
       sx={{
-        borderRadius: 3,
+        borderRadius: "14px",
         px: { xs: 2.5, md: 3 },
         py: { xs: 2.5, md: 3.25 },
         color: "#FFFFFF",
@@ -486,7 +486,7 @@ function HeroStrip({ record }) {
           >
             <Typography
               color="rgba(255, 255, 255, 0.62)"
-              sx={{ mb: 0.75, fontSize: 10.5, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase"}}
+              sx={{ mb: 0.75, fontSize: 11.5, fontWeight: 700, letterSpacing: 0.9, textTransform: "uppercase"}}
             >
               {item.label}
             </Typography>
@@ -506,7 +506,7 @@ function SectionCard({ section, subtitle, children }) {
       sx={{
         border: "1px solid",
         borderColor: "divider",
-        borderRadius: 3,
+        borderRadius: "14px",
         overflow: "hidden",
       }}
     >
@@ -525,7 +525,7 @@ function SectionCard({ section, subtitle, children }) {
           sx={{
             width: 28,
             height: 28,
-            borderRadius: 1.5,
+            borderRadius: "8px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -548,7 +548,7 @@ function SectionCard({ section, subtitle, children }) {
           {subtitle ? (
             <Typography
               color="text.secondary"
-              sx={{ display: { xs: "none", sm: "block" }, fontSize: 11.5, lineHeight: 1.4}}
+              sx={{ display: { xs: "none", sm: "block" }, fontSize: 12.5, lineHeight: 1.4}}
             >
               {subtitle}
             </Typography>
@@ -575,7 +575,7 @@ function PairCell({ label, children }) {
     >
       <Typography
         color="text.secondary"
-        sx={{ minWidth: 0, fontSize: 12.5, lineHeight: 1.5}}
+        sx={{ minWidth: 0, fontSize: 13.5, lineHeight: 1.5}}
       >
         {label}
       </Typography>
@@ -634,7 +634,7 @@ function FlagRow({ label, children }) {
         borderTop: "1px solid #F1F5F9",
       }}
     >
-      <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
+      <Typography sx={{ fontSize: 13.5 }} color="text.secondary">
         {label}
       </Typography>
 
@@ -763,7 +763,7 @@ function SettingsForm({ form, handleChange }) {
                             startAdornment:
                               field.type === "money" ? (
                                 <InputAdornment position="start">
-                                  <Typography sx={{ fontSize: 11.5, fontWeight: 700 }}
+                                  <Typography sx={{ fontSize: 12.5, fontWeight: 700 }}
                                     color="text.secondary"
                                   >
                                     EGP
@@ -772,7 +772,7 @@ function SettingsForm({ form, handleChange }) {
                               ) : undefined,
                             endAdornment: unit ? (
                               <InputAdornment position="end">
-                                <Typography sx={{ fontSize: 11.5 }}
+                                <Typography sx={{ fontSize: 12.5 }}
                                   color="text.secondary"
                                 >
                                   {unit}
@@ -801,7 +801,7 @@ function SettingsForm({ form, handleChange }) {
                   borderTop: "1px solid #F1F5F9",
                 }}
               >
-                <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
+                <Typography sx={{ fontSize: 13.5 }} color="text.secondary">
                   {field.label}
                 </Typography>
 
@@ -1046,7 +1046,7 @@ export default function CompanySettings() {
 
       {loading ? (
         <Stack spacing={2.5}>
-          <Skeleton variant="rounded" height={132} sx={{ borderRadius: 3 }} />
+          <Skeleton variant="rounded" height={132} sx={{ borderRadius: "14px" }} />
 
           <Box
             sx={{
@@ -1063,7 +1063,7 @@ export default function CompanySettings() {
                 key={card}
                 variant="rounded"
                 height={150}
-                sx={{ borderRadius: 3 }}
+                sx={{ borderRadius: "14px" }}
               />
             ))}
           </Box>
@@ -1071,7 +1071,7 @@ export default function CompanySettings() {
       ) : error ? (
         <Alert
           severity="error"
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: "10px" }}
           action={
             <Button color="inherit" size="small" onClick={loadSettings}>
               Retry
@@ -1090,7 +1090,7 @@ export default function CompanySettings() {
               mt: 2.5,
               px: 2.25,
               py: 1.25,
-              borderRadius: 3,
+              borderRadius: "14px",
               border: "1px solid",
               borderColor: "divider",
               display: "flex",
@@ -1111,7 +1111,7 @@ export default function CompanySettings() {
             >
               <InfoOutlined sx={{ fontSize: 16 }} />
 
-              <Typography sx={{ fontSize: 12 }}>
+              <Typography sx={{ fontSize: 13 }}>
                 {mode === "create"
                   ? "Creating a new settings record."
                   : "Editing the saved settings."}
@@ -1147,7 +1147,7 @@ export default function CompanySettings() {
             <Alert
               severity="warning"
               icon={<WarningAmberRounded fontSize="inherit" />}
-              sx={{ borderRadius: 2, alignItems: "center" }}
+              sx={{ borderRadius: "10px", alignItems: "center" }}
             >
               {records.length} company settings rows exist. This page shows the
               row with the lowest id, which is the one the rest of the app
@@ -1164,7 +1164,7 @@ export default function CompanySettings() {
           sx={{
             border: "1px dashed",
             borderColor: "#CBD5E1",
-            borderRadius: 3,
+            borderRadius: "14px",
             bgcolor: "#FFFFFF",
             py: { xs: 5, md: 7 },
             px: 3,
@@ -1175,7 +1175,7 @@ export default function CompanySettings() {
             sx={{
               width: 56,
               height: 56,
-              borderRadius: 3,
+              borderRadius: "14px",
               mx: "auto",
               mb: 2,
               display: "flex",
@@ -1219,7 +1219,7 @@ export default function CompanySettings() {
                   border: "1px solid",
                   borderColor: "#E2E8F0",
                   bgcolor: "#F8FAFC",
-                  fontSize: 11.5,
+                  fontSize: 12.5,
                   fontWeight: 600,
                   color: "text.secondary",
                   "& svg": { fontSize: 14, color: "#17365D" },
@@ -1254,7 +1254,7 @@ export default function CompanySettings() {
               sx={{
                 width: 32,
                 height: 32,
-                borderRadius: 2,
+                borderRadius: "10px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

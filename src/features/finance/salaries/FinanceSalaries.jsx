@@ -260,7 +260,7 @@ function FinanceSalaries() {
             startIcon={<Refresh />}
             onClick={loadEmployees}
             disabled={loading}
-            sx={{ textTransform: "none", borderRadius: 2 }}
+            sx={{ textTransform: "none", borderRadius: "10px" }}
           >
             Refresh
           </Button>
@@ -271,14 +271,14 @@ function FinanceSalaries() {
         <Alert
           severity={message.severity}
           onClose={() => setMessage(null)}
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
         >
           {message.text}
         </Alert>
       )}
 
       {forbidden && (
-        <Alert severity="warning" sx={{ mb: 3, borderRadius: 2 }}>
+        <Alert severity="warning" sx={{ mb: 3, borderRadius: "10px" }}>
           Finance is not allowed to read the employee list yet.
         </Alert>
       )}
@@ -289,7 +289,7 @@ function FinanceSalaries() {
           p: 2.5,
           mb: 3,
           border: "1px solid #E2E8F0",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Stack direction="row" sx={{ alignItems: "center", mb: 0.5 }} spacing={1}>
@@ -302,11 +302,11 @@ function FinanceSalaries() {
             size="small"
             color="success"
             variant="outlined"
-            sx={{ height: 20, fontSize: 10 }}
+            sx={{ height: 20, fontSize: 11 }}
           />
         </Stack>
 
-        <Typography sx={{ fontSize: 12, mb: 2 }} color="text.secondary">
+        <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
           For the employee you pick from the list.
         </Typography>
 
@@ -355,7 +355,7 @@ function FinanceSalaries() {
             disabled={salarySaving}
             sx={{
               textTransform: "none",
-              borderRadius: 2,
+              borderRadius: "10px",
               whiteSpace: "nowrap",
               px: 3,
             }}
@@ -397,7 +397,7 @@ function FinanceSalaries() {
           mb: 3,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Stack
@@ -449,7 +449,7 @@ function FinanceSalaries() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           overflow: "hidden",
         }}
       >
@@ -526,7 +526,7 @@ function FinanceSalaries() {
                   <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
                     <Alert
                       severity="error"
-                      sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                      sx={{ mb: 2, textAlign: "left", borderRadius: "10px" }}
                     >
                       {error}
                     </Alert>
@@ -579,7 +579,7 @@ function FinanceSalaries() {
                       onClick={() => openEditDialog(employee)}
                       sx={{
                         textTransform: "none",
-                        borderRadius: 2,
+                        borderRadius: "10px",
                       }}
                     >
                       Edit Salary
@@ -679,7 +679,7 @@ function FinanceSalaries() {
 
           <Alert
             severity="info"
-            sx={{ mt: 2, borderRadius: 2 }}
+            sx={{ mt: 2, borderRadius: "10px" }}
           >
             This saves the new salary for real.
           </Alert>
@@ -705,7 +705,7 @@ function FinanceSalaries() {
             }
             sx={{
               textTransform: "none",
-              borderRadius: 2,
+              borderRadius: "10px",
               bgcolor: "#17365D",
               "&:hover": {
                 bgcolor: "#102A4C",

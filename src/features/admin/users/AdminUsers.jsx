@@ -202,7 +202,7 @@ function UserDialog({
       maxWidth="sm"
       slotProps={{ paper: {
         sx: {
-          borderRadius: 3,
+          borderRadius: "14px",
           p: 0.5,
         },
       } }}
@@ -220,7 +220,7 @@ function UserDialog({
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5, fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 13}}
             >
               {editingUser
                 ? "Update the employee's information."
@@ -332,7 +332,7 @@ function UserDialog({
           variant="contained"
           onClick={handleSubmit}
           sx={{
-            borderRadius: 2,
+            borderRadius: "10px",
             px: 3,
             fontWeight: 700,
             textTransform: "none",
@@ -597,7 +597,7 @@ export default function AdminUsers() {
               onClick={loadMembers}
               disabled={loading}
               sx={{
-                borderRadius: 2,
+                borderRadius: "10px",
                 px: 2,
                 py: 1.1,
                 fontWeight: 700,
@@ -612,7 +612,7 @@ export default function AdminUsers() {
               startIcon={<PersonAddAlt1Outlined />}
               onClick={handleOpenAdd}
               sx={{
-                borderRadius: 2,
+                borderRadius: "10px",
                 px: 2.5,
                 py: 1.1,
                 fontWeight: 700,
@@ -679,7 +679,7 @@ export default function AdminUsers() {
         elevation={0}
         sx={{
           p: { xs: 2, md: 2.5 },
-          borderRadius: 3,
+          borderRadius: "14px",
           border: "1px solid #E8EDF5",
         }}
       >
@@ -697,7 +697,7 @@ export default function AdminUsers() {
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5, fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 13}}
             >
               View and manage all company employees.
             </Typography>
@@ -718,7 +718,7 @@ export default function AdminUsers() {
                 minWidth: { xs: "100%", sm: 210 },
 
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -745,7 +745,7 @@ export default function AdminUsers() {
                 minWidth: 135,
 
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -773,7 +773,7 @@ export default function AdminUsers() {
                 minWidth: 135,
 
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -787,7 +787,7 @@ export default function AdminUsers() {
 
         <Typography
           color="text.secondary"
-          sx={{ mb: 1.5, fontSize: 12}}
+          sx={{ mb: 1.5, fontSize: 13}}
         >
           Showing {filteredUsers.length} of {totalUsers} users
         </Typography>
@@ -807,7 +807,7 @@ export default function AdminUsers() {
                     key={heading}
                     sx={{
                       fontWeight: 700,
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#64748B",
                       borderBottom: "none",
                       py: 1.8,
@@ -891,7 +891,7 @@ export default function AdminUsers() {
                               {user.name}
                             </Typography>
 
-                            <Typography sx={{ fontSize: 11 }}
+                            <Typography sx={{ fontSize: 12 }}
                               color="text.secondary"
                             >
                               {user.email}
@@ -907,15 +907,15 @@ export default function AdminUsers() {
                           color={getRoleColor(user.role)}
                           variant="outlined"
                           sx={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 600,
-                            borderRadius: 1.5,
+                            borderRadius: "8px",
                           }}
                         />
                       </TableCell>
 
                       <TableCell>
-                        <Typography sx={{ fontSize: 12 }}
+                        <Typography sx={{ fontSize: 13 }}
                           color="text.secondary"
                         >
                           {user.department || "Unassigned"}
@@ -932,7 +932,7 @@ export default function AdminUsers() {
                               : "default"
                           }
                           sx={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 600,
                             minWidth: 75,
                           }}
@@ -1056,7 +1056,7 @@ export default function AdminUsers() {
         onClose={() => setAddDialogOpen(false)}
         maxWidth="md"
         fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee
@@ -1141,7 +1141,7 @@ export default function AdminUsers() {
         maxWidth="xs"
         fullWidth
         slotProps={{ paper: {
-          sx: { borderRadius: 3 },
+          sx: { borderRadius: "14px" },
         } }}
       >
         <DialogTitle>
@@ -1181,7 +1181,7 @@ export default function AdminUsers() {
             variant="contained"
             onClick={handleDeleteUser}
             sx={{
-              borderRadius: 2,
+              borderRadius: "10px",
               fontWeight: 700,
               textTransform: "none",
             }}
@@ -1214,7 +1214,7 @@ export default function AdminUsers() {
               open: false,
             }))
           }
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: "10px" }}
         >
           {snackbar.message}
         </Alert>

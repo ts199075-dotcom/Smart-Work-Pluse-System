@@ -274,7 +274,7 @@ function TeamLeaderTeams() {
                 sx={{
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 3,
+                  borderRadius: "14px",
                 }}
               >
                 <CardContent sx={{ p: 2.5 }}>
@@ -305,7 +305,7 @@ function TeamLeaderTeams() {
                           {member.name}
                         </Typography>
 
-                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                        <Typography sx={{ fontSize: 13 }} color="text.secondary">
                           {member.taskCount} task
                           {member.taskCount === 1 ? "" : "s"} · {member.completed}{" "}
                           completed · {member.overdue} overdue
@@ -333,7 +333,7 @@ function TeamLeaderTeams() {
                     variant="determinate"
                     value={member.progress}
                     color={member.progress === 100 ? "success" : "primary"}
-                    sx={{ height: 8, borderRadius: 5, mb: 2 }}
+                    sx={{ height: 8, borderRadius: 999, mb: 2 }}
                   />
 
                   <Divider sx={{ mb: 1.5 }} />
@@ -354,7 +354,7 @@ function TeamLeaderTeams() {
                             {task.title}
                           </Typography>
 
-                          <Typography sx={{ fontSize: 11.5 }} color="text.secondary">
+                          <Typography sx={{ fontSize: 12.5 }} color="text.secondary">
                             {task.projectName} · due {formatDate(task.dueDate)}
                           </Typography>
                         </Box>
@@ -366,7 +366,7 @@ function TeamLeaderTeams() {
                               size="small"
                               color="error"
                               variant="outlined"
-                              sx={{ height: 22, fontSize: 10.5 }}
+                              sx={{ height: 22, fontSize: 11.5 }}
                             />
                           ) : null}
 
@@ -380,10 +380,10 @@ function TeamLeaderTeams() {
                                   ? "info"
                                   : "default"
                             }
-                            sx={{ height: 22, fontSize: 10.5, fontWeight: 600 }}
+                            sx={{ height: 22, fontSize: 11.5, fontWeight: 600 }}
                           />
 
-                          <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                             {task.progress}%
                           </Typography>
                         </Stack>

@@ -89,7 +89,7 @@ const toDateOnly = (value) => {
 
 const panelStyle = {
   border: "1px solid #E8EDF5",
-  borderRadius: 3,
+  borderRadius: "14px",
 };
 
 export default function AdminDisciplinary({
@@ -309,14 +309,14 @@ export default function AdminDisciplinary({
             startIcon={<RestartAlt />}
             onClick={loadDisciplinary}
             disabled={loading}
-            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
           >
             Refresh
           </Button>
         }
       />
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+      <Alert severity="info" sx={{ mb: 3, borderRadius: "10px", alignItems: "center" }}>
         {notice}
       </Alert>
 
@@ -426,7 +426,7 @@ export default function AdminDisciplinary({
               {isCardsTab ? "Attendance Cards" : "Issued Fines"}
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 13}}>
               {isCardsTab
                 ? "Filter by employee, card colour, status or date."
                 : "Filter by employee, fine type, status or date."}
@@ -504,7 +504,7 @@ export default function AdminDisciplinary({
           />
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 13}}>
           {isCardsTab
             ? `Showing ${filteredCards.length} of ${cards.length} cards`
             : `Showing ${filteredFines.length} of ${fines.length} fines`}
@@ -529,7 +529,7 @@ export default function AdminDisciplinary({
                     key={heading}
                     sx={{
                       fontWeight: 700,
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#64748B",
                       borderBottom: "none",
                       py: 1.8,
@@ -605,7 +605,7 @@ export default function AdminDisciplinary({
                           label={card.color || "—"}
                           size="small"
                           sx={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 700,
                             ...cardColorChip(card.color),
                           }}
@@ -613,7 +613,7 @@ export default function AdminDisciplinary({
                       </TableCell>
 
                       <TableCell>
-                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                        <Typography sx={{ fontSize: 13 }} color="text.secondary">
                           {card.source || "—"}
                         </Typography>
                       </TableCell>
@@ -629,12 +629,12 @@ export default function AdminDisciplinary({
                                 ? "success"
                                 : "default"
                           }
-                          sx={{ fontSize: 11, fontWeight: 600 }}
+                          sx={{ fontSize: 12, fontWeight: 600 }}
                         />
                       </TableCell>
 
                       <TableCell>
-                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                        <Typography sx={{ fontSize: 13 }} color="text.secondary">
                           {formatDate(card.date, "—")}
                         </Typography>
                       </TableCell>
@@ -695,13 +695,13 @@ export default function AdminDisciplinary({
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {fineTypeLabel(fine.type)}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12, fontWeight: 700 }} color="#17365D">
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="#17365D">
                         {formatCurrency(fine.amount)}
                       </Typography>
                     </TableCell>
@@ -711,18 +711,18 @@ export default function AdminDisciplinary({
                         label={fine.status || "—"}
                         size="small"
                         color={fine.status === "Paid" ? "success" : "warning"}
-                        sx={{ fontSize: 11, fontWeight: 600, minWidth: 70 }}
+                        sx={{ fontSize: 12, fontWeight: 600, minWidth: 70 }}
                       />
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDate(fine.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDate(fine.dueDate, "—")}
                       </Typography>
                     </TableCell>
@@ -798,7 +798,7 @@ export default function AdminDisciplinary({
         onClose={() => setCancelTarget(null)}
         maxWidth="xs"
         fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Cancel this card?
@@ -840,7 +840,7 @@ export default function AdminDisciplinary({
         <Alert
           severity={snackbar.severity}
           onClose={() => setSnackbar((previous) => ({ ...previous, open: false }))}
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: "10px" }}
         >
           {snackbar.message}
         </Alert>

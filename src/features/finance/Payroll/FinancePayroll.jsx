@@ -418,7 +418,7 @@ function FinancePayroll() {
               startIcon={<Refresh />}
               onClick={loadPayroll}
               disabled={loading}
-              sx={{ textTransform: "none", borderRadius: 2 }}
+              sx={{ textTransform: "none", borderRadius: "10px" }}
             >
               Refresh
             </Button>
@@ -427,7 +427,7 @@ function FinancePayroll() {
               variant="outlined"
               startIcon={<Download />}
               onClick={handleExport}
-              sx={{ textTransform: "none", borderRadius: 2 }}
+              sx={{ textTransform: "none", borderRadius: "10px" }}
             >
               Export CSV
             </Button>
@@ -439,7 +439,7 @@ function FinancePayroll() {
               sx={{
                 bgcolor: "#17365D",
                 textTransform: "none",
-                borderRadius: 2,
+                borderRadius: "10px",
                 px: 2.5,
                 py: 1.2,
                 fontWeight: 700,
@@ -456,7 +456,7 @@ function FinancePayroll() {
         <Alert
           severity={message.severity}
           onClose={() => setMessage(null)}
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
         >
           {message.text}
         </Alert>
@@ -465,7 +465,7 @@ function FinancePayroll() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
           action={
             <Button
               size="small"
@@ -481,7 +481,7 @@ function FinancePayroll() {
         </Alert>
       )}
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
+      <Alert severity="info" sx={{ mb: 3, borderRadius: "10px" }}>
         Generating a month pulls in approved overtime, rewards not yet in a
         payroll and unpaid fines for that month, then moves each payslip Draft
         → Pending approval → Approved → Paid.
@@ -556,7 +556,7 @@ function FinancePayroll() {
           mb: 3,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Box sx={{ mb: 2 }}>
@@ -650,7 +650,7 @@ function FinancePayroll() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           overflow: "hidden",
         }}
       >
@@ -685,7 +685,7 @@ function FinancePayroll() {
                 <Chip
                   size="small"
                   label={`${summary.totalEmployees ?? 0} employees`}
-                  sx={{ height: 24, fontWeight: 700, borderRadius: 1.5 }}
+                  sx={{ height: 24, fontWeight: 700, borderRadius: "8px" }}
                 />
                 <Chip
                   size="small"
@@ -693,7 +693,7 @@ function FinancePayroll() {
                   sx={{
                     height: 24,
                     fontWeight: 700,
-                    borderRadius: 1.5,
+                    borderRadius: "8px",
                     color: "#1D4ED8",
                     bgcolor: "#DBEAFE",
                   }}

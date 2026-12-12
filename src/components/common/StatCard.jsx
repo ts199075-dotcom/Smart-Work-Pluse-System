@@ -1,10 +1,14 @@
-import { Avatar, Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, LinearProgress, Paper, Stack, Typography } from "@mui/material";
+import { brand, surface, text, tone as toneTokens } from "../../theme/tokens";
 
 /**
- * Shared KPI / summary card used across Admin, HR, Member, and Team Leader.
- * Accepts aliases so existing call sites can migrate with minimal changes:
+ * Shared KPI tile used across Admin, HR, Member, Team Leader and Finance.
+ * Aliases kept so existing call sites migrate with no changes:
  * - subtitle | description
  * - bgColor | bg | background
+ *
+ * The tile shows a small label, the number, an optional caption and an
+ * optional progress bar, which is how the design system draws a metric.
  */
 function StatCard({
   title,
@@ -12,69 +16,79 @@ function StatCard({
   subtitle,
   description,
   icon,
-  color = "#2563EB",
+  color = brand.blue,
   bgColor,
   bg,
   background,
+  progress,
+  progressColor,
+  tone,
   iconPosition = "end",
-  hover = true,
+  hover = false,
   sx = {},
 }) {
   const resolvedSubtitle = subtitle ?? description ?? "";
-  const resolvedBg = bgColor || bg || background || "#EFF6FF";
+  const resolvedBg = bgColor || bg || background || brand.blueTint;
   const isStart = iconPosition === "start";
+  const toneColors = toneTokens[tone] || null;
 
-  const iconNode = (
-    <Avatar
-      variant="rounded"
+  const iconNode = icon ? (
+    <Box
       sx={{
-        bgcolor: resolvedBg,
-        color,
-        width: isStart ? 42 : 48,
-        height: isStart ? 42 : 48,
-        borderRadius: isStart ? 1.5 : 2.5,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: isStart ? 36 : 30,
+        height: isStart ? 36 : 30,
+        borderRadius: "10px",
+        backgroundColor: resolvedBg,
+        color: toneColors?.fg || color,
         flexShrink: 0,
+        "& svg": { fontSize: isStart ? 20 : 17 },
       }}
     >
       {icon}
-    </Avatar>
-  );
+    </Box>
+  ) : null;
+
+  const hasProgress = progress !== undefined && progress !== null;
 
   return (
     <Paper
       elevation={0}
       sx={{
-        p: 2.5,
-        borderRadius: 3,
-        border: "1px solid",
-        borderColor: "divider",
+        p: "20px",
+        borderRadius: "14px",
+        border: `1px solid ${surface.border}`,
+        backgroundColor: surface.card,
         height: "100%",
         minWidth: 0,
-        transition: hover ? "all 0.25s ease" : undefined,
+        transition: hover ? "border-color 0.2s ease" : undefined,
         ...(hover
-          ? {
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "0 10px 25px rgba(15,23,42,0.07)",
-              },
-            }
+          ? { "&:hover": { borderColor: surface.borderControl } }
           : {}),
         ...sx,
       }}
     >
       <Stack
         direction="row"
-        spacing={isStart ? 1.5 : 0}
         sx={{
-          justifyContent: isStart ? "flex-start" : "space-between",
-          alignItems: "center",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 1.5,
+          height: "100%",
         }}
       >
         {isStart && iconNode}
 
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography
-            color="text.secondary" sx={{ fontSize: isStart ? 12 : 13, fontWeight: isStart ? 400 : 600 }}
+            sx={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: text.secondary,
+              lineHeight: 1.4,
+            }}
           >
             {title}
           </Typography>
@@ -82,17 +96,41 @@ function StatCard({
           {/* The KPI value is not a heading: the page title is. */}
           <Typography
             component="p"
-            variant="h4"
-            color={isStart ? "text.primary" : "#17365D"}
-            sx={{ mt: isStart ? 0 : 1, fontWeight: isStart ? 700 : 800}}
+            sx={{
+              mt: 0.75,
+              fontSize: 24,
+              fontWeight: 700,
+              lineHeight: 1.2,
+              color: brand.navy,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
           >
             {value}
           </Typography>
 
+          {hasProgress ? (
+            <LinearProgress
+              variant="determinate"
+              value={Math.max(0, Math.min(100, Number(progress) || 0))}
+              sx={{
+                mt: 1.25,
+                mb: 0.25,
+                "& .MuiLinearProgress-bar": {
+                  backgroundColor: progressColor || brand.blue,
+                },
+              }}
+            />
+          ) : null}
+
           {resolvedSubtitle ? (
             <Typography
-              color="text.secondary"
-              sx={{ mt: isStart ? 0 : 0.8, fontSize: 11}}
+              sx={{
+                mt: hasProgress ? 0.75 : 1,
+                fontSize: 13,
+                color: text.secondary,
+                lineHeight: 1.4,
+              }}
             >
               {resolvedSubtitle}
             </Typography>

@@ -201,7 +201,7 @@ function FinanceDashboard() {
       {finesError && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
           action={
             <Button
               color="inherit"
@@ -258,7 +258,7 @@ function FinanceDashboard() {
           sx={{
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 3,
+            borderRadius: "14px",
             minWidth: 0,
           }}
         >
@@ -303,7 +303,7 @@ function FinanceDashboard() {
                   key={module.path}
                   variant="outlined"
                   sx={{
-                    borderRadius: 2.5,
+                    borderRadius: "12px",
                     borderColor: "divider",
                     transition: "all 0.2s ease",
                     "&:hover": {
@@ -329,7 +329,7 @@ function FinanceDashboard() {
                         sx={{
                           width: 44,
                           height: 44,
-                          borderRadius: 2,
+                          borderRadius: "10px",
                           bgcolor: module.background,
                           color: module.color,
                           display: "flex",
@@ -394,7 +394,7 @@ function FinanceDashboard() {
           sx={{
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 3,
+            borderRadius: "14px",
             minWidth: 0,
           }}
         >
@@ -415,7 +415,7 @@ function FinanceDashboard() {
                 sx={{
                   width: 44,
                   height: 44,
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   bgcolor: "#FDF2F8",
                   color: "#DB2777",
                   display: "flex",
@@ -447,7 +447,7 @@ function FinanceDashboard() {
               sx={{
                 mt: 3,
                 p: 2.5,
-                borderRadius: 2.5,
+                borderRadius: "12px",
                 bgcolor: "#F8FAFC",
                 border: "1px solid",
                 borderColor: "#E2E8F0",
@@ -480,7 +480,7 @@ function FinanceDashboard() {
               sx={{
                 mt: 3,
                 py: 1.2,
-                borderRadius: 2,
+                borderRadius: "10px",
                 textTransform: "none",
                 fontWeight: 700,
                 bgcolor: "#17365D",
@@ -495,7 +495,7 @@ function FinanceDashboard() {
         </Card>
       </Box>
 
-      <Card elevation={0} sx={{ p: 2.5, borderRadius: 3, mt: 3 }}>
+      <Card elevation={0} sx={{ p: 2.5, borderRadius: "14px", mt: 3 }}>
         <Stack
           direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
           spacing={2}
@@ -511,7 +511,7 @@ function FinanceDashboard() {
               label="Read only"
               size="small"
               variant="outlined"
-              sx={{ height: 20, fontSize: 10 }}
+              sx={{ height: 20, fontSize: 11 }}
             />
           </Stack>
         </Stack>
@@ -521,11 +521,11 @@ function FinanceDashboard() {
             <CircularProgress size={24} />
           </Box>
         ) : projectsError ? (
-          <Alert severity="error" sx={{ borderRadius: 2 }}>
+          <Alert severity="error" sx={{ borderRadius: "10px" }}>
             {projectsError}
           </Alert>
         ) : projects.length === 0 ? (
-          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             No projects have been created yet.
           </Typography>
         ) : (
@@ -541,7 +541,7 @@ function FinanceDashboard() {
                   p: 1.5,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   alignItems: { xs: "flex-start", sm: "center" },
                   justifyContent: "space-between",
                   cursor: "pointer",
@@ -553,7 +553,7 @@ function FinanceDashboard() {
                     {project.name}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 11 }} color="text.secondary" noWrap>
+                  <Typography sx={{ fontSize: 12 }} color="text.secondary" noWrap>
                     {project.leaderName || "No team leader"}
                   </Typography>
                 </Box>
@@ -561,10 +561,10 @@ function FinanceDashboard() {
                 <Chip
                   label={project.status || "Unknown"}
                   size="small"
-                  sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
+                  sx={{ height: 22, fontSize: 11, fontWeight: 600 }}
                 />
 
-                <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                <Typography sx={{ fontSize: 12 }} color="text.secondary">
                   {formatDate(project.startDate, "—")} →{" "}
                   {formatDate(project.expectedEndDate, "—")}
                 </Typography>
@@ -572,7 +572,7 @@ function FinanceDashboard() {
             ))}
 
             {projects.length > 6 && (
-              <Typography sx={{ fontSize: 10 }} color="text.secondary">
+              <Typography sx={{ fontSize: 11 }} color="text.secondary">
                 Showing 6 of {projects.length} projects.
               </Typography>
             )}

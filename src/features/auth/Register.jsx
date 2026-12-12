@@ -56,7 +56,7 @@ const Register = () => {
           elevation={0}
           sx={{
             p: { xs: 3, sm: 4, md: 5 },
-            borderRadius: 3,
+            borderRadius: "14px",
             border: "1px solid #E2E8F0",
             boxShadow: "0 12px 40px rgba(23, 54, 93, 0.07)",
           }}
@@ -73,7 +73,7 @@ const Register = () => {
               sx={{
                 width: 56,
                 height: 56,
-                borderRadius: 2,
+                borderRadius: "10px",
                 backgroundColor: "#17365D",
               }}
             >

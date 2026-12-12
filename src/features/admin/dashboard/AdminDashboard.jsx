@@ -116,7 +116,7 @@ function ChartCard({
       elevation={0}
       sx={{
         p: { xs: 2, md: 2.5 },
-        borderRadius: 3,
+        borderRadius: "14px",
         border: "1px solid #E8EDF5",
         height: "100%",
         minWidth: 0,
@@ -141,7 +141,7 @@ function ChartCard({
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.5, fontSize: 12}}
+            sx={{ mt: 0.5, fontSize: 13}}
           >
             {subtitle}
           </Typography>
@@ -193,7 +193,7 @@ function ProjectRow({ project }) {
           spacing={0.5}
           sx={{ mt: 0.5, alignItems: "center"}}
         >
-          <Typography sx={{ fontSize: 10 }}
+          <Typography sx={{ fontSize: 11 }}
             color="text.secondary"
             noWrap
           >
@@ -216,7 +216,7 @@ function ProjectRow({ project }) {
       </Box>
 
       <Box sx={{ width: "20%", pr: 1 }}>
-        <Typography sx={{ fontSize: 12 }}
+        <Typography sx={{ fontSize: 13 }}
           color="text.secondary"
           noWrap
         >
@@ -225,7 +225,7 @@ function ProjectRow({ project }) {
       </Box>
 
       <Box sx={{ width: "15%" }}>
-        <Typography sx={{ fontSize: 12 }}
+        <Typography sx={{ fontSize: 13 }}
           color="text.secondary"
         >
           {project.memberCount ?? "—"}
@@ -238,9 +238,9 @@ function ProjectRow({ project }) {
           size="small"
           color={getStatusColor(project.status)}
           sx={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 600,
-            borderRadius: 1.5,
+            borderRadius: "8px",
           }}
         />
       </Box>
@@ -257,12 +257,12 @@ function ProjectRow({ project }) {
             sx={{
               flex: 1,
               height: 7,
-              borderRadius: 5,
+              borderRadius: 999,
               bgcolor: "#E9EEF5",
             }}
           />
 
-          <Typography sx={{ fontSize: 11, fontWeight: 700 }}
+          <Typography sx={{ fontSize: 12, fontWeight: 700 }}
           >
             {progress}%
           </Typography>
@@ -537,7 +537,7 @@ export default function AdminDashboard() {
       >
         <Box>
           <Typography
-            variant="h4"
+            variant="h3"
             color="#17365D"
             sx={{
               fontSize: { xs: 24, md: 30 },
@@ -563,7 +563,7 @@ export default function AdminDashboard() {
             variant="outlined"
             sx={{
               fontWeight: 700,
-              borderRadius: 2,
+              borderRadius: "10px",
               px: 0.5,
             }}
           />
@@ -573,7 +573,7 @@ export default function AdminDashboard() {
             startIcon={<RestartAlt />}
             onClick={loadDashboard}
             disabled={loading}
-            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
           >
             Refresh
           </Button>
@@ -583,7 +583,7 @@ export default function AdminDashboard() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          sx={{ mb: 3, borderRadius: "10px", alignItems: "center" }}
           action={
             <Button
               color="inherit"
@@ -707,9 +707,9 @@ export default function AdminDashboard() {
 
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF5",
-                    fontSize: 12,
+                    fontSize: 13,
                   }}
                 />
 
@@ -717,7 +717,7 @@ export default function AdminDashboard() {
                   verticalAlign="bottom"
                   height={35}
                   iconType="circle"
-                  wrapperStyle={{ fontSize: 11 }}
+                  wrapperStyle={{ fontSize: 12 }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -743,7 +743,7 @@ export default function AdminDashboard() {
                   {totalProjects}
                 </Typography>
 
-                <Typography sx={{ fontSize: 10, fontWeight: 600 }}
+                <Typography sx={{ fontSize: 11, fontWeight: 600 }}
                   color="text.secondary"
                 >
                   Projects
@@ -780,7 +780,7 @@ export default function AdminDashboard() {
                 <XAxis
                   dataKey="name"
                   tick={{
-                    fontSize: 10,
+                    fontSize: 11,
                     fill: "#64748B",
                   }}
                   axisLine={false}
@@ -791,7 +791,7 @@ export default function AdminDashboard() {
                 <YAxis
                   allowDecimals={false}
                   tick={{
-                    fontSize: 11,
+                    fontSize: 12,
                     fill: "#64748B",
                   }}
                   axisLine={false}
@@ -800,9 +800,9 @@ export default function AdminDashboard() {
 
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF5",
-                    fontSize: 12,
+                    fontSize: 13,
                   }}
                 />
 
@@ -850,7 +850,7 @@ export default function AdminDashboard() {
               color="success"
               variant="outlined"
               sx={{
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 600,
               }}
             />
@@ -880,7 +880,7 @@ export default function AdminDashboard() {
                 <XAxis
                   type="number"
                   allowDecimals={false}
-                  tick={{ fontSize: 10 }}
+                  tick={{ fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -890,7 +890,7 @@ export default function AdminDashboard() {
                   dataKey="name"
                   width={100}
                   tick={{
-                    fontSize: 11,
+                    fontSize: 12,
                     fill: "#64748B",
                   }}
                   axisLine={false}
@@ -899,9 +899,9 @@ export default function AdminDashboard() {
 
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF5",
-                    fontSize: 12,
+                    fontSize: 13,
                   }}
                 />
 
@@ -939,7 +939,7 @@ export default function AdminDashboard() {
                 size="small"
                 sx={{
                   fontWeight: 600,
-                  fontSize: 10,
+                  fontSize: 11,
                 }}
               />
             ) : null
@@ -957,7 +957,7 @@ export default function AdminDashboard() {
 
               "&::-webkit-scrollbar-thumb": {
                 bgcolor: "#CBD5E1",
-                borderRadius: 5,
+                borderRadius: 999,
               },
             }}
           >
@@ -1016,11 +1016,11 @@ export default function AdminDashboard() {
                           }
                           sx={{
                             height: 9,
-                            borderRadius: 5,
+                            borderRadius: 999,
                             bgcolor: "#E9EEF5",
 
                             "& .MuiLinearProgress-bar": {
-                              borderRadius: 5,
+                              borderRadius: 999,
                             },
                           }}
                         />
@@ -1028,7 +1028,7 @@ export default function AdminDashboard() {
                         {overdue && (
                           <Typography
                             color="error.main"
-                            sx={{ mt: 0.5, fontSize: 10}}
+                            sx={{ mt: 0.5, fontSize: 11}}
                           >
                             Deadline has passed
                           </Typography>
@@ -1049,7 +1049,7 @@ export default function AdminDashboard() {
         elevation={0}
         sx={{
           p: { xs: 2, md: 2.5 },
-          borderRadius: 3,
+          borderRadius: "14px",
           border: "1px solid #E8EDF5",
           mb: 3,
         }}
@@ -1068,7 +1068,7 @@ export default function AdminDashboard() {
 
             <Typography
               color="text.secondary"
-              sx={{ mt: 0.5, fontSize: 12}}
+              sx={{ mt: 0.5, fontSize: 13}}
             >
               Track and monitor projects across the company.
             </Typography>
@@ -1089,7 +1089,7 @@ export default function AdminDashboard() {
                 minWidth: { xs: "100%", sm: 220 },
 
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -1116,7 +1116,7 @@ export default function AdminDashboard() {
                 minWidth: { xs: "100%", sm: 145 },
 
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -1144,7 +1144,7 @@ export default function AdminDashboard() {
           direction="row"
           sx={{ mb: 1.5, justifyContent: "space-between", alignItems: "center"}}
         >
-          <Typography sx={{ fontSize: 12 }}
+          <Typography sx={{ fontSize: 13 }}
             color="text.secondary"
           >
             Showing {filteredProjects.length} of{" "}
@@ -1157,7 +1157,7 @@ export default function AdminDashboard() {
               label={`${overdueProjects} overdue`}
               color="error"
               size="small"
-              sx={{ fontSize: 10 }}
+              sx={{ fontSize: 11 }}
             />
           )}
         </Stack>
@@ -1171,7 +1171,7 @@ export default function AdminDashboard() {
                   py: 1.5,
                   px: 1,
                   bgcolor: "#F8FAFC",
-                  borderRadius: 2,
+                  borderRadius: "10px",
                 }}
               >
                 {[
@@ -1192,7 +1192,7 @@ export default function AdminDashboard() {
                         "18%",
                         "20%",
                       ][index],
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 700
                     }}
                   >
@@ -1232,7 +1232,7 @@ export default function AdminDashboard() {
           elevation={0}
           sx={{
             p: 2.5,
-            borderRadius: 3,
+            borderRadius: "14px",
             border: "1px solid #E8EDF5",
           }}
         >
@@ -1248,7 +1248,7 @@ export default function AdminDashboard() {
 
               <Typography
                 color="text.secondary"
-                sx={{ mt: 0.5, fontSize: 12}}
+                sx={{ mt: 0.5, fontSize: 13}}
               >
                 Latest updates from company projects.
               </Typography>
@@ -1293,7 +1293,7 @@ export default function AdminDashboard() {
 
                     <Typography
                       color="text.secondary"
-                      sx={{ mt: 0.3, fontSize: 12}}
+                      sx={{ mt: 0.3, fontSize: 13}}
                     >
                       {activity.userName} ·{" "}
                       {activity.projectName}
@@ -1311,7 +1311,7 @@ export default function AdminDashboard() {
                         }}
                       />
 
-                      <Typography sx={{ fontSize: 11 }}
+                      <Typography sx={{ fontSize: 12 }}
                         color="text.disabled"
                       >
                         {formatDate(activity.date)}
@@ -1330,7 +1330,7 @@ export default function AdminDashboard() {
           elevation={0}
           sx={{
             p: 2.5,
-            borderRadius: 3,
+            borderRadius: "14px",
             border: "1px solid #E8EDF5",
           }}
         >
@@ -1342,7 +1342,7 @@ export default function AdminDashboard() {
 
           <Typography
             color="text.secondary"
-            sx={{ mt: 0.5, fontSize: 12}}
+            sx={{ mt: 0.5, fontSize: 13}}
           >
             Current workforce and project summary.
           </Typography>

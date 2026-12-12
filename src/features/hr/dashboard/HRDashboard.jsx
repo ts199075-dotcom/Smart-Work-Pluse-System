@@ -38,6 +38,8 @@ import {
 import PageHeader from "../../../components/common/PageHeader";
 import DetailsDialog from "../../../components/common/DetailsDialog";
 import EmployeeCreateForm from "../../../components/common/EmployeeCreateForm";
+import { getCardColor, getCardStatusLabel } from "../../../utils/cardStyles";
+import StatusPill from "../../../components/common/StatusPill";
 import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import StatCard from "../../../components/common/StatCard";
 import hrService from "../../../services/hrService";
@@ -47,7 +49,7 @@ import { mapAttendanceRecord } from "../../admin/adminMappers";
 
 const panelStyle = {
   border: "1px solid #E8EDF5",
-  borderRadius: 3,
+  borderRadius: "14px",
 };
 
 const getToday = () => {
@@ -188,7 +190,7 @@ export default function HRDashboard() {
               startIcon={<RestartAlt />}
               onClick={loadDashboard}
               disabled={loading}
-              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+              sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
             >
               Refresh
             </Button>
@@ -197,7 +199,7 @@ export default function HRDashboard() {
               variant="contained"
               startIcon={<PersonAddAltOutlined />}
               onClick={() => setAddDialogOpen(true)}
-              sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+              sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
             >
               Add Employee
             </Button>
@@ -208,7 +210,7 @@ export default function HRDashboard() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
           action={
             <Button
               color="inherit"
@@ -286,7 +288,7 @@ export default function HRDashboard() {
               Latest Attendance
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 13}}>
               The most recent attendance records.
             </Typography>
           </Box>
@@ -321,7 +323,7 @@ export default function HRDashboard() {
                       key={heading}
                       sx={{
                         fontWeight: 700,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: "#64748B",
                         borderBottom: "none",
                         py: 1.8,
@@ -362,19 +364,19 @@ export default function HRDashboard() {
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDate(record.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {record.checkIn}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {record.checkOut}
                       </Typography>
                     </TableCell>
@@ -384,7 +386,7 @@ export default function HRDashboard() {
                         label={record.statusLabel}
                         size="small"
                         color={statusColor(record.statusLabel)}
-                        sx={{ fontSize: 11, fontWeight: 600, minWidth: 78 }}
+                        sx={{ fontSize: 12, fontWeight: 600, minWidth: 78 }}
                       />
                     </TableCell>
                   </TableRow>
@@ -414,7 +416,7 @@ export default function HRDashboard() {
               Employee Cards
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12 }}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 13 }}>
               The cards issued to employees.
             </Typography>
           </Box>
@@ -438,7 +440,7 @@ export default function HRDashboard() {
                       key={`card-heading-${position}`}
                       sx={{
                         fontWeight: 700,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: "#64748B",
                         borderBottom: "none",
                         py: 1.8,
@@ -473,37 +475,31 @@ export default function HRDashboard() {
 
                     <TableCell>
                       <Chip
-                        label={card.color || "—"}
+                        label={`${getCardColor(card.color).label} card`}
                         size="small"
-                        sx={{ fontSize: 11, fontWeight: 600 }}
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: getCardColor(card.color).color,
+                          backgroundColor: getCardColor(card.color).bg,
+                        }}
                       />
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {card.source || "—"}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDate(card.issuedAt, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Chip
-                        label={card.status || "—"}
-                        size="small"
-                        color={
-                          card.status === "Active"
-                            ? "warning"
-                            : card.status === "Settled"
-                              ? "success"
-                              : "default"
-                        }
-                        sx={{ fontSize: 11, fontWeight: 600 }}
-                      />
+                      <StatusPill status={getCardStatusLabel(card.status)} />
                     </TableCell>
 
                     <TableCell align="right">
@@ -547,7 +543,7 @@ export default function HRDashboard() {
           cardDetails
             ? [
                 { label: "Employee", value: cardDetails.userName },
-                { label: "Colour", value: cardDetails.color },
+                { label: "Colour", value: getCardColor(cardDetails.color).label },
                 { label: "Source", value: cardDetails.source },
                 { label: "Status", value: cardDetails.status },
                 { label: "Issued", value: formatDate(cardDetails.issuedAt, "—") },
@@ -562,7 +558,7 @@ export default function HRDashboard() {
         onClose={() => setAddDialogOpen(false)}
         maxWidth="md"
         fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Add Employee

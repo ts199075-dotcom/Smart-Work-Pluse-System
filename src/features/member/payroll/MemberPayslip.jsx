@@ -353,7 +353,7 @@ function MemberPayslip() {
           Salary Overview · {getMonthLabel(selectedMonth)}
         </Typography>
 
-        <Typography sx={{ fontSize: 12 }} color="text.secondary">
+        <Typography sx={{ fontSize: 13 }} color="text.secondary">
           {fullName}
         </Typography>
       </Box>
@@ -387,7 +387,7 @@ function MemberPayslip() {
               {hasPayroll ? formatAmount(effectiveNetSalary) : "Not available"}
             </Typography>
 
-            <Typography sx={{ fontSize: 11, mt: 1 }}
+            <Typography sx={{ fontSize: 12, mt: 1 }}
               color="rgba(255,255,255,0.7)"
             >
               {hasPayroll
@@ -462,7 +462,7 @@ function MemberPayslip() {
             )}
           </Stack>
 
-          <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.5 }}
+          <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 0.5 }}
             color="text.secondary"
           >
             EARNINGS
@@ -495,7 +495,7 @@ function MemberPayslip() {
 
           <Divider sx={{ my: 2 }} />
 
-          <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.5 }}
+          <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 0.5 }}
             color="text.secondary"
           >
             OTHER PAYMENTS
@@ -509,7 +509,7 @@ function MemberPayslip() {
 
           <Divider sx={{ my: 2 }} />
 
-          <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.5 }}
+          <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 0.5 }}
             color="text.secondary"
           >
             DEDUCTIONS
@@ -541,7 +541,7 @@ function MemberPayslip() {
             severity="info"
             sx={{
               mt: 2,
-              fontSize: 12,
+              fontSize: 13,
               "& .MuiAlert-message": {
                 lineHeight: 1.7,
               },
@@ -573,7 +573,7 @@ function MemberPayslip() {
             sx={{
               display: "flex",
               height: 12,
-              borderRadius: 10,
+              borderRadius: "10px",
               overflow: "hidden",
               bgcolor: "#E2E8F0",
             }}
@@ -622,7 +622,7 @@ function MemberPayslip() {
                   }}
                 />
 
-                <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                <Typography sx={{ fontSize: 12 }} color="text.secondary">
                   {item.label}
                 </Typography>
               </Box>
@@ -648,13 +648,13 @@ function MemberPayslip() {
                 }}
               >
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {payrollOvertimeCount === 1
                       ? "1 approved session"
                       : `${payrollOvertimeCount} approved sessions`}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 11, mt: 0.5 }}
+                  <Typography sx={{ fontSize: 12, mt: 0.5 }}
                     color="text.secondary"
                   >
                     Included when this payslip was generated.
@@ -662,7 +662,7 @@ function MemberPayslip() {
                 </Box>
 
                 <Typography
-                  sx={{ whiteSpace: "nowrap", fontSize: 12, fontWeight: 600}}
+                  sx={{ whiteSpace: "nowrap", fontSize: 13, fontWeight: 600}}
                 >
                   {formatAmount(effectiveOvertime)}
                 </Typography>
@@ -681,7 +681,7 @@ function MemberPayslip() {
                   No overtime in this payslip
                 </Typography>
 
-                <Typography sx={{ fontSize: 11, mt: 0.75 }}
+                <Typography sx={{ fontSize: 12, mt: 0.75 }}
                   color="text.secondary"
                 >
                   This payslip was generated with no approved overtime.
@@ -704,12 +704,12 @@ function MemberPayslip() {
                 }}
               >
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {formatDate(item.startedAt)} ·{" "}
                     {item.projectName || "Project"}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 11, mt: 0.5 }}
+                  <Typography sx={{ fontSize: 12, mt: 0.5 }}
                     color="text.secondary"
                   >
                     {formatDuration(item.durationMinutes)}
@@ -717,7 +717,7 @@ function MemberPayslip() {
                 </Box>
 
                 <Typography
-                  sx={{ whiteSpace: "nowrap", fontSize: 12, fontWeight: 600}}
+                  sx={{ whiteSpace: "nowrap", fontSize: 13, fontWeight: 600}}
                 >
                   {formatAmount(item.amount)}
                 </Typography>
@@ -737,7 +737,7 @@ function MemberPayslip() {
                 No approved overtime
               </Typography>
 
-              <Typography sx={{ fontSize: 11, mt: 0.75 }}
+              <Typography sx={{ fontSize: 12, mt: 0.75 }}
                 color="text.secondary"
               >
                 No approved overtime sessions were found for this month.
@@ -746,7 +746,7 @@ function MemberPayslip() {
           )}
 
           {!hasPayroll && (
-            <Typography sx={{ fontSize: 11, mt: 2, lineHeight: 1.7 }}
+            <Typography sx={{ fontSize: 12, mt: 2, lineHeight: 1.7 }}
               color="text.secondary"
             >
               Only approved overtime sessions are included. Pending and
@@ -758,7 +758,7 @@ function MemberPayslip() {
 
       <Box sx={{ mt: 2.5, p: 2, borderRadius: "10px", bgcolor: "#EFF6FF" }}
       >
-        <Typography sx={{ fontSize: 11 }} color="#1D4ED8">
+        <Typography sx={{ fontSize: 12 }} color="#1D4ED8">
           {hasPayroll
             ? "This is the payslip Finance generated for the month you picked. Its status shows whether it is still a draft, waiting for approval, approved or paid."
             : "No payslip has been generated for this month, so the figures above are your basic salary plus approved overtime. Finance generates the official payslip each month."}

@@ -202,7 +202,7 @@ export default function AdminProjects() {
       >
         <Box>
           <Typography
-            variant="h4"
+            variant="h3"
             color="#17365D"
             sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 800}}
           >
@@ -223,7 +223,7 @@ export default function AdminProjects() {
             label="Company-wide View"
             color="primary"
             variant="outlined"
-            sx={{ fontWeight: 700, borderRadius: 2 }}
+            sx={{ fontWeight: 700, borderRadius: "10px" }}
           />
 
           <Button
@@ -231,7 +231,7 @@ export default function AdminProjects() {
             startIcon={<RestartAlt />}
             onClick={loadProjects}
             disabled={loading}
-            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
           >
             Refresh
           </Button>
@@ -241,7 +241,7 @@ export default function AdminProjects() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          sx={{ mb: 3, borderRadius: "10px", alignItems: "center" }}
           action={
             <Button
               color="inherit"
@@ -312,7 +312,7 @@ export default function AdminProjects() {
         elevation={0}
         sx={{
           p: 2.5,
-          borderRadius: 3,
+          borderRadius: "14px",
           border: "1px solid #E8EDF5",
           mb: 3,
         }}
@@ -327,7 +327,7 @@ export default function AdminProjects() {
               Overall Project Progress
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.4, fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.4, fontSize: 13}}>
               Average completion across all company projects.
             </Typography>
           </Box>
@@ -342,10 +342,10 @@ export default function AdminProjects() {
           value={averageProgress}
           sx={{
             height: 10,
-            borderRadius: 5,
+            borderRadius: 999,
             bgcolor: "#E2E8F0",
             "& .MuiLinearProgress-bar": {
-              borderRadius: 5,
+              borderRadius: 999,
               bgcolor: "#2563EB",
             },
           }}
@@ -356,7 +356,7 @@ export default function AdminProjects() {
         elevation={0}
         sx={{
           p: { xs: 2, md: 2.5 },
-          borderRadius: 3,
+          borderRadius: "14px",
           border: "1px solid #E8EDF5",
         }}
       >
@@ -370,7 +370,7 @@ export default function AdminProjects() {
               All Projects
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.5, fontSize: 13}}>
               Track project ownership, progress, and deadlines.
             </Typography>
           </Box>
@@ -384,7 +384,7 @@ export default function AdminProjects() {
               sx={{
                 minWidth: { xs: "100%", sm: 240 },
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -405,7 +405,7 @@ export default function AdminProjects() {
               sx={{
                 minWidth: 150,
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   fontSize: 13,
                 },
               }}
@@ -419,7 +419,7 @@ export default function AdminProjects() {
           </Stack>
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 13}}>
           Showing {filteredProjects.length} of {totalProjects} projects
         </Typography>
 
@@ -440,7 +440,7 @@ export default function AdminProjects() {
                     key={heading}
                     sx={{
                       fontWeight: 700,
-                      fontSize: 12,
+                      fontSize: 13,
                       color: "#64748B",
                       borderBottom: "none",
                       py: 1.8,
@@ -517,7 +517,7 @@ export default function AdminProjects() {
                                 overflow: "hidden",
                                 textOverflow: "ellipsis",
                                 whiteSpace: "nowrap",
-                                fontSize: 11
+                                fontSize: 12
                               }}
                             >
                               {project.description || "No description"}
@@ -534,14 +534,14 @@ export default function AdminProjects() {
                               height: 30,
                               bgcolor: "#F1F5F9",
                               color: "#475569",
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: 700,
                             }}
                           >
                             {project.leaderName.charAt(0).toUpperCase()}
                           </Avatar>
 
-                          <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                             {project.leaderName}
                           </Typography>
                         </Stack>
@@ -554,7 +554,7 @@ export default function AdminProjects() {
                             sx={{ color: "#64748B" }}
                           />
 
-                          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                          <Typography sx={{ fontSize: 13 }} color="text.secondary">
                             {project.memberCount === null
                               ? "—"
                               : `${project.memberCount} Members`}
@@ -564,11 +564,11 @@ export default function AdminProjects() {
 
                       <TableCell>
                         <Stack spacing={0.4}>
-                          <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                             {project.completedTasks} / {project.tasks.length}
                           </Typography>
 
-                          <Typography sx={{ fontSize: 10 }} color="text.secondary">
+                          <Typography sx={{ fontSize: 11 }} color="text.secondary">
                             Completed
                           </Typography>
                         </Stack>
@@ -576,7 +576,7 @@ export default function AdminProjects() {
 
                       <TableCell sx={{ minWidth: 150 }}>
                         <Stack spacing={0.7}>
-                          <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                             {project.progress}%
                           </Typography>
 
@@ -585,10 +585,10 @@ export default function AdminProjects() {
                             value={project.progress}
                             sx={{
                               height: 7,
-                              borderRadius: 5,
+                              borderRadius: 999,
                               bgcolor: "#E2E8F0",
                               "& .MuiLinearProgress-bar": {
-                                borderRadius: 5,
+                                borderRadius: 999,
                                 bgcolor:
                                   project.progress === 100
                                     ? "#16A34A"
@@ -606,11 +606,11 @@ export default function AdminProjects() {
                             color={status.color}
                             size="small"
                             variant="outlined"
-                            sx={{ fontSize: 10, fontWeight: 700 }}
+                            sx={{ fontSize: 11, fontWeight: 700 }}
                           />
 
                           {project.overdue && (
-                            <Typography sx={{ fontSize: 10, fontWeight: 700 }}
+                            <Typography sx={{ fontSize: 11, fontWeight: 700 }}
                               color="error.main"
                             >
                               Overdue
@@ -628,7 +628,7 @@ export default function AdminProjects() {
                             }}
                           />
 
-                          <Typography sx={{ fontSize: 12, fontWeight: project.overdue ? 700 : 500 }}
+                          <Typography sx={{ fontSize: 13, fontWeight: project.overdue ? 700 : 500 }}
                             color={
                               project.overdue
                                 ? "error.main"
@@ -669,7 +669,7 @@ export default function AdminProjects() {
       >
         <AssignmentOutlined sx={{ fontSize: 16, color: "#94A3B8" }} />
 
-        <Typography sx={{ fontSize: 11 }} color="text.secondary">
+        <Typography sx={{ fontSize: 12 }} color="text.secondary">
           Project information is displayed for monitoring purposes.
           Project management remains under the Team Leader's responsibility.
         </Typography>

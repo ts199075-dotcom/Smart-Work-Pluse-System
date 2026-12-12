@@ -435,7 +435,7 @@ function TeamLeaderReports() {
         }}
       >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+          <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
             Team Reports
           </Typography>
 
@@ -505,7 +505,7 @@ function TeamLeaderReports() {
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 3,
+              borderRadius: "14px",
             }}
           >
             <CardContent sx={{ p: 2.5 }}>
@@ -525,7 +525,7 @@ function TeamLeaderReports() {
                   sx={{
                     width: 42,
                     height: 42,
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -538,7 +538,7 @@ function TeamLeaderReports() {
                 </Box>
               </Stack>
 
-              <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>
+              <Typography variant="h3" sx={{ fontWeight: 700, mb: 0.5 }}>
                 {card.value}
               </Typography>
             </CardContent>
@@ -551,7 +551,7 @@ function TeamLeaderReports() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           mb: 3,
         }}
       >
@@ -573,8 +573,8 @@ function TeamLeaderReports() {
               gap: 2,
             }}
           >
-            <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
+            <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
+              <Typography sx={{ fontSize: 13, mb: 1 }} color="text.secondary">
                 Highest Task Progress
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>
@@ -585,8 +585,8 @@ function TeamLeaderReports() {
               </Typography>
             </Box>
 
-            <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
+            <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
+              <Typography sx={{ fontSize: 13, mb: 1 }} color="text.secondary">
                 Most Advanced Project
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>
@@ -597,8 +597,8 @@ function TeamLeaderReports() {
               </Typography>
             </Box>
 
-            <Box sx={{ p: 2, borderRadius: 2, backgroundColor: "#F8FAFC" }}>
-              <Typography sx={{ fontSize: 12, mb: 1 }} color="text.secondary">
+            <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
+              <Typography sx={{ fontSize: 13, mb: 1 }} color="text.secondary">
                 Projects Completed
               </Typography>
               <Typography sx={{ fontWeight: 700 }}>
@@ -615,7 +615,7 @@ function TeamLeaderReports() {
               sx={{
                 mt: 2,
                 p: 2,
-                borderRadius: 2,
+                borderRadius: "10px",
                 backgroundColor: "#FEF2F2",
               }}
             >
@@ -634,7 +634,7 @@ function TeamLeaderReports() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           mb: 3,
         }}
       >
@@ -681,7 +681,7 @@ function TeamLeaderReports() {
                 sx={{
                   height: 14,
                   backgroundColor: "#E2E8F0",
-                  borderRadius: 5,
+                  borderRadius: 999,
                   overflow: "hidden",
                 }}
               >
@@ -694,7 +694,7 @@ function TeamLeaderReports() {
                         : 0
                     }%`,
                     backgroundColor: item.color,
-                    borderRadius: 5,
+                    borderRadius: 999,
                     transition: "width 0.4s ease",
                   }}
                 />
@@ -709,7 +709,7 @@ function TeamLeaderReports() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           mb: 3,
         }}
       >
@@ -749,10 +749,10 @@ function TeamLeaderReports() {
                   direction="row"
                   sx={{ justifyContent: "space-between", mb: 1 }}
                 >
-                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     Progress
                   </Typography>
-                  <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                     {project.progress}%
                   </Typography>
                 </Stack>
@@ -763,7 +763,7 @@ function TeamLeaderReports() {
                   color={project.progress === 100 ? "success" : "primary"}
                   sx={{
                     height: 9,
-                    borderRadius: 5,
+                    borderRadius: 999,
                     backgroundColor: "#E2E8F0",
                   }}
                 />
@@ -778,7 +778,7 @@ function TeamLeaderReports() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <CardContent sx={{ p: 3 }}>
@@ -808,7 +808,7 @@ function TeamLeaderReports() {
                     <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
                       {member.name}
                     </Typography>
-                    <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                    <Typography sx={{ fontSize: 13 }} color="text.secondary">
                       {member.completed} completed · {member.inProgress} in
                       progress · {member.overdue} overdue
                     </Typography>
@@ -825,7 +825,7 @@ function TeamLeaderReports() {
                   color={getProgressColor(member.productivity)}
                   sx={{
                     height: 9,
-                    borderRadius: 5,
+                    borderRadius: 999,
                     backgroundColor: "#E2E8F0",
                   }}
                 />
@@ -835,7 +835,7 @@ function TeamLeaderReports() {
 
           <Divider sx={{ my: 3 }} />
 
-          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             {data.members.length} team members · {data.projects.length} projects
             · {plural(statistics.totalTasks, "task")}
           </Typography>

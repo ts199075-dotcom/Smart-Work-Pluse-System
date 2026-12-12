@@ -18,17 +18,18 @@ import {
   FolderRounded,
   NotificationsRounded,
   GroupsRounded,
-  BusinessRounded,
   AssessmentRounded,
   SettingsRounded,
   EventNoteRounded,
   PersonRounded,
   CardMembershipRounded,
+  GridViewRounded,
 } from "@mui/icons-material";
 
 import { NavLink } from "react-router-dom";
 import { getNavigationByRole, USER_ROLES } from "../../config/navigation";
 import useUnreadNotifications from "../../hooks/useUnreadNotifications";
+import { brand, text } from "../../theme/tokens";
 
 const SIDEBAR_WIDTH = 248;
 
@@ -42,6 +43,7 @@ const iconMap = {
   "My Profile": PersonRounded,
   Notifications: NotificationsRounded,
   Projects: FolderRounded,
+  "Projects Overview": FolderRounded,
   Teams: GroupsRounded,
   Reports: AssessmentRounded,
   Employees: GroupsRounded,
@@ -50,7 +52,9 @@ const iconMap = {
   Payroll: AccountBalanceWalletRounded,
   Users: GroupsRounded,
   "Company Settings": SettingsRounded,
+  "Company Analytics": AssessmentRounded,
   Disciplinary: CardMembershipRounded,
+  Salaries: PaymentsRounded,
 };
 
 const roleLabels = {
@@ -86,19 +90,32 @@ function Sidebar({
         "& .MuiDrawer-paper": {
           width: SIDEBAR_WIDTH,
           boxSizing: "border-box",
-          backgroundColor: "#17365D",
-          color: "#FFFFFF",
+          backgroundColor: brand.navy,
+          color: text.onNavy,
           border: "none",
           padding: "24px 16px",
         },
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", mb: 4, px: 1 }}>
-        <BusinessRounded
-          sx={{ fontSize: 30, mr: 1.2, color: "#FFFFFF" }}
-        />
+      <Box
+        sx={{ display: "flex", alignItems: "center", gap: 1.25, mb: 3.5, px: 1 }}
+      >
+        <Box
+          sx={{
+            width: 34,
+            height: 34,
+            borderRadius: "10px",
+            backgroundColor: brand.blue,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <GridViewRounded sx={{ fontSize: 19, color: "#FFFFFF" }} />
+        </Box>
 
-        <Typography sx={{ fontSize: 17, fontWeight: 700 }}>
+        <Typography sx={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.01em" }}>
           Smart WorkSpace
         </Typography>
       </Box>
@@ -107,12 +124,18 @@ function Sidebar({
         sx={{
           backgroundColor: "rgba(255,255,255,0.08)",
           borderRadius: "10px",
-          padding: "12px",
-          mb: 3,
+          padding: "10px 12px",
+          mb: 2.5,
         }}
       >
-        <Typography sx={{ fontSize: 10, fontWeight: 600, mb: 0.5 }}
-          color="rgba(255,255,255,0.65)"
+        <Typography
+          sx={{
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            mb: 0.25,
+            color: text.onNavyMuted,
+          }}
         >
           SIGNED IN AS
         </Typography>
@@ -133,22 +156,23 @@ function Sidebar({
               to={item.path}
               onClick={isTemporary ? onClose : undefined}
               sx={{
-                borderRadius: "8px",
-                mb: 0.7,
+                borderRadius: "10px",
+                mb: 0.5,
                 minHeight: 40,
-                color: "rgba(255,255,255,0.8)",
+                px: 1.25,
+                color: "rgba(255,255,255,0.78)",
                 "&.active": {
-                  backgroundColor: "rgba(255,255,255,0.16)",
+                  backgroundColor: "rgba(255,255,255,0.14)",
                   color: "#FFFFFF",
                 },
                 "&:hover": {
-                  backgroundColor: "rgba(255,255,255,0.12)",
+                  backgroundColor: "rgba(255,255,255,0.1)",
                 },
               }}
             >
               <ListItemIcon
                 sx={{
-                  minWidth: 32,
+                  minWidth: 30,
                   color: "inherit",
                 }}
               >
@@ -158,10 +182,10 @@ function Sidebar({
                     color="error"
                     invisible={unreadCount === 0}
                   >
-                    <Icon fontSize="small" />
+                    <Icon sx={{ fontSize: 18 }} />
                   </Badge>
                 ) : (
-                  <Icon fontSize="small" />
+                  <Icon sx={{ fontSize: 18 }} />
                 )}
               </ListItemIcon>
 

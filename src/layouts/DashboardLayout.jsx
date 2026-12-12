@@ -5,6 +5,7 @@ import { Outlet } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar";
 import Topbar from "../components/layout/Topbar";
 import { useAuth } from "../contexts/AuthContext";
+import { surface } from "../theme/tokens";
 
 function DashboardLayout({ role }) {
   const isMobile = useMediaQuery((theme) =>
@@ -50,7 +51,7 @@ function DashboardLayout({ role }) {
           minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F5F7FB",
+          backgroundColor: surface.canvas,
           width: isMobile ? "100%" : "calc(100% - 248px)",
         }}
       >
@@ -66,6 +67,9 @@ function DashboardLayout({ role }) {
           sx={{
             flexGrow: 1,
             p: { xs: 2, sm: 3, md: 4 },
+            maxWidth: 1440,
+            width: "100%",
+            alignSelf: "center",
             minWidth: 0,
           }}
         >
