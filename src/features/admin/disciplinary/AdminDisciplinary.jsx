@@ -47,6 +47,7 @@ import MyAttendanceCards from "../../../components/common/MyAttendanceCards";
 import StatCard from "../../../components/common/StatCard";
 import adminService from "../../../services/adminService";
 import cardService from "../../../services/cardService";
+import { useAuth } from "../../../contexts/AuthContext";
 import { CARD_COLORS as CARD_COLOR_PALETTE } from "../../../utils/cardStyles";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
@@ -100,10 +101,23 @@ export default function AdminDisciplinary({
   fetchCardById = adminService.getCardById,
   fetchFineById = adminService.getFineById,
   showFines = true,
+  showMyCards = true,
   onCancelCard = cardService.cancelCard,
 }) {
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+
+  const { user } = useAuth();
+
+  // A card belongs to the employee it was issued to, and the backend refuses to
+  // cancel your own card. The card payload carries the employee's name rather
+  // than an id, so the name is what the own-row check can match.
+  const isOwnCard = (card) => {
+    const owner = String(card?.userName || "").trim().toLowerCase();
+    const currentUser = String(user?.name || "").trim().toLowerCase();
+
+    return Boolean(owner) && Boolean(currentUser) && owner === currentUser;
+  };
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -269,7 +283,10 @@ export default function AdminDisciplinary({
 
       setSnackbar({
         open: true,
-        message: cancelError.message || "Failed to cancel the card.",
+        message:
+          cancelError.status === 404
+            ? "That card could not be cancelled: it is already cancelled or settled, or it is your own card."
+            : cancelError.message || "Failed to cancel the card.",
         severity: "error",
       });
     } finally {
@@ -393,7 +410,7 @@ export default function AdminDisciplinary({
         )}
       </Box>
 
-      <MyAttendanceCards sx={{ mb: 3 }} />
+      {showMyCards ? <MyAttendanceCards sx={{ mb: 3 }} /> : null}
 
       <Paper elevation={0} sx={{ ...panelStyle, p: { xs: 2, md: 2.5 } }}>
         {showFines && (
@@ -652,15 +669,27 @@ export default function AdminDisciplinary({
                             </Tooltip>
 
                             {onCancelCard && (
-                              <Button
-                                size="small"
-                                color="error"
-                                disabled={card.status !== "Active"}
-                                onClick={() => setCancelTarget(card)}
-                                sx={{ textTransform: "none", fontWeight: 700 }}
+                              <Tooltip
+                                title={
+                                  isOwnCard(card)
+                                    ? "You cannot cancel your own card"
+                                    : ""
+                                }
                               >
-                                Cancel card
-                              </Button>
+                                <span>
+                                  <Button
+                                    size="small"
+                                    color="error"
+                                    disabled={
+                                      card.status !== "Active" || isOwnCard(card)
+                                    }
+                                    onClick={() => setCancelTarget(card)}
+                                    sx={{ textTransform: "none", fontWeight: 700 }}
+                                  >
+                                    Cancel card
+                                  </Button>
+                                </span>
+                              </Tooltip>
                             )}
                           </Stack>
                         </TableCell>

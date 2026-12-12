@@ -39,6 +39,7 @@ const TeamLeaderOvertime = lazy(() => import("./features/team-leader/overtime/Te
 const HRDashboard = lazy(() => import("./features/hr/dashboard/HRDashboard"));
 const HREmployees = lazy(() => import("./features/hr/employee/HREmployees"));
 const HRAttendance = lazy(() => import("./features/hr/attendance/HRAttendance"));
+const HRCards = lazy(() => import("./features/hr/cards/HRCards"));
 const HROvertime = lazy(() => import("./features/hr/overtime/HROvertime"));
 
 const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
@@ -99,6 +100,7 @@ function getPageByRole(
       case "/dashboard": return <HRDashboard />;
       case "/employees": return <HREmployees />;
       case "/attendance": return <HRAttendance />;
+      case "/cards": return <HRCards />;
       case "/overtime": return <HROvertime />;
       case "/profile": return <MemberProfile />;
       case "/notifications": return <Notifications role={role} />;
