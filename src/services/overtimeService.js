@@ -27,6 +27,15 @@ export const getOvertimeSessionById = (id) => {
   });
 };
 
+// Cancels a request that has not been approved yet. Employee only, and the
+// backend only accepts it while the session is still Pending:
+// DELETE /api/OvertimeSession/{id}/cancel.
+export const cancelOvertimeSession = (id) => {
+  return apiRequest(`${OVERTIME_ENDPOINT}/${id}/cancel`, {
+    method: "DELETE",
+  });
+};
+
 export const stopOvertimeSession = (id) => {
   return apiRequest(`${OVERTIME_ENDPOINT}/${id}/stop`, {
     method: "PUT",
