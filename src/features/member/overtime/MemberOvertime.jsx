@@ -11,6 +11,10 @@ import {
   Divider,
   Alert,
   CircularProgress,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
 
 import {
@@ -28,6 +32,7 @@ import {
   getMyOvertimeSummary,
   getOvertimeSessionById,
   createOvertimeSession,
+  cancelOvertimeSession,
   stopOvertimeSession,
 } from "../../../services/overtimeService";
 import { getProjects } from "../../../services/projectService";
@@ -147,6 +152,8 @@ function MemberOvertime() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [stoppingId, setStoppingId] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
 
   const [sessionDetails, setSessionDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
@@ -236,6 +243,32 @@ function MemberOvertime() {
       setMessage(stopError.message || "Failed to stop the session.");
     } finally {
       setStoppingId(null);
+    }
+  };
+
+  // Cancelling is only for a request that has not been approved yet: the
+  // endpoint refuses anything that is not Pending, and it only answers for the
+  // employee's own request.
+  const handleCancel = async () => {
+    if (!cancelTarget) return;
+
+    setCancelling(true);
+    setMessage("");
+
+    try {
+      await cancelOvertimeSession(cancelTarget.id);
+
+      setMessage("Your overtime request was cancelled.");
+      setCancelTarget(null);
+
+      await loadOvertimeData();
+    } catch (cancelError) {
+      console.error("Failed to cancel the overtime request:", cancelError);
+
+      setMessage(cancelError.message || "Failed to cancel the request.");
+      setCancelTarget(null);
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -809,6 +842,29 @@ function MemberOvertime() {
                             {stoppingId === request.id ? "Stopping..." : "Stop"}
                           </Button>
                         )}
+
+                        {status === "Pending" && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
+                            disabled={cancelling && cancelTarget?.id === request.id}
+                            onClick={(event) => {
+                              // Cancelling must not also open the details.
+                              event.stopPropagation();
+                              setCancelTarget(request);
+                            }}
+                            sx={{
+                              fontSize: 11,
+                              py: 0.2,
+                              px: 1,
+                              minWidth: 0,
+                              textTransform: "none",
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        )}
                       </Box>
                     </Box>
                   );
@@ -858,6 +914,45 @@ function MemberOvertime() {
           </Box>
         </Paper>
       </Box>
+
+      <Dialog
+        open={Boolean(cancelTarget)}
+        onClose={() => {
+          if (!cancelling) setCancelTarget(null);
+        }}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontSize: 18, fontWeight: 700 }}>
+          Cancel this overtime request?
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
+            {`The request for ${cancelTarget?.projectName || "this project"} has not been approved yet, so it can still be withdrawn. Cancelling removes it from the list and it cannot be brought back.`}
+          </Typography>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setCancelTarget(null)}
+            disabled={cancelling}
+            sx={{ textTransform: "none" }}
+          >
+            Keep it
+          </Button>
+
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleCancel}
+            disabled={cancelling}
+            sx={{ textTransform: "none", fontWeight: 700 }}
+          >
+            {cancelling ? "Cancelling..." : "Cancel request"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <DetailsDialog
         open={Boolean(sessionDetails)}
