@@ -140,6 +140,66 @@ const getInitials = (name = "") => {
     .toUpperCase();
 };
 
+function ProjectMemberRow({ member }) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 2,
+        p: 1.5,
+        borderRadius: "10px",
+        border: "1px solid #E2E8F0",
+        backgroundColor: "#FFFFFF",
+        minWidth: 0,
+      }}
+    >
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", minWidth: 0 }}
+        spacing={1.5}
+      >
+        <Avatar
+          sx={{
+            width: 34,
+            height: 34,
+            bgcolor: "#EFF6FF",
+            color: "#2563EB",
+            fontSize: 13,
+            fontWeight: 700,
+            flexShrink: 0,
+          }}
+        >
+          {getInitials(member.fullName || member.employeeId || "")}
+        </Avatar>
+
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{ fontWeight: 600, fontSize: 14, color: "#17365D" }}
+            noWrap
+          >
+            {member.fullName || member.employeeId}
+          </Typography>
+
+          {member.email && (
+            <Typography variant="caption" color="text.secondary" noWrap>
+              {member.email}
+            </Typography>
+          )}
+        </Box>
+      </Stack>
+
+      <Chip
+        size="small"
+        variant="outlined"
+        label={`${member.assignedTasksCount ?? 0} task(s)`}
+        sx={{ flexShrink: 0 }}
+      />
+    </Box>
+  );
+}
+
 const calculateProgress = (tasks) => {
   if (!tasks.length) return 0;
 
@@ -168,7 +228,7 @@ function TeamLeaderProjectDetails() {
 
   const [manageTeamOpen, setManageTeamOpen] = useState(false);
   const [members, setMembers] = useState([]);
-  const [membersLoading, setMembersLoading] = useState(false);
+  const [membersLoading, setMembersLoading] = useState(true);
   const [membersError, setMembersError] = useState("");
 
   const [snackbar, setSnackbar] = useState({
@@ -230,43 +290,39 @@ function TeamLeaderProjectDetails() {
     return () => clearTimeout(timer);
   }, [loadProjectDetails]);
 
+  // GET /api/Project/{id}/members (Manager only) builds the list from the tasks
+  // assigned on the project, so it is read with the page rather than when the
+  // Manage Team dialog opens.
+  const loadMembers = useCallback(async () => {
+    if (!projectId) {
+      setMembersLoading(false);
+      return;
+    }
+
+    setMembersLoading(true);
+    setMembersError("");
+
+    try {
+      const response = await getProjectMembers(projectId);
+
+      setMembers(normalizeArray(response));
+    } catch (membersLoadError) {
+      setMembers([]);
+      setMembersError(
+        membersLoadError.message || "Failed to load the project members."
+      );
+    } finally {
+      setMembersLoading(false);
+    }
+  }, [projectId]);
+
   useEffect(() => {
-    if (!manageTeamOpen || !projectId) return undefined;
+    const timer = setTimeout(() => {
+      loadMembers();
+    }, 0);
 
-    let active = true;
-
-    const loadMembers = async () => {
-      setMembersLoading(true);
-      setMembersError("");
-
-      try {
-        const response = await getProjectMembers(projectId);
-
-        if (active) {
-          setMembers(Array.isArray(response) ? response : []);
-        }
-      } catch (membersLoadError) {
-        if (active) {
-          console.error("Failed to load project members:", membersLoadError);
-
-          setMembers([]);
-          setMembersError(
-            membersLoadError.message || "Failed to load the project members."
-          );
-        }
-      } finally {
-        if (active) {
-          setMembersLoading(false);
-        }
-      }
-    };
-
-    loadMembers();
-
-    return () => {
-      active = false;
-    };
-  }, [manageTeamOpen, projectId]);
+    return () => clearTimeout(timer);
+  }, [loadMembers]);
 
   if (loading) {
     return (
@@ -608,22 +664,50 @@ function TeamLeaderProjectDetails() {
 
           <Divider sx={{ my: 2 }} />
 
-          <Box
-            sx={{
-              minHeight: 75,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              border: "1px dashed #CBD5E1",
-              borderRadius: "10px",
-              p: 2,
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
-              No team members yet.
-            </Typography>
-          </Box>
+          {membersLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+              <CircularProgress size={24} />
+            </Box>
+          ) : membersError ? (
+            <Alert
+              severity="warning"
+              sx={{ borderRadius: "10px" }}
+              action={
+                <Button color="inherit" size="small" onClick={loadMembers}>
+                  Retry
+                </Button>
+              }
+            >
+              {membersError}
+            </Alert>
+          ) : members.length === 0 ? (
+            <Box
+              sx={{
+                minHeight: 75,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                border: "1px dashed #CBD5E1",
+                borderRadius: "10px",
+                p: 2,
+              }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                No members on this project yet. A member appears here as soon
+                as a task on this project is assigned to them.
+              </Typography>
+            </Box>
+          ) : (
+            <Stack spacing={1.25}>
+              {members.map((member) => (
+                <ProjectMemberRow
+                  key={member.employeeId}
+                  member={member}
+                />
+              ))}
+            </Stack>
+          )}
         </Paper>
       </Box>
 
@@ -837,58 +921,10 @@ function TeamLeaderProjectDetails() {
           {!membersLoading && !membersError && members.length > 0 && (
             <Stack spacing={1}>
               {members.map((member) => (
-                <Box
+                <ProjectMemberRow
                   key={member.employeeId}
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 2,
-                    p: 1.5,
-                    borderRadius: "10px",
-                    border: "1px solid #E2E8F0",
-                    backgroundColor: "#FFFFFF",
-                  }}
-                >
-                  <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
-                    <Box
-                      sx={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: "50%",
-                        bgcolor: "#EFF6FF",
-                        color: "#2563EB",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: 13,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {String(member.fullName || "?")
-                        .trim()
-                        .split(/\s+/)
-                        .slice(0, 2)
-                        .map((part) => part.charAt(0).toUpperCase())
-                        .join("")}
-                    </Box>
-
-                    <Box>
-                      <Typography sx={{ fontWeight: 600, fontSize: 14 }} color="#17365D">
-                        {member.fullName || member.employeeId}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {member.email || member.employeeId}
-                      </Typography>
-                    </Box>
-                  </Stack>
-
-                  <Chip
-                    size="small"
-                    variant="outlined"
-                    label={`${member.assignedTasksCount ?? 0} task(s)`}
-                  />
-                </Box>
+                  member={member}
+                />
               ))}
             </Stack>
           )}

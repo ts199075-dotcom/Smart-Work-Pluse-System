@@ -216,9 +216,19 @@ function Topbar({
                 }}
               >
                 <Badge
-                  variant="dot"
+                  badgeContent={unreadCount}
                   color="error"
+                  max={99}
                   invisible={unreadCount === 0}
+                  sx={{
+                    "& .MuiBadge-badge": {
+                      fontSize: 10,
+                      fontWeight: 700,
+                      height: 17,
+                      minWidth: 17,
+                      px: 0.5,
+                    },
+                  }}
                 >
                   <NotificationsNoneRounded sx={{ fontSize: 21 }} />
                 </Badge>
