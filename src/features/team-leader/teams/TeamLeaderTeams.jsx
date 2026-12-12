@@ -16,14 +16,12 @@ import {
 
 import {
   AssignmentRounded,
-  CardMembershipRounded,
   GroupsRounded,
   ScheduleOutlined,
   TaskAltRounded,
 } from "@mui/icons-material";
 
 import PageHeader from "../../../components/common/PageHeader";
-import SectionCard from "../../../components/common/SectionCard";
 import StatCard from "../../../components/common/StatCard";
 import { getMyProjectsWithTasks } from "../../../services/managerService";
 
@@ -267,39 +265,6 @@ function TeamLeaderTeams() {
               here.
             </Alert>
           ) : null}
-
-          <SectionCard
-            title="Team attendance cards"
-            subtitle="The cards each person on your team collected from attendance."
-            icon={<CardMembershipRounded />}
-            sx={{ mb: 3 }}
-          >
-            <Box
-              sx={{
-                border: "1px dashed",
-                borderColor: "divider",
-                borderRadius: "10px",
-                p: 2.5,
-                textAlign: "center",
-              }}
-            >
-              <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.5 }}>
-                Your team's cards are not available yet
-              </Typography>
-
-              <Typography
-                sx={{ fontSize: 13, maxWidth: 560, mx: "auto" }}
-                color="text.secondary"
-              >
-                A card belongs to the employee it was issued to, and the backend
-                only returns the cards of the signed-in user
-                (GET /api/Card/GetAllCards). There is no route a team leader can
-                call for a team member's cards, so they cannot be listed here
-                yet. The members themselves are the ones with tasks on your
-                projects, listed below.
-              </Typography>
-            </Box>
-          </SectionCard>
 
           <Stack spacing={2.5} sx={{ mb: 4 }}>
             {team.map((member) => (
