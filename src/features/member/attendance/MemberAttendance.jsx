@@ -504,7 +504,7 @@ function MemberAttendance() {
               mb: 1,
             }}
           >
-            Cards issued this month
+            Cards issued in {monthLabel}
           </Typography>
 
           {monthCardTiles.length > 0 ? (

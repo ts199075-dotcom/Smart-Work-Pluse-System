@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   Alert,
@@ -38,7 +38,6 @@ import {
 import cardService from "../../../services/cardService";
 import rewardService from "../../../services/rewardService";
 import { getMyAttendance } from "../../../services/attendanceService";
-import { getCardStatusLabel } from "../../../utils/cardStyles";
 import {
   formatTime,
   getValue,
@@ -65,9 +64,11 @@ const formatDate = (date) => {
 };
 
 function MemberFinesRewards() {
-  const [cards, setCards] = useState([]);
-  const [cardsLoading, setCardsLoading] = useState(true);
-  const [cardsError, setCardsError] = useState("");
+  // Only the cards that are still active: this is what the settle action works
+  // on, and the cards endpoint returns nothing else.
+  const [activeCards, setActiveCards] = useState([]);
+  const [activeCardsLoading, setActiveCardsLoading] = useState(true);
+  const [activeCardsError, setActiveCardsError] = useState("");
   const [settleOpen, setSettleOpen] = useState(false);
   const [settling, setSettling] = useState(false);
   const [snackbar, setSnackbar] = useState({
@@ -121,27 +122,27 @@ function MemberFinesRewards() {
     return () => clearTimeout(timer);
   }, [fetchRecords]);
 
-  const fetchCards = useCallback(async () => {
-    setCardsLoading(true);
+  const fetchActiveCards = useCallback(async () => {
+    setActiveCardsLoading(true);
 
     try {
-      setCards(await cardService.getMyCards());
-      setCardsError("");
+      setActiveCards(await cardService.getMyCards());
+      setActiveCardsError("");
     } catch (loadError) {
-      setCards([]);
-      setCardsError(loadError.message || "Failed to load your cards.");
+      setActiveCards([]);
+      setActiveCardsError(loadError.message || "Failed to load your cards.");
     } finally {
-      setCardsLoading(false);
+      setActiveCardsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchCards();
+      fetchActiveCards();
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [fetchCards]);
+  }, [fetchActiveCards]);
 
   const fetchRewards = useCallback(async () => {
     setRewardsLoading(true);
@@ -174,19 +175,45 @@ function MemberFinesRewards() {
     return () => clearTimeout(timer);
   }, [fetchRewards]);
 
-  const cardCounts = cards.reduce((accumulator, card) => {
-    const key = Number(card.color);
-    accumulator[key] = (accumulator[key] || 0) + 1;
+  // The cards endpoint only answers with cards that are still active, so a card
+  // that was settled against another one drops out of it. The attendance
+  // records carry every card that was ever issued with its colour and date, and
+  // they are what the attendance page counts, so the cards shown here come from
+  // the same place and the two screens agree.
+  const issuedCards = useMemo(() => {
+    const list = [];
+
+    records.forEach((record) => {
+      (Array.isArray(record.cards) ? record.cards : []).forEach((card, index) => {
+        const color = Number(getValue(card, "color", "Color"));
+
+        if (!color) return;
+
+        list.push({
+          key: `${record.id}-${index}`,
+          color,
+          issuedAt: getValue(card, "issuedAt", "IssuedAt") || record.date,
+        });
+      });
+    });
+
+    return list.sort((first, second) =>
+      String(second.issuedAt).localeCompare(String(first.issuedAt))
+    );
+  }, [records]);
+
+  const cardCounts = issuedCards.reduce((accumulator, card) => {
+    accumulator[card.color] = (accumulator[card.color] || 0) + 1;
     return accumulator;
   }, {});
 
   const cardTiles = [
-    { color: "Green", value: 1, caption: "Arrival before 8:00 AM" },
-    { color: "Blue", value: 2, caption: "Offset 1:1 by Green" },
-    { color: "Black", value: 3, caption: "Never offset" },
-    { color: "Yellow", value: 4, caption: "Recorded by HR" },
+    { color: "Green", value: 1, caption: "Arrival before 8:00" },
+    { color: "Blue", value: 2, caption: "Arrival 8:00 to 9:00" },
+    { color: "Black", value: 3, caption: "Arrival after 9:00" },
+    { color: "Yellow", value: 4, caption: "Leave / other" },
   ]
-    .filter((entry) => entry.value !== 4 || cardCounts[4] > 0)
+    .filter((entry) => entry.value !== 4 || (cardCounts[4] || 0) > 0)
     .map((entry) => ({
       color: entry.color,
       count: cardCounts[entry.value] || 0,
@@ -194,7 +221,7 @@ function MemberFinesRewards() {
     }));
 
   const refreshAll = () => {
-    fetchCards();
+    fetchActiveCards();
     fetchRecords();
     fetchRewards();
   };
@@ -206,7 +233,7 @@ function MemberFinesRewards() {
       await cardService.settleMyCards();
       setSettleOpen(false);
       setSnackbar({ open: true, message: "Your cards were settled." });
-      fetchCards();
+      fetchActiveCards();
     } catch (settleError) {
       setSettleOpen(false);
       setSnackbar({
@@ -229,7 +256,7 @@ function MemberFinesRewards() {
             size="small"
             startIcon={<RefreshRounded />}
             onClick={refreshAll}
-            disabled={cardsLoading || recordsLoading}
+            disabled={activeCardsLoading || recordsLoading}
           >
             Refresh
           </Button>
@@ -318,46 +345,51 @@ function MemberFinesRewards() {
 
       <SectionCard
         title="My attendance cards"
-        subtitle="Green and blue cards offset one for one. Black cards are never offset."
+        subtitle="Every card on your record, all months. Green and blue cards offset one for one; black cards are never offset."
         sx={{ mb: 2.5 }}
         action={
           <Button
             variant="outlined"
             size="small"
             onClick={() => setSettleOpen(true)}
-            disabled={cardsLoading || cards.length === 0}
+            disabled={activeCardsLoading || activeCards.length === 0}
+            title={
+              activeCardsError
+                ? "The active cards could not be read, so settling is unavailable."
+                : undefined
+            }
           >
             Settle my cards
           </Button>
         }
       >
-        {cardsLoading ? (
+        {recordsLoading ? (
           <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={26} />
           </Box>
-        ) : cardsError ? (
+        ) : recordsError ? (
           <Alert
             severity="error"
             action={
-              <Button color="inherit" size="small" onClick={fetchCards}>
+              <Button color="inherit" size="small" onClick={fetchRecords}>
                 Retry
               </Button>
             }
           >
-            {cardsError}
+            {recordsError}
           </Alert>
-        ) : cards.length === 0 ? (
+        ) : issuedCards.length === 0 ? (
           <Box sx={{ textAlign: "center", py: 4 }}>
             <CheckCircleRounded
               sx={{ fontSize: 34, color: "success.main", mb: 1 }}
             />
 
             <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-              No active cards
+              No cards yet
             </Typography>
 
             <Typography sx={{ fontSize: 13, mt: 0.5 }} color="text.secondary">
-              You have no attendance cards on your record right now.
+              A card appears here as soon as one is issued from your attendance.
             </Typography>
           </Box>
         ) : (
@@ -393,7 +425,7 @@ function MemberFinesRewards() {
                 mb: 1,
               }}
             >
-              Cards on your record
+              All cards on your record ({issuedCards.length})
             </Typography>
 
             <Box
@@ -407,13 +439,12 @@ function MemberFinesRewards() {
                 gap: 1.5,
               }}
             >
-              {cards.map((card, index) => (
+              {issuedCards.map((card) => (
                 <IssuedCardTile
-                  key={`${card.issuedAt}-${index}`}
+                  key={card.key}
                   color={card.color}
-                  source={card.source || "Attendance"}
-                  issuedAt={formatDate(card.issuedAt, "No date")}
-                  status={getCardStatusLabel(card.status)}
+                  source="Attendance"
+                  issuedAt={formatDate(card.issuedAt)}
                   sx={{ minHeight: 92 }}
                 />
               ))}
