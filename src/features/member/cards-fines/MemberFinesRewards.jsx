@@ -422,6 +422,152 @@ function MemberFinesRewards() {
         )}
       </SectionCard>
 
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            lg: "1.15fr 0.85fr",
+          },
+          gap: 2,
+          alignItems: "start",
+          mb: 2.5,
+        }}
+      >
+        <Card
+          elevation={0}
+          sx={{
+            p: 2.25,
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: "12px",
+            minWidth: 0,
+          }}
+        >
+          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
+            <WarningAmberRounded color="warning" fontSize="small" />
+
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
+              Fines
+            </Typography>
+          </Stack>
+
+          <Box sx={{ textAlign: "center", py: 5 }}>
+            <WarningAmberRounded
+              sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
+            />
+
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+              Fines are not available yet
+            </Typography>
+
+            <Typography sx={{ fontSize: 13, mt: 0.5, maxWidth: 300, mx: "auto" }}
+              color="text.secondary"
+            >
+              The backend has no endpoint that returns an employee's own fines.
+              Finance and Admin can list them; your fines appear here once that
+              endpoint exists.
+            </Typography>
+          </Box>
+        </Card>
+
+        <Card
+          elevation={0}
+          sx={{
+            p: 2.25,
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: "12px",
+            minWidth: 0,
+          }}
+        >
+          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
+            <CardGiftcardRounded color="primary" fontSize="small" />
+
+            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
+              Rewards
+            </Typography>
+          </Stack>
+
+          {rewardsLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+              <CircularProgress size={26} />
+            </Box>
+          ) : rewardsError ? (
+            <Alert severity="error" sx={{ borderRadius: "10px" }}>
+              {rewardsError}
+            </Alert>
+          ) : rewards.length === 0 ? (
+            <Box sx={{ textAlign: "center", py: 4 }}>
+              <AccountBalanceWalletRounded
+                sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
+              />
+
+              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                No rewards yet
+              </Typography>
+
+              <Typography sx={{ fontSize: 12, mt: 0.7, maxWidth: 260, mx: "auto" }}
+                color="text.secondary"
+              >
+                Green cards turn into rewards once you reach the threshold on
+                your card record. Nothing has been earned so far.
+              </Typography>
+            </Box>
+          ) : (
+            <Stack spacing={1.25}>
+              {rewards.map((reward, index) => {
+                const createdAt = getValue(reward, "createdAt", "CreatedAt");
+                const inPayroll = getValue(
+                  reward,
+                  "isIncludedInPayroll",
+                  "IsIncludedInPayroll"
+                );
+
+                return (
+                  <Box
+                    key={getValue(reward, "id", "Id") ?? index}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      p: 1.25,
+                      border: "1px solid",
+                      borderColor: "divider",
+                      borderRadius: "10px",
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
+                        {formatMoney(getValue(reward, "amount", "Amount"))}
+                      </Typography>
+
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                        {createdAt
+                          ? new Date(createdAt).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "\u2014"}
+                      </Typography>
+                    </Box>
+
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      color={inPayroll ? "success" : "warning"}
+                      label={inPayroll ? "In payroll" : "Pending payroll"}
+                    />
+                  </Box>
+                );
+              })}
+            </Stack>
+          )}
+        </Card>
+      </Box>
+
       <Card
         elevation={0}
         sx={{
@@ -555,149 +701,6 @@ function MemberFinesRewards() {
           </>
         )}
       </Card>
-
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            lg: "1.15fr 0.85fr",
-          },
-          gap: 2,
-          alignItems: "start",
-        }}
-      >
-        <Card
-          elevation={0}
-          sx={{
-            p: 2.25,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "12px",
-            minWidth: 0,
-          }}
-        >
-          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
-            <WarningAmberRounded color="warning" fontSize="small" />
-
-            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
-              Fines
-            </Typography>
-          </Stack>
-
-          <Box sx={{ textAlign: "center", py: 5 }}>
-            <WarningAmberRounded
-              sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
-            />
-
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-              Fines are not available yet
-            </Typography>
-
-            <Typography sx={{ fontSize: 13, mt: 0.5, maxWidth: 290, mx: "auto" }}
-              color="text.secondary"
-            >
-              Nothing to show here yet.
-            </Typography>
-          </Box>
-        </Card>
-
-        <Card
-          elevation={0}
-          sx={{
-            p: 2.25,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "12px",
-            minWidth: 0,
-          }}
-        >
-          <Stack direction="row" sx={{ alignItems: "center", mb: 2 }} spacing={1}>
-            <CardGiftcardRounded color="primary" fontSize="small" />
-
-            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
-              Rewards
-            </Typography>
-          </Stack>
-
-          {rewardsLoading ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-              <CircularProgress size={26} />
-            </Box>
-          ) : rewardsError ? (
-            <Alert severity="error" sx={{ borderRadius: "10px" }}>
-              {rewardsError}
-            </Alert>
-          ) : rewards.length === 0 ? (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <AccountBalanceWalletRounded
-                sx={{ fontSize: 38, color: "text.disabled", mb: 1 }}
-              />
-
-              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
-                No rewards yet
-              </Typography>
-
-              <Typography sx={{ fontSize: 12, mt: 0.7, maxWidth: 260, mx: "auto" }}
-                color="text.secondary"
-              >
-                Green cards turn into rewards once you reach the threshold on
-                your card record. Nothing has been earned so far.
-              </Typography>
-            </Box>
-          ) : (
-            <Stack spacing={1.25}>
-              {rewards.map((reward, index) => {
-                const createdAt = getValue(reward, "createdAt", "CreatedAt");
-                const inPayroll = getValue(
-                  reward,
-                  "isIncludedInPayroll",
-                  "IsIncludedInPayroll"
-                );
-
-                return (
-                  <Box
-                    key={getValue(reward, "id", "Id") ?? index}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 1.5,
-                      p: 1.25,
-                      border: "1px solid",
-                      borderColor: "divider",
-                      borderRadius: "10px",
-                    }}
-                  >
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
-                        {formatMoney(getValue(reward, "amount", "Amount"))}
-                      </Typography>
-
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
-                        {createdAt
-                          ? new Date(createdAt).toLocaleDateString("en-GB", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })
-                          : "\u2014"}
-                      </Typography>
-                    </Box>
-
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      color={inPayroll ? "success" : "warning"}
-                      label={inPayroll ? "In payroll" : "Pending payroll"}
-                    />
-                  </Box>
-                );
-              })}
-            </Stack>
-          )}
-        </Card>
-      </Box>
 
       <Dialog open={settleOpen} onClose={() => setSettleOpen(false)}>
         <DialogTitle>Settle your cards?</DialogTitle>
