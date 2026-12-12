@@ -276,6 +276,8 @@ const theme = createTheme({
       },
     },
 
+    // Status badges are tinted, not solid: the words carry the meaning and
+    // the tint only supports it.
     MuiChip: {
       styleOverrides: {
         root: {
@@ -286,6 +288,15 @@ const theme = createTheme({
         },
         label: { paddingLeft: 10, paddingRight: 10 },
         sizeSmall: { height: 22, fontSize: 11 },
+        filledPrimary: { backgroundColor: tone.info.bg, color: tone.info.fg },
+        filledSuccess: { backgroundColor: tone.success.bg, color: tone.success.fg },
+        filledWarning: { backgroundColor: tone.warning.bg, color: tone.warning.fg },
+        filledError: { backgroundColor: tone.error.bg, color: tone.error.fg },
+        filledInfo: { backgroundColor: tone.info.bg, color: tone.info.fg },
+        outlinedPrimary: { borderColor: tone.info.bg, color: tone.info.fg },
+        outlinedSuccess: { borderColor: tone.success.bg, color: tone.success.fg },
+        outlinedWarning: { borderColor: tone.warning.bg, color: tone.warning.fg },
+        outlinedError: { borderColor: tone.error.bg, color: tone.error.fg },
       },
     },
 
