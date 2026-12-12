@@ -353,12 +353,32 @@ function TeamLeaderTasks() {
     });
   }, []);
 
-  // The manager endpoint already returns only the projects this leader owns
-  // (the list has no leaderId field to filter on).
+  // The manager endpoint already returns only the projects this leader owns.
   const leaderProjects = useMemo(() => {
     if (!userId) return [];
 
     return projects;
+  }, [projects, userId]);
+
+  // A task can be deleted by the leader of the project it belongs to, and by
+  // nobody else: that is the rule the delete endpoint enforces. The project
+  // list carries the leader, so the set of projects this user leads is built
+  // once and each task is matched against it.
+  const ledProjectIds = useMemo(() => {
+    const ids = new Set();
+
+    projects.forEach((project) => {
+      const projectId = getField(project, "id", "Id");
+      const leaderId = getField(project, "leaderId", "LeaderId");
+
+      if (projectId === undefined || projectId === null) return;
+
+      if (leaderId && leaderId !== userId) return;
+
+      ids.add(projectId);
+    });
+
+    return ids;
   }, [projects, userId]);
 
   const loadTasks = useCallback(async () => {
@@ -611,9 +631,8 @@ function TeamLeaderTasks() {
     showMessage("Editing a task is not available yet.", "info");
   };
 
-  // Deleting is a real request now (ProjectTaskController gained
-  // [HttpDelete("{id:int}")]), and the backend only accepts it from the
-  // employee the task is assigned to.
+  // Deleting is a real request (DELETE /api/ProjectTask/{id}), and the backend
+  // accepts it only from the leader of the task's project.
   const handleDeleteTask = (task) => {
     setTaskToDelete(task);
   };
@@ -693,17 +712,6 @@ function TeamLeaderTasks() {
           No projects are currently assigned to you as a project leader.
         </Alert>
       )}
-
-      {!loading &&
-        filteredTasks.length > 0 &&
-        filteredTasks.some((task) => task.assignedToId !== userId) && (
-          <Alert severity="info" sx={{ mb: 3 }}>
-            Delete is only accepted from the employee a task is assigned to, so
-            the delete button is disabled on the tasks assigned to your team.
-            A task assigned to you can still be deleted. Deleting a team
-            member's task needs that rule changed on the backend.
-          </Alert>
-        )}
 
       <Box
         sx={{
@@ -857,10 +865,12 @@ function TeamLeaderTasks() {
               task={task}
               onEdit={handleEditTask}
               onDelete={handleDeleteTask}
-              canDelete={Boolean(userId) && task.assignedToId === userId}
+              canDelete={
+                Boolean(userId) && ledProjectIds.has(task.projectId)
+              }
               deleteReason={
                 userId
-                  ? "Only the employee this task is assigned to can delete it."
+                  ? "Only the leader of this task's project can delete it."
                   : "Sign in again to manage tasks."
               }
             />

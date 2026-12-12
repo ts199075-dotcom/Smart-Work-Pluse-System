@@ -33,7 +33,7 @@ export const updateTaskProgress = async (id, data) => {
   });
 };
 
-// The backend only lets the employee the task is assigned to delete it
+// The backend only lets the leader of the task's project delete it
 // (ProjectTaskController.Delete -> ProjectTaskService.DeleteProjectTaskAsync).
 export const deleteProjectTask = async (id) => {
   return apiRequest(`${TASK_ENDPOINT}/${id}`, {
