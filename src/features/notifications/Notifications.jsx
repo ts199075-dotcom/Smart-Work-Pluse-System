@@ -298,7 +298,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
           mb: 3,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Stack direction="row" sx={{ alignItems: "center" }} spacing={2}>
@@ -306,7 +306,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
             sx={{
               width: 48,
               height: 48,
-              borderRadius: 2,
+              borderRadius: "10px",
               bgcolor: "secondary.light",
               color: "primary.main",
               display: "flex",
@@ -334,7 +334,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           overflow: "hidden",
         }}
       >
@@ -382,7 +382,7 @@ function Notifications({ role = USER_ROLES.MEMBER }) {
                     width: 42,
                     height: 42,
                     flexShrink: 0,
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     bgcolor: "secondary.light",
                     color: "primary.main",
                     display: "flex",

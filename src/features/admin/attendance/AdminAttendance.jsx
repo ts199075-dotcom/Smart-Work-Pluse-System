@@ -80,7 +80,7 @@ const statusColor = (status) => {
 
 const panelStyle = {
   border: "1px solid #E8EDF5",
-  borderRadius: 3,
+  borderRadius: "14px",
 };
 
 export default function AdminAttendance({
@@ -244,7 +244,7 @@ export default function AdminAttendance({
             startIcon={<RestartAlt />}
             onClick={loadRecords}
             disabled={loading}
-            sx={{ borderRadius: 2, textTransform: "none", fontWeight: 700 }}
+            sx={{ borderRadius: "10px", textTransform: "none", fontWeight: 700 }}
           >
             Refresh
           </Button>
@@ -259,7 +259,7 @@ export default function AdminAttendance({
         />
       )}
 
-      <Alert severity="info" sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}>
+      <Alert severity="info" sx={{ mb: 3, borderRadius: "10px", alignItems: "center" }}>
         {notice}
       </Alert>
 
@@ -323,7 +323,7 @@ export default function AdminAttendance({
               Attendance Records
             </Typography>
 
-            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 12}}>
+            <Typography color="text.secondary" sx={{ mt: 0.3, fontSize: 13}}>
               Filter by employee, status or date.
             </Typography>
           </Box>
@@ -384,7 +384,7 @@ export default function AdminAttendance({
           />
         </Stack>
 
-        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 12}}>
+        <Typography color="text.secondary" sx={{ mb: 1.5, fontSize: 13}}>
           Showing {filteredRecords.length} of {records.length} records
         </Typography>
 
@@ -398,7 +398,7 @@ export default function AdminAttendance({
                       key={heading}
                       sx={{
                         fontWeight: 700,
-                        fontSize: 12,
+                        fontSize: 13,
                         color: "#64748B",
                         borderBottom: "none",
                         py: 1.8,
@@ -460,19 +460,19 @@ export default function AdminAttendance({
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDate(record.date, "—")}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {record.checkIn}
                       </Typography>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {record.checkOut}
                       </Typography>
                     </TableCell>
@@ -483,7 +483,7 @@ export default function AdminAttendance({
                           label={record.statusLabel}
                           size="small"
                           color={statusColor(record.statusLabel)}
-                          sx={{ fontSize: 11, fontWeight: 600, minWidth: 78 }}
+                          sx={{ fontSize: 12, fontWeight: 600, minWidth: 78 }}
                         />
 
                         {record.isLeaveDay && (
@@ -491,7 +491,7 @@ export default function AdminAttendance({
                             label="Leave day"
                             size="small"
                             variant="outlined"
-                            sx={{ fontSize: 10, fontWeight: 600 }}
+                            sx={{ fontSize: 11, fontWeight: 600 }}
                           />
                         )}
                       </Stack>
@@ -573,7 +573,7 @@ export default function AdminAttendance({
         onClose={() => setSelectedRecord(null)}
         maxWidth="xs"
         fullWidth
-        slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+        slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
       >
         <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
           Delete attendance record?
@@ -616,7 +616,7 @@ export default function AdminAttendance({
         <Alert
           severity={snackbar.severity}
           onClose={() => setSnackbar((previous) => ({ ...previous, open: false }))}
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: "10px" }}
         >
           {snackbar.message}
         </Alert>

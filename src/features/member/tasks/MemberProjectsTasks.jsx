@@ -91,8 +91,8 @@ function StatusChip({ status }) {
       size="small"
       sx={{
         height: 24,
-        borderRadius: 1.5,
-        fontSize: 11,
+        borderRadius: "8px",
+        fontSize: 12,
         fontWeight: 600,
         color: style.color,
         backgroundColor: style.bg,
@@ -423,7 +423,7 @@ function MemberProjectsTasks() {
             p: 2.5,
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 2.5,
+            borderRadius: "12px",
             minWidth: 0,
           }}
         >
@@ -443,7 +443,7 @@ function MemberProjectsTasks() {
               >
                 {["PROJECT", "LEAD", "PROGRESS", "STATUS"].map((label) => (
                   <Typography
-                    key={label} sx={{ fontSize: 10, fontWeight: 700 }}
+                    key={label} sx={{ fontSize: 11, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {label}
@@ -487,15 +487,15 @@ function MemberProjectsTasks() {
                           "&:hover": { backgroundColor: "#F8FAFC" },
                         }}
                       >
-                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                           {project.name}
                         </Typography>
 
-                        <Typography sx={{ fontSize: 12 }}>
+                        <Typography sx={{ fontSize: 13 }}>
                           {project.leaderName || "Not assigned"}
                         </Typography>
 
-                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                           {progress}%
                         </Typography>
 
@@ -519,7 +519,7 @@ function MemberProjectsTasks() {
             p: 2.5,
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 2.5,
+            borderRadius: "12px",
           }}
         >
           <Typography sx={{ fontSize: 16, fontWeight: 700, mb: 2.5 }}>
@@ -542,11 +542,11 @@ function MemberProjectsTasks() {
                     <Stack
                       direction="row" sx={{ justifyContent: "space-between", mb: 1 }}
                     >
-                      <Typography sx={{ fontSize: 12, fontWeight: 500 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
                         {project.name}
                       </Typography>
 
-                      <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                         {progress}%
                       </Typography>
                     </Stack>
@@ -556,11 +556,11 @@ function MemberProjectsTasks() {
                       value={progress}
                       sx={{
                         height: 8,
-                        borderRadius: 5,
+                        borderRadius: 999,
                         bgcolor: "#E2E8F0",
                         "& .MuiLinearProgress-bar": {
                           bgcolor: "#2563EB",
-                          borderRadius: 5,
+                          borderRadius: 999,
                         },
                       }}
                     />
@@ -578,7 +578,7 @@ function MemberProjectsTasks() {
           p: 2.5,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 2.5,
+          borderRadius: "12px",
         }}
       >
         <Stack
@@ -612,7 +612,7 @@ function MemberProjectsTasks() {
               {["TASK", "PROJECT", "DUE DATE", "PROGRESS", "STATUS"].map(
                 (label) => (
                   <Typography
-                    key={label} sx={{ fontSize: 10, fontWeight: 700 }}
+                    key={label} sx={{ fontSize: 11, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {label}
@@ -641,19 +641,19 @@ function MemberProjectsTasks() {
                       py: 1.8,
                     }}
                   >
-                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                       {task.title}
                     </Typography>
 
-                    <Typography sx={{ fontSize: 12 }}>
+                    <Typography sx={{ fontSize: 13 }}>
                       {task.projectName}
                     </Typography>
 
-                    <Typography sx={{ fontSize: 11 }}>
+                    <Typography sx={{ fontSize: 12 }}>
                       {formatDate(task.dueDate, "No deadline")}
                     </Typography>
 
-                    <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                       {task.percentComplete || 0}%
                     </Typography>
 
@@ -665,8 +665,8 @@ function MemberProjectsTasks() {
                           handleStatusChange(task, event.target.value)
                         }
                         sx={{
-                          fontSize: 11,
-                          borderRadius: 1.5,
+                          fontSize: 12,
+                          borderRadius: "8px",
                           "& .MuiSelect-select": {
                             py: 0.7,
                           },

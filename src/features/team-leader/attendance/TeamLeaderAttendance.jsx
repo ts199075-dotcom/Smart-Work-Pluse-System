@@ -263,7 +263,7 @@ function StatusChip({ status }) {
         backgroundColor: style.background,
         fontWeight: 600,
         minWidth: 82,
-        borderRadius: 2,
+        borderRadius: "10px",
       }}
     />
   );
@@ -489,7 +489,7 @@ function TeamLeaderAttendance() {
         }}
       >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          <Typography variant="h3" sx={{ fontWeight: 700 }}>
             My Attendance
           </Typography>
 
@@ -505,7 +505,7 @@ function TeamLeaderAttendance() {
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 2,
+              borderRadius: "10px",
             }}
           >
             <ChevronLeftRounded />
@@ -518,7 +518,7 @@ function TeamLeaderAttendance() {
               backgroundColor: "#DBEAFE",
               color: "#1D4ED8",
               fontWeight: 600,
-              borderRadius: 2,
+              borderRadius: "10px",
               minWidth: 155,
             }}
           />
@@ -530,7 +530,7 @@ function TeamLeaderAttendance() {
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 2,
+              borderRadius: "10px",
             }}
           >
             <ChevronRightRounded />
@@ -544,7 +544,7 @@ function TeamLeaderAttendance() {
         </Alert>
       )}
 
-      {loading && <LinearProgress sx={{ mb: 3, borderRadius: 2 }} />}
+      {loading && <LinearProgress sx={{ mb: 3, borderRadius: "10px" }} />}
 
       <AttendanceCheckInPanel
         title="Today's Attendance"
@@ -559,7 +559,7 @@ function TeamLeaderAttendance() {
           mb: 3,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Stack
@@ -647,7 +647,7 @@ function TeamLeaderAttendance() {
             height: "100%",
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 3,
+            borderRadius: "14px",
           }}
         >
           <Stack
@@ -662,7 +662,7 @@ function TeamLeaderAttendance() {
                 Attendance Rate
               </Typography>
 
-              <Typography variant="h4" sx={{ mt: 1, fontWeight: 700}}>
+              <Typography variant="h3" sx={{ mt: 1, fontWeight: 700}}>
                 {summary.attendanceRate}%
               </Typography>
 
@@ -672,16 +672,16 @@ function TeamLeaderAttendance() {
                 sx={{
                   mt: 2,
                   height: 7,
-                  borderRadius: 5,
+                  borderRadius: 999,
                   backgroundColor: "#EDE9FE",
                   "& .MuiLinearProgress-bar": {
                     backgroundColor: "#7C3AED",
-                    borderRadius: 5,
+                    borderRadius: 999,
                   },
                 }}
               />
 
-              <Typography color="text.secondary" sx={{ mt: 1, fontSize: 12}}>
+              <Typography color="text.secondary" sx={{ mt: 1, fontSize: 13}}>
                 Based on recorded attendance
               </Typography>
             </Box>
@@ -696,7 +696,7 @@ function TeamLeaderAttendance() {
           mb: 3,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
         }}
       >
         <Typography sx={{ mb: 2, fontWeight: 700}}>
@@ -719,7 +719,7 @@ function TeamLeaderAttendance() {
                 Before 8:00 AM
               </Typography>
 
-              <Typography sx={{ fontSize: 12 }} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Early arrival.
               </Typography>
             </Box>
@@ -746,7 +746,7 @@ function TeamLeaderAttendance() {
                 8:00 AM – 9:00 AM
               </Typography>
 
-              <Typography sx={{ fontSize: 12 }} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Allowed arrival window with a 1:1 offset.
               </Typography>
             </Box>
@@ -773,7 +773,7 @@ function TeamLeaderAttendance() {
                 After 9:00 AM
               </Typography>
 
-              <Typography sx={{ fontSize: 12 }} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Late arrival. The late status is not cancelled.
               </Typography>
             </Box>
@@ -792,7 +792,7 @@ function TeamLeaderAttendance() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           overflow: "hidden",
         }}
       >
@@ -887,7 +887,7 @@ function TeamLeaderAttendance() {
                         {record.date}
                       </Typography>
 
-                      <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {record.day}
                       </Typography>
                     </TableCell>
@@ -937,7 +937,7 @@ function TeamLeaderAttendance() {
         </TableContainer>
 
         <Box sx={{ p: 2, backgroundColor: "#FAFBFC" }}>
-          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             Showing {filteredRecords.length} of {monthRecords.length} records
           </Typography>
         </Box>

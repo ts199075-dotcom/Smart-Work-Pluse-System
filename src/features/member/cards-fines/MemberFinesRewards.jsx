@@ -25,17 +25,20 @@ import {
   ReceiptLongRounded,
   CheckCircleRounded,
   RefreshRounded,
-  StyleRounded,
 } from "@mui/icons-material";
 
 import StatCard from "../../../components/common/StatCard";
+import PageHeader from "../../../components/common/PageHeader";
+import StatusPill from "../../../components/common/StatusPill";
+import SectionCard from "../../../components/common/SectionCard";
+import {
+  AttendanceCardTile,
+  IssuedCardTile,
+} from "../../../components/common/AttendanceCardTile";
 import cardService from "../../../services/cardService";
 import rewardService from "../../../services/rewardService";
 import { getMyAttendance } from "../../../services/attendanceService";
-import {
-  getCardColor,
-  getCardStatusLabel,
-} from "../../../utils/cardStyles";
+import { getCardStatusLabel } from "../../../utils/cardStyles";
 import {
   formatTime,
   getValue,
@@ -46,26 +49,6 @@ import {
 const formatMoney = (value) =>
   `${Number(value || 0).toLocaleString("en-US")} EGP`;
 
-const attendanceStatusColor = (status) => {
-  switch (status) {
-    case "Present":
-      return "success";
-
-    case "Late":
-    case "Very Late":
-      return "warning";
-
-    case "Absent":
-    case "Unpaid Absence":
-      return "error";
-
-    case "On Leave":
-      return "info";
-
-    default:
-      return "default";
-  }
-};
 
 const formatDate = (date) => {
   if (!date) return "Not specified";
@@ -80,25 +63,6 @@ const formatDate = (date) => {
     year: "numeric",
   });
 };
-
-function CardColorChip({ color }) {
-  const style = getCardColor(color);
-
-  return (
-    <Chip
-      label={`${style.label} card`}
-      size="small"
-      sx={{
-        height: 23,
-        fontSize: 10,
-        fontWeight: 600,
-        borderRadius: 1.5,
-        color: style.color,
-        bgcolor: style.bg,
-      }}
-    />
-  );
-}
 
 function MemberFinesRewards() {
   const [cards, setCards] = useState([]);
@@ -210,6 +174,25 @@ function MemberFinesRewards() {
     return () => clearTimeout(timer);
   }, [fetchRewards]);
 
+  const cardCounts = cards.reduce((accumulator, card) => {
+    const key = Number(card.color);
+    accumulator[key] = (accumulator[key] || 0) + 1;
+    return accumulator;
+  }, {});
+
+  const cardTiles = [
+    { color: "Green", value: 1, caption: "Arrival before 8:00 AM" },
+    { color: "Blue", value: 2, caption: "Offset 1:1 by Green" },
+    { color: "Black", value: 3, caption: "Never offset" },
+    { color: "Yellow", value: 4, caption: "Recorded by HR" },
+  ]
+    .filter((entry) => entry.value !== 4 || cardCounts[4] > 0)
+    .map((entry) => ({
+      color: entry.color,
+      count: cardCounts[entry.value] || 0,
+      caption: entry.caption,
+    }));
+
   const refreshAll = () => {
     fetchCards();
     fetchRecords();
@@ -237,33 +220,21 @@ function MemberFinesRewards() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 2 }}
-      >
-        <Box>
-          <Typography variant="h3" sx={{ fontWeight: 700, mb: 0.4 }}>
-            Fines & Rewards
-          </Typography>
-
-          <Typography sx={{ fontSize: 13 }} color="text.secondary">
-            Everything earned or owed because of your attendance cards.
-          </Typography>
-        </Box>
-
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<RefreshRounded />}
-          onClick={refreshAll}
-          disabled={cardsLoading || recordsLoading}
-          sx={{
-            textTransform: "none",
-            borderRadius: 1.5,
-            flexShrink: 0,
-          }}
-        >
-          Refresh
-        </Button>
-      </Box>
+      <PageHeader
+        title="Fines & rewards"
+        subtitle="Everything earned or owed because of your attendance cards."
+        action={
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<RefreshRounded />}
+            onClick={refreshAll}
+            disabled={cardsLoading || recordsLoading}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
       <Box
         sx={{
@@ -304,7 +275,7 @@ function MemberFinesRewards() {
             p: 2,
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 2.5,
+            borderRadius: "12px",
             minHeight: 112,
           }}
         >
@@ -316,14 +287,14 @@ function MemberFinesRewards() {
                 height: 38,
                 bgcolor: "#DCFCE7",
                 color: "#16A34A",
-                borderRadius: 1.5,
+                borderRadius: "8px",
               }}
             >
               <CardGiftcardRounded />
             </Avatar>
 
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 12 }} color="text.secondary">
+              <Typography sx={{ fontSize: 13 }} color="text.secondary">
                 Rewards
               </Typography>
 
@@ -333,7 +304,7 @@ function MemberFinesRewards() {
                   : formatMoney(getValue(rewardSummary, "totalEarned", "TotalEarned"))}
               </Typography>
 
-              <Typography sx={{ fontSize: 10, mt: 0.5 }} color="text.secondary">
+              <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
                 {rewardsLoading
                   ? "Reading your rewards."
                   : rewardsError
@@ -345,48 +316,21 @@ function MemberFinesRewards() {
         </Card>
       </Box>
 
-      <Card
-        elevation={0}
-        sx={{
-          p: 2.25,
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: 2.5,
-          mb: 2.5,
-          minWidth: 0,
-        }}
-      >
-        <Stack
-          direction="row" sx={{ alignItems: "center", justifyContent: "space-between", mb: 2 }}
-          spacing={1}
-        >
-          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1}>
-            <StyleRounded color="primary" fontSize="small" />
-
-            <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
-              My attendance cards
-            </Typography>
-
-            <Chip
-              label="Live"
-              size="small"
-              color="success"
-              variant="outlined"
-              sx={{ height: 20, fontSize: 10 }}
-            />
-          </Stack>
-
+      <SectionCard
+        title="My attendance cards"
+        subtitle="Green and blue cards offset one for one. Black cards are never offset."
+        sx={{ mb: 2.5 }}
+        action={
           <Button
             variant="outlined"
             size="small"
             onClick={() => setSettleOpen(true)}
             disabled={cardsLoading || cards.length === 0}
-            sx={{ textTransform: "none", borderRadius: 1.5 }}
           >
             Settle my cards
           </Button>
-        </Stack>
-
+        }
+      >
         {cardsLoading ? (
           <Box sx={{ py: 4, display: "flex", justifyContent: "center" }}>
             <CircularProgress size={26} />
@@ -394,7 +338,6 @@ function MemberFinesRewards() {
         ) : cardsError ? (
           <Alert
             severity="error"
-            sx={{ borderRadius: 1.5 }}
             action={
               <Button color="inherit" size="small" onClick={fetchCards}>
                 Retry
@@ -413,7 +356,7 @@ function MemberFinesRewards() {
               No active cards
             </Typography>
 
-            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
+            <Typography sx={{ fontSize: 13, mt: 0.5 }} color="text.secondary">
               You have no attendance cards on your record right now.
             </Typography>
           </Box>
@@ -421,58 +364,63 @@ function MemberFinesRewards() {
           <>
             <Box
               sx={{
-                display: { xs: "none", md: "grid" },
-                gridTemplateColumns: "1fr 1.2fr 1fr 0.8fr",
-                gap: 1,
-                pb: 1.25,
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  md: "repeat(4, minmax(0, 1fr))",
+                },
+                gap: 1.5,
+                mb: 2.5,
               }}
             >
-              {["CARD", "SOURCE", "ISSUED", "STATUS"].map((item) => (
-                <Typography
-                  key={item} sx={{ fontSize: 10, fontWeight: 700 }}
-                  color="text.secondary"
-                >
-                  {item}
-                </Typography>
+              {cardTiles.map((tile) => (
+                <AttendanceCardTile
+                  key={tile.color}
+                  color={tile.color}
+                  count={tile.count}
+                  caption={tile.caption}
+                />
               ))}
             </Box>
 
-            <Divider />
+            <Typography
+              sx={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+                mb: 1,
+              }}
+            >
+              Cards on your record
+            </Typography>
 
-            {cards.map((card, index) => (
-              <Box
-                key={`${card.issuedAt}-${index}`}
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr 1fr",
-                    md: "1fr 1.2fr 1fr 0.8fr",
-                  },
-                  gap: 1,
-                  alignItems: "center",
-                  py: 1.5,
-                }}
-              >
-                <Box>
-                  <CardColorChip color={card.color} />
-                </Box>
-
-                <Typography sx={{ fontSize: 12 }}>
-                  {card.source || "Attendance"}
-                </Typography>
-
-                <Typography sx={{ fontSize: 11 }}>
-                  {formatDate(card.issuedAt)}
-                </Typography>
-
-                <Typography sx={{ fontSize: 11 }} color="text.secondary">
-                  {getCardStatusLabel(card.status)}
-                </Typography>
-              </Box>
-            ))}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  sm: "repeat(3, minmax(0, 1fr))",
+                  lg: "repeat(4, minmax(0, 1fr))",
+                },
+                gap: 1.5,
+              }}
+            >
+              {cards.map((card, index) => (
+                <IssuedCardTile
+                  key={`${card.issuedAt}-${index}`}
+                  color={card.color}
+                  source={card.source || "Attendance"}
+                  issuedAt={formatDate(card.issuedAt, "No date")}
+                  status={getCardStatusLabel(card.status)}
+                  sx={{ minHeight: 92 }}
+                />
+              ))}
+            </Box>
           </>
         )}
-      </Card>
+      </SectionCard>
 
       <Card
         elevation={0}
@@ -480,7 +428,7 @@ function MemberFinesRewards() {
           p: 2.25,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 2.5,
+          borderRadius: "12px",
           mb: 2.5,
           minWidth: 0,
         }}
@@ -501,7 +449,7 @@ function MemberFinesRewards() {
               size="small"
               color="success"
               variant="outlined"
-              sx={{ height: 20, fontSize: 10 }}
+              sx={{ height: 20, fontSize: 11 }}
             />
           </Stack>
 
@@ -510,7 +458,7 @@ function MemberFinesRewards() {
             size="small"
             onClick={fetchRecords}
             disabled={recordsLoading}
-            sx={{ textTransform: "none", borderRadius: 1.5 }}
+            sx={{ textTransform: "none", borderRadius: "8px" }}
           >
             Refresh
           </Button>
@@ -523,7 +471,7 @@ function MemberFinesRewards() {
         ) : recordsError ? (
           <Alert
             severity="error"
-            sx={{ borderRadius: 1.5 }}
+            sx={{ borderRadius: "8px" }}
             action={
               <Button color="inherit" size="small" onClick={fetchRecords}>
                 Retry
@@ -542,7 +490,7 @@ function MemberFinesRewards() {
               No attendance records yet
             </Typography>
 
-            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
+            <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
               Records appear here after your first check-in.
             </Typography>
           </Box>
@@ -558,7 +506,7 @@ function MemberFinesRewards() {
             >
               {["DATE", "CHECK IN", "CHECK OUT", "STATUS"].map((item) => (
                 <Typography
-                  key={item} sx={{ fontSize: 10, fontWeight: 700 }}
+                  key={item} sx={{ fontSize: 11, fontWeight: 700 }}
                   color="text.secondary"
                 >
                   {item}
@@ -582,32 +530,24 @@ function MemberFinesRewards() {
                   py: 1.5,
                 }}
               >
-                <Typography sx={{ fontSize: 12 }}>{formatDate(record.date)}</Typography>
+                <Typography sx={{ fontSize: 13 }}>{formatDate(record.date)}</Typography>
 
-                <Typography sx={{ fontSize: 12 }}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatTime(record.checkInTime)}
                 </Typography>
 
-                <Typography sx={{ fontSize: 12 }}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatTime(record.checkOutTime)}
                 </Typography>
 
                 <Box>
-                  <Chip
-                    label={record.status}
-                    size="small"
-                    color={attendanceStatusColor(record.status)}
-                    variant={
-                      record.status === "Not reported" ? "outlined" : "filled"
-                    }
-                    sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
-                  />
+                  <StatusPill status={record.status} />
                 </Box>
               </Box>
             ))}
 
             {records.length > 10 && (
-              <Typography sx={{ fontSize: 10, mt: 1 }} color="text.secondary">
+              <Typography sx={{ fontSize: 11, mt: 1 }} color="text.secondary">
                 Showing the 10 most recent of {records.length} records.
               </Typography>
             )}
@@ -633,7 +573,7 @@ function MemberFinesRewards() {
             p: 2.25,
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 2.5,
+            borderRadius: "12px",
             minWidth: 0,
           }}
         >
@@ -654,7 +594,7 @@ function MemberFinesRewards() {
               Fines are not available yet
             </Typography>
 
-            <Typography sx={{ fontSize: 12, mt: 0.5, maxWidth: 290, mx: "auto" }}
+            <Typography sx={{ fontSize: 13, mt: 0.5, maxWidth: 290, mx: "auto" }}
               color="text.secondary"
             >
               Nothing to show here yet.
@@ -668,7 +608,7 @@ function MemberFinesRewards() {
             p: 2.25,
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 2.5,
+            borderRadius: "12px",
             minWidth: 0,
           }}
         >
@@ -685,7 +625,7 @@ function MemberFinesRewards() {
               <CircularProgress size={26} />
             </Box>
           ) : rewardsError ? (
-            <Alert severity="error" sx={{ borderRadius: 2 }}>
+            <Alert severity="error" sx={{ borderRadius: "10px" }}>
               {rewardsError}
             </Alert>
           ) : rewards.length === 0 ? (
@@ -698,7 +638,7 @@ function MemberFinesRewards() {
                 No rewards yet
               </Typography>
 
-              <Typography sx={{ fontSize: 11, mt: 0.7, maxWidth: 260, mx: "auto" }}
+              <Typography sx={{ fontSize: 12, mt: 0.7, maxWidth: 260, mx: "auto" }}
                 color="text.secondary"
               >
                 Green cards turn into rewards once you reach the threshold on
@@ -726,7 +666,7 @@ function MemberFinesRewards() {
                       p: 1.25,
                       border: "1px solid",
                       borderColor: "divider",
-                      borderRadius: 2,
+                      borderRadius: "10px",
                     }}
                   >
                     <Box sx={{ minWidth: 0 }}>
@@ -734,7 +674,7 @@ function MemberFinesRewards() {
                         {formatMoney(getValue(reward, "amount", "Amount"))}
                       </Typography>
 
-                      <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
                         {createdAt
                           ? new Date(createdAt).toLocaleDateString("en-GB", {
                               day: "2-digit",

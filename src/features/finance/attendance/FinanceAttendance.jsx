@@ -148,7 +148,7 @@ export default function FinanceAttendance() {
       {error ? (
         <Alert
           severity="error"
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: "10px" }}
           action={
             <Button color="inherit" size="small" onClick={loadRecords}>
               Retry
@@ -223,7 +223,7 @@ export default function FinanceAttendance() {
           p: 2.25,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 2.5,
+          borderRadius: "12px",
           minWidth: 0,
         }}
       >
@@ -241,7 +241,7 @@ export default function FinanceAttendance() {
               No attendance records yet
             </Typography>
 
-            <Typography sx={{ fontSize: 11, mt: 0.5 }} color="text.secondary">
+            <Typography sx={{ fontSize: 12, mt: 0.5 }} color="text.secondary">
               Records appear here after your first check-in.
             </Typography>
           </Box>
@@ -257,7 +257,7 @@ export default function FinanceAttendance() {
             >
               {["DATE", "CHECK IN", "CHECK OUT", "STATUS", ""].map((label) => (
                 <Typography
-                  key={label} sx={{ fontSize: 10, fontWeight: 700 }}
+                  key={label} sx={{ fontSize: 11, fontWeight: 700 }}
                   color="text.secondary"
                 >
                   {label}
@@ -281,15 +281,15 @@ export default function FinanceAttendance() {
                   borderColor: "divider",
                 }}
               >
-                <Typography sx={{ fontSize: 12 }}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatDate(record.date)}
                 </Typography>
 
-                <Typography sx={{ fontSize: 12 }}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatTime(record.checkInTime)}
                 </Typography>
 
-                <Typography sx={{ fontSize: 12 }}>
+                <Typography sx={{ fontSize: 13 }}>
                   {formatTime(record.checkOutTime)}
                 </Typography>
 
@@ -309,7 +309,7 @@ export default function FinanceAttendance() {
                               ? "info"
                               : "default"
                     }
-                    sx={{ height: 22, fontSize: 10, fontWeight: 600 }}
+                    sx={{ height: 22, fontSize: 11, fontWeight: 600 }}
                   />
                 </Box>
 
@@ -335,7 +335,7 @@ export default function FinanceAttendance() {
               <CircularProgress size={24} />
             </Box>
           ) : detailsError ? (
-            <Alert severity="error" sx={{ borderRadius: 2 }}>
+            <Alert severity="error" sx={{ borderRadius: "10px" }}>
               {detailsError}
             </Alert>
           ) : detailsRecord ? (
@@ -353,11 +353,11 @@ export default function FinanceAttendance() {
                   direction="row" sx={{ justifyContent: "space-between" }}
                   spacing={2}
                 >
-                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {label}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {value}
                   </Typography>
                 </Stack>

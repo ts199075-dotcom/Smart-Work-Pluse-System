@@ -108,7 +108,7 @@ const ChartCard = ({ title, subtitle, children }) => (
       minWidth: 0,
       boxSizing: "border-box",
       border: "1px solid #E8EDF4",
-      borderRadius: 3,
+      borderRadius: "14px",
       backgroundColor: "#FFFFFF",
       overflow: "hidden",
       transition: "0.2s ease",
@@ -123,7 +123,7 @@ const ChartCard = ({ title, subtitle, children }) => (
       </Typography>
 
       {subtitle && (
-        <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
+        <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 12}}>
           {subtitle}
         </Typography>
       )}
@@ -148,7 +148,7 @@ const SectionHeading = ({ title, subtitle }) => (
     </Typography>
 
     {subtitle && (
-      <Typography color="#94A3B8" sx={{ mt: 0.4, fontSize: 12}}>
+      <Typography color="#94A3B8" sx={{ mt: 0.4, fontSize: 13}}>
         {subtitle}
       </Typography>
     )}
@@ -464,12 +464,12 @@ const CompanyAnalytics = () => {
             variant="outlined"
             sx={{
               height: 30,
-              borderRadius: 2,
+              borderRadius: "10px",
               borderColor: "#BFDBFE",
               backgroundColor: "#EFF6FF",
               color: "#2563EB",
               fontWeight: 600,
-              fontSize: 11,
+              fontSize: 12,
             }}
           />
 
@@ -480,7 +480,7 @@ const CompanyAnalytics = () => {
             disabled={loading}
             sx={{
               height: 32,
-              borderRadius: 2,
+              borderRadius: "10px",
               textTransform: "none",
               fontWeight: 600,
             }}
@@ -493,7 +493,7 @@ const CompanyAnalytics = () => {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2, alignItems: "center" }}
+          sx={{ mb: 3, borderRadius: "10px", alignItems: "center" }}
           action={
             <Button
               color="inherit"
@@ -570,7 +570,7 @@ const CompanyAnalytics = () => {
           p: 2.5,
           mb: 3.5,
           border: "1px solid #E8EDF4",
-          borderRadius: 3,
+          borderRadius: "14px",
           backgroundColor: "#FFFFFF",
         }}
       >
@@ -584,7 +584,7 @@ const CompanyAnalytics = () => {
               Overall Project Progress
             </Typography>
 
-            <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 11}}>
+            <Typography color="#94A3B8" sx={{ mt: 0.5, fontSize: 12}}>
               Average completion across all company projects
             </Typography>
           </Box>
@@ -599,21 +599,21 @@ const CompanyAnalytics = () => {
           value={analytics.averageProgress}
           sx={{
             height: 9,
-            borderRadius: 5,
+            borderRadius: 999,
             backgroundColor: "#E8EDF4",
             "& .MuiLinearProgress-bar": {
-              borderRadius: 5,
+              borderRadius: 999,
               backgroundColor: "#2563EB",
             },
           }}
         />
 
         <Stack direction="row" sx={{ mt: 1, justifyContent: "space-between"}}>
-          <Typography sx={{ fontSize: 10 }} color="#94A3B8">
+          <Typography sx={{ fontSize: 11 }} color="#94A3B8">
             0%
           </Typography>
 
-          <Typography sx={{ fontSize: 10 }} color="#94A3B8">
+          <Typography sx={{ fontSize: 11 }} color="#94A3B8">
             100%
           </Typography>
         </Stack>
@@ -652,7 +652,7 @@ const CompanyAnalytics = () => {
                   verticalAlign="bottom"
                   iconType="circle"
                   iconSize={7}
-                  wrapperStyle={{ fontSize: 10 }}
+                  wrapperStyle={{ fontSize: 11 }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -699,9 +699,9 @@ const CompanyAnalytics = () => {
                 <Tooltip
                   formatter={(value) => [`${value}%`, "Progress"]}
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF4",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                 />
 
@@ -752,9 +752,9 @@ const CompanyAnalytics = () => {
 
                 <Tooltip
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF4",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                 />
 
@@ -843,7 +843,7 @@ const CompanyAnalytics = () => {
 
                 <XAxis
                   dataKey="day"
-                  tick={{ fontSize: 10, fill: "#64748B" }}
+                  tick={{ fontSize: 11, fill: "#64748B" }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -863,9 +863,9 @@ const CompanyAnalytics = () => {
                     payload?.[0]?.payload?.date || label
                   }
                   contentStyle={{
-                    borderRadius: 10,
+                    borderRadius: "10px",
                     border: "1px solid #E8EDF4",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                 />
 
@@ -900,7 +900,7 @@ const CompanyAnalytics = () => {
               sx={{
                 width: 52,
                 height: 52,
-                borderRadius: 2.5,
+                borderRadius: "12px",
                 backgroundColor: "#DCFCE7",
                 color: "#16A34A",
                 display: "flex",
@@ -935,13 +935,13 @@ const CompanyAnalytics = () => {
                 backgroundColor: "#F0FDF4",
                 color: "#15803D",
                 fontWeight: 600,
-                fontSize: 10,
+                fontSize: 11,
               }}
             />
 
             <Typography
               color="#94A3B8"
-              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6, fontSize: 10}}
+              sx={{ mt: 1.5, maxWidth: 230, lineHeight: 1.6, fontSize: 11}}
             >
               Present and late records are counted as attendance.
               Missing records are not automatically counted as absences.
@@ -955,12 +955,12 @@ const CompanyAnalytics = () => {
         sx={{
           mt: 3,
           p: 2,
-          borderRadius: 2.5,
+          borderRadius: "12px",
           backgroundColor: "#EFF6FF",
           border: "1px solid #DBEAFE",
         }}
       >
-        <Typography sx={{ fontSize: 12, lineHeight: 1.7 }} color="#1E40AF">
+        <Typography sx={{ fontSize: 13, lineHeight: 1.7 }} color="#1E40AF">
           <strong>Data information:</strong> All analytics are calculated from
           your employees, projects, tasks and attendance records. Use Refresh to
           pull the latest figures.

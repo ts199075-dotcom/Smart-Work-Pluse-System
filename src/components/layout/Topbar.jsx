@@ -29,6 +29,7 @@ import {
 import { getNavigationByRole } from "../../config/navigation";
 import { useAuth } from "../../contexts/AuthContext";
 import useUnreadNotifications from "../../hooks/useUnreadNotifications";
+import { brand, surface, text } from "../../theme/tokens";
 
 const ROLE_LABELS = {
   member: "Employee",
@@ -84,10 +85,11 @@ function Topbar({
       position="static"
       elevation={0}
       sx={{
-        backgroundColor: "#FFFFFF",
-        color: "#172B4D",
-        borderBottom: "1px solid #E2E8F0",
+        backgroundColor: surface.card,
+        color: text.primary,
+        borderBottom: `1px solid ${surface.border}`,
         width: "100%",
+        boxShadow: "none",
       }}
     >
       <Toolbar
@@ -116,7 +118,7 @@ function Topbar({
             aria-label="Open navigation menu"
             sx={{
               display: { xs: "flex", md: "none" },
-              color: "#17365D",
+              color: brand.navy,
               flexShrink: 0,
             }}
           >
@@ -125,7 +127,7 @@ function Topbar({
 
           <Box sx={{ minWidth: 0, overflow: "hidden" }}>
             <Breadcrumbs
-              separator={<NavigateNextRounded fontSize="small" />}
+              separator={<NavigateNextRounded sx={{ fontSize: 16, color: text.muted }} />}
               sx={{
                 "& .MuiBreadcrumbs-ol": {
                   flexWrap: "nowrap",
@@ -140,24 +142,27 @@ function Topbar({
                 },
                 "& .MuiBreadcrumbs-separator": {
                   flexShrink: 0,
+                  mx: 0.5,
                 },
               }}
             >
               <Link
                 component={RouterLink}
                 to="/dashboard"
-                underline="hover"
+                underline="none"
                 color="inherit"
                 sx={{
-                  fontSize: 12,
+                  fontSize: 13,
+                  color: text.secondary,
                   whiteSpace: "nowrap",
+                  "&:hover": { color: brand.navy },
                 }}
               >
                 Workspace
               </Link>
 
-              <Typography sx={{ fontSize: 12, fontWeight: 600 }}
-                color="text.primary"
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 600, color: brand.navy }}
                 noWrap
               >
                 {pageTitle}
@@ -171,7 +176,7 @@ function Topbar({
             display: "flex",
             alignItems: "center",
             justifyContent: "flex-end",
-            gap: { xs: 0.5, sm: 1, md: 2 },
+            gap: { xs: 0.5, sm: 1, md: 1.5 },
             flexShrink: 0,
           }}
         >
@@ -179,55 +184,64 @@ function Topbar({
             sx={{
               display: { xs: "none", sm: "flex" },
               alignItems: "center",
-              backgroundColor: "#F5F7FB",
-              border: "1px solid #E2E8F0",
+              backgroundColor: surface.sunken,
+              border: `1px solid ${surface.border}`,
               borderRadius: "10px",
               px: 1.5,
-              width: { sm: 150, md: 240 },
+              width: { sm: 160, md: 260 },
               height: 40,
             }}
           >
-            <SearchRounded sx={{ color: "#64748B", mr: 1 }} />
+            <SearchRounded sx={{ color: text.muted, mr: 1, fontSize: 19 }} />
 
             <InputBase
-              placeholder="Search..."
-              sx={{ fontSize: 13, width: "100%" }}
+              placeholder="Search employees, projects, tasks"
+              sx={{
+                fontSize: 13,
+                width: "100%",
+                "& input::placeholder": { color: text.muted, opacity: 1 },
+              }}
             />
           </Box>
 
           {hasNotifications && (
-            <IconButton
-              onClick={handleNotificationsClick}
-              aria-label="Open notifications"
-              sx={{
-                color: "#64748B",
-                flexShrink: 0,
-              }}
-            >
-              <Badge
-                badgeContent={unreadCount}
-                color="error"
-                invisible={unreadCount === 0}
+            <Tooltip title="Notifications">
+              <IconButton
+                onClick={handleNotificationsClick}
+                aria-label="Open notifications"
+                sx={{
+                  color: text.secondary,
+                  flexShrink: 0,
+                  "&:hover": { backgroundColor: surface.sunken },
+                }}
               >
-                <NotificationsNoneRounded />
-              </Badge>
-            </IconButton>
+                <Badge
+                  variant="dot"
+                  color="error"
+                  invisible={unreadCount === 0}
+                >
+                  <NotificationsNoneRounded sx={{ fontSize: 21 }} />
+                </Badge>
+              </IconButton>
+            </Tooltip>
           )}
 
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: { xs: 0, md: 1.2 },
+              gap: 1.25,
               whiteSpace: "nowrap",
+              pl: { xs: 0, md: 1 },
+              borderLeft: { xs: "none", md: `1px solid ${surface.borderSoft}` },
             }}
           >
             <Avatar
               sx={{
-                width: 38,
-                height: 38,
-                backgroundColor: "#DBEAFE",
-                color: "#2563EB",
+                width: 36,
+                height: 36,
+                backgroundColor: brand.blueTint,
+                color: brand.blue,
                 fontSize: 13,
                 fontWeight: 700,
               }}
@@ -236,38 +250,32 @@ function Topbar({
             </Avatar>
 
             <Box sx={{ display: { xs: "none", md: "block" } }}>
-              <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+              <Typography
+                sx={{ fontSize: 13, fontWeight: 600, color: brand.navy, lineHeight: 1.3 }}
+              >
                 {userName}
               </Typography>
 
-              {userEmail ? (
+              <Tooltip title={userEmail || ""}>
                 <Typography
-                  color="text.secondary"
-                  sx={{ display: { xs: "none", lg: "block" }, fontSize: 11}}
+                  sx={{ fontSize: 12, color: text.secondary, lineHeight: 1.3 }}
                 >
-                  {userEmail}
+                  {userRole}
                 </Typography>
-              ) : null}
-
-              <Typography sx={{ fontSize: 10 }} color="text.secondary">
-                {userRole}
-              </Typography>
+              </Tooltip>
             </Box>
           </Box>
 
-          <Tooltip title="Logout">
+          <Tooltip title="Sign out">
             <IconButton
               onClick={handleLogout}
-              aria-label="Logout"
+              aria-label="Sign out"
               sx={{
-                color: "#DC2626",
-                ml: { xs: 0, md: 0.5 },
-                "&:hover": {
-                  backgroundColor: "#FEE2E2",
-                },
+                color: text.secondary,
+                "&:hover": { backgroundColor: "#FEE2E2", color: "#B91C1C" },
               }}
             >
-              <LogoutRounded />
+              <LogoutRounded sx={{ fontSize: 20 }} />
             </IconButton>
           </Tooltip>
         </Box>

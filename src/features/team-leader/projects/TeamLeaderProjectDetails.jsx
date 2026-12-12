@@ -299,7 +299,7 @@ function TeamLeaderProjectDetails() {
           sx={{
             p: 5,
             textAlign: "center",
-            borderRadius: 3,
+            borderRadius: "14px",
             border: "1px solid #E2E8F0",
           }}
         >
@@ -401,7 +401,7 @@ function TeamLeaderProjectDetails() {
         sx={{ mb: 3, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
-          <Typography variant="h4" sx={{ color: "#17365D", mb: 1 }}>
+          <Typography variant="h3" sx={{ color: "#17365D", mb: 1 }}>
             {projectName}
           </Typography>
 
@@ -528,11 +528,11 @@ function TeamLeaderProjectDetails() {
             value={projectProgress}
             sx={{
               height: 10,
-              borderRadius: 5,
+              borderRadius: 999,
               mt: 2,
               backgroundColor: "#E2E8F0",
               "& .MuiLinearProgress-bar": {
-                borderRadius: 5,
+                borderRadius: 999,
                 backgroundColor:
                   projectProgress === 100 ? "#16A34A" : "#2563EB",
               },
@@ -571,7 +571,7 @@ function TeamLeaderProjectDetails() {
               onClick={() => setManageTeamOpen(true)}
               sx={{
                 textTransform: "none",
-                borderRadius: 2,
+                borderRadius: "10px",
                 whiteSpace: "nowrap",
               }}
             >
@@ -616,7 +616,7 @@ function TeamLeaderProjectDetails() {
               justifyContent: "center",
               textAlign: "center",
               border: "1px dashed #CBD5E1",
-              borderRadius: 2,
+              borderRadius: "10px",
               p: 2,
             }}
           >
@@ -742,7 +742,7 @@ function TeamLeaderProjectDetails() {
                           value={taskProgress}
                           sx={{
                             height: 6,
-                            borderRadius: 5,
+                            borderRadius: 999,
                           }}
                         />
                       </Stack>
@@ -789,7 +789,7 @@ function TeamLeaderProjectDetails() {
         maxWidth="sm"
         slotProps={{ paper: {
           sx: {
-            borderRadius: 3,
+            borderRadius: "14px",
           },
         } }}
       >
@@ -829,7 +829,7 @@ function TeamLeaderProjectDetails() {
           )}
 
           {!membersLoading && membersError && (
-            <Alert severity="error" sx={{ borderRadius: 2 }}>
+            <Alert severity="error" sx={{ borderRadius: "10px" }}>
               {membersError}
             </Alert>
           )}
@@ -845,7 +845,7 @@ function TeamLeaderProjectDetails() {
                     justifyContent: "space-between",
                     gap: 2,
                     p: 1.5,
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     border: "1px solid #E2E8F0",
                     backgroundColor: "#FFFFFF",
                   }}
@@ -861,7 +861,7 @@ function TeamLeaderProjectDetails() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: 700,
                       }}
                     >
@@ -898,7 +898,7 @@ function TeamLeaderProjectDetails() {
               sx={{
                 minHeight: 120,
                 border: "1px dashed #CBD5E1",
-                borderRadius: 2,
+                borderRadius: "10px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",

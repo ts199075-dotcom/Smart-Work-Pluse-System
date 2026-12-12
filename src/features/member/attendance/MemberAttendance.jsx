@@ -3,8 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
-  Paper,
-  Chip,
   Select,
   MenuItem,
   FormControl,
@@ -24,6 +22,16 @@ import {
 } from "@mui/icons-material";
 
 import AttendanceCheckInPanel from "../../../components/attendance/AttendanceCheckInPanel";
+import PageHeader from "../../../components/common/PageHeader";
+import SectionCard from "../../../components/common/SectionCard";
+import StatCard from "../../../components/common/StatCard";
+import StatusPill from "../../../components/common/StatusPill";
+import {
+  AttendanceCardTile,
+  AttendanceCardLegend,
+  getAttendanceCardStyle,
+} from "../../../components/common/AttendanceCardTile";
+import { brand, text } from "../../../theme/tokens";
 import { getMyAttendance } from "../../../services/attendanceService";
 import {
   formatHours,
@@ -34,6 +42,23 @@ import {
 } from "../../../utils/attendance";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const dayLabel = (status) => {
+  switch (status) {
+    case "Present":
+      return "Present";
+    case "Late":
+    case "Very Late":
+      return "Late";
+    case "Absent":
+    case "Unpaid Absence":
+      return "Absent";
+    case "On Leave":
+      return "Leave";
+    default:
+      return "";
+  }
+};
 
 const statusStyles = {
   Present: { background: "#DCFCE7", color: "#15803D" },
@@ -173,6 +198,34 @@ function MemberAttendance() {
     return { presentDays, lateDays, absentDays, totalMinutes };
   }, [monthlyAttendance]);
 
+  const monthCardTiles = useMemo(() => {
+    const counts = monthlyAttendance.reduce((accumulator, record) => {
+      (Array.isArray(record.cards) ? record.cards : []).forEach((card) => {
+        const key = Number(card?.color ?? card?.Color);
+
+        if (!key) return;
+
+        accumulator[key] = (accumulator[key] || 0) + 1;
+      });
+
+      return accumulator;
+    }, {});
+
+    return [
+      { color: "Green", value: 1, caption: "Arrival before 8:00" },
+      { color: "Blue", value: 2, caption: "Arrival 8:00 to 9:00" },
+      { color: "Black", value: 3, caption: "Arrival after 9:00" },
+      { color: "Yellow", value: 4, caption: "Recorded by HR" },
+    ]
+      .filter((entry) => (counts[entry.value] || 0) > 0 || entry.value <= 3)
+      .filter((entry) => entry.value !== 4 || (counts[4] || 0) > 0)
+      .map((entry) => ({
+        color: entry.color,
+        count: counts[entry.value] || 0,
+        caption: entry.caption,
+      }));
+  }, [monthlyAttendance]);
+
   const selectedRecord = attendanceByDay[selectedDay];
 
   const calendarDays = [
@@ -220,18 +273,10 @@ function MemberAttendance() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2, mb: 3 }}
-      >
-        <Box>
-          <Typography variant="h3" sx={{ mb: 0.5, fontWeight: 700 }}>
-            My Attendance
-          </Typography>
-
-          <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-            Track your monthly attendance and working hours.
-          </Typography>
-        </Box>
-
+      <PageHeader
+        title="My attendance"
+        subtitle="Check in, check out and follow your cards for the month."
+        action={
         <FormControl size="small" sx={{ minWidth: 170 }}>
           <Select
             value={selectedMonth}
@@ -268,7 +313,8 @@ function MemberAttendance() {
             })}
           </Select>
         </FormControl>
-      </Box>
+        }
+      />
 
       {error && (
         <Alert
@@ -305,44 +351,15 @@ function MemberAttendance() {
           const Icon = card.icon;
 
           return (
-            <Paper
+            <StatCard
               key={card.title}
-              elevation={0}
-              sx={{
-                p: 2.5,
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: "14px",
-              }}
-            >
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                <Box
-                  sx={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: "12px",
-                    backgroundColor: card.background,
-                    color: card.color,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon />
-                </Box>
-
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
-                    {card.title}
-                  </Typography>
-
-                  <Typography variant="h4" sx={{ mt: 0.3 }}>
-                    {loading ? "--" : card.value}
-                  </Typography>
-                </Box>
-              </Box>
-            </Paper>
+              title={card.title}
+              value={loading ? "--" : card.value}
+              icon={<Icon />}
+              color={card.color}
+              bg={card.background}
+              iconPosition="start"
+            />
           );
         })}
       </Box>
@@ -358,19 +375,11 @@ function MemberAttendance() {
           alignItems: "start",
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2, md: 3 },
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "14px",
-            minWidth: 0,
-          }}
+        <SectionCard
+          title="Monthly overview"
+          subtitle="Every recorded day, with its card colour and result"
+          sx={{ minWidth: 0 }}
         >
-          <Typography variant="h5" sx={{ mb: 3 }}>
-            Monthly Overview
-          </Typography>
 
           <Box
             sx={{
@@ -382,7 +391,7 @@ function MemberAttendance() {
           >
             {weekdays.map((day) => (
               <Typography
-                key={day} sx={{ textAlign: "center", fontSize: 12, fontWeight: 600 }}
+                key={day} sx={{ textAlign: "center", fontSize: 13, fontWeight: 600 }}
                 color="text.secondary"
               >
                 {day}
@@ -401,89 +410,146 @@ function MemberAttendance() {
               const record = day ? attendanceByDay[day] : null;
               const isSelected = day === selectedDay;
 
+              const cardStyle =
+                record && Array.isArray(record.cards) && record.cards.length > 0
+                  ? getAttendanceCardStyle(record.cards[0]?.color)
+                  : null;
+
               const style = record
                 ? statusStyles[record.status] || statusStyles.Recorded
                 : null;
+
+              const cellLabel = cardStyle
+                ? cardStyle.label
+                : record
+                  ? dayLabel(record.status)
+                  : "";
+
+              const cellBg = isSelected
+                ? brand.blue
+                : cardStyle
+                  ? cardStyle.bg
+                  : style
+                    ? style.background
+                    : "transparent";
+
+              const cellColor = isSelected
+                ? "#FFFFFF"
+                : cardStyle
+                  ? cardStyle.fg
+                  : style
+                    ? style.color
+                    : text.muted;
 
               return (
                 <Box
                   key={index}
                   onClick={() => day && setSelectedDay(day)}
                   sx={{
-                    minHeight: { xs: 42, sm: 58 },
+                    minHeight: { xs: 52, sm: 64 },
                     display: "flex",
+                    flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
+                    gap: 0.25,
                     borderRadius: "10px",
                     cursor: day ? "pointer" : "default",
-                    backgroundColor: isSelected
-                      ? "#2563EB"
-                      : style
-                        ? style.background
-                        : "transparent",
-                    color: isSelected
-                      ? "#FFFFFF"
-                      : style
-                        ? style.color
-                        : "#64748B",
+                    backgroundColor: cellBg,
+                    color: cellColor,
                     border: isSelected
-                      ? "2px solid #1D4ED8"
+                      ? `1px solid ${brand.blueDark}`
                       : "1px solid transparent",
-                    fontWeight: isSelected || record ? 700 : 400,
-                    fontSize: 13,
                     transition: "0.2s",
-                    "&:hover": day ? { borderColor: "#2563EB" } : {},
+                    "&:hover": day ? { borderColor: brand.blue } : {},
                   }}
                 >
-                  {day}
+                  <Typography
+                    sx={{
+                      fontSize: 13,
+                      fontWeight: isSelected || record ? 700 : 400,
+                      color: "inherit",
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {day}
+                  </Typography>
+
+                  {cellLabel ? (
+                    <Typography
+                      sx={{
+                        fontSize: 10,
+                        fontWeight: 600,
+                        color: "inherit",
+                        opacity: 0.9,
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {cellLabel}
+                    </Typography>
+                  ) : null}
                 </Box>
               );
             })}
           </Box>
 
-          <Divider sx={{ my: 3 }} />
+          <Divider sx={{ my: 2.5 }} />
 
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-            {Object.entries(statusStyles)
-              .filter(([key]) => key !== "Recorded")
-              .map(([key, item]) => (
-                <Box
-                  key={key} sx={{ display: "flex", alignItems: "center", gap: 0.8 }}
-                >
-                  <Box
-                    sx={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      backgroundColor: item.color,
-                    }}
-                  />
+          <Typography
+            sx={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: text.secondary,
+              mb: 1,
+            }}
+          >
+            Cards issued this month
+          </Typography>
 
-                  <Typography sx={{ fontSize: 11 }} color="text.secondary">
-                    {key}
-                  </Typography>
-                </Box>
+          {monthCardTiles.length > 0 ? (
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  sm: `repeat(${monthCardTiles.length}, minmax(0, 1fr))`,
+                },
+                gap: 1.5,
+                mb: 2,
+              }}
+            >
+              {monthCardTiles.map((tile) => (
+                <AttendanceCardTile
+                  key={tile.color}
+                  color={tile.color}
+                  count={tile.count}
+                  caption={tile.caption}
+                  size="sm"
+                />
               ))}
-          </Box>
-        </Paper>
+            </Box>
+          ) : (
+            <Typography sx={{ fontSize: 13, mb: 2 }} color="text.secondary">
+              No cards were recorded for this month.
+            </Typography>
+          )}
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: 3,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "14px",
-            minWidth: 0,
-          }}
+          <AttendanceCardLegend
+            items={[
+              { color: "Green", label: "Present" },
+              { color: "Blue", label: "Late" },
+              { color: "Black", label: "Absent" },
+              { color: "Yellow", label: "Leave / other" },
+            ]}
+          />
+        </SectionCard>
+
+        <SectionCard
+          title="Daily details"
+          subtitle={`${monthLabel} · day ${selectedDay}`}
+          sx={{ minWidth: 0 }}
         >
-          <Typography variant="h5" sx={{ mb: 1 }}>
-            Daily Details
-          </Typography>
-
-          <Typography sx={{ fontSize: 12, mb: 2.5 }} color="text.secondary">
-            {monthLabel} · {selectedDay}
-          </Typography>
 
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
@@ -491,9 +557,8 @@ function MemberAttendance() {
             </Box>
           ) : selectedRecord ? (
             <>
-              <Chip
-                label={selectedRecord.status}
-                size="small"
+              <StatusPill
+                status={selectedRecord.status}
                 sx={{
                   mb: 3,
                   backgroundColor: selectedStatusStyle.background,
@@ -547,12 +612,12 @@ function MemberAttendance() {
           )}
 
           <Box sx={{ mt: 3, p: 2, borderRadius: "10px", bgcolor: "#F5F7FB" }}>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
+            <Typography sx={{ fontSize: 13 }} color="text.secondary">
               Select any day from the calendar to view its attendance
               information.
             </Typography>
           </Box>
-        </Paper>
+        </SectionCard>
       </Box>
 
     </Box>

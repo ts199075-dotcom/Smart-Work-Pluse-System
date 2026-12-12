@@ -127,7 +127,7 @@ function SectionTitle({ title, subtitle }) {
       {subtitle && (
         <Typography
           color="text.secondary"
-          sx={{ lineHeight: 1.7, fontSize: 12}}
+          sx={{ lineHeight: 1.7, fontSize: 13}}
         >
           {subtitle}
         </Typography>
@@ -521,7 +521,7 @@ function MemberOvertime() {
                 </Box>
 
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {card.title}
                   </Typography>
 
@@ -536,7 +536,7 @@ function MemberOvertime() {
 
               <Typography
                 color="text.secondary"
-                sx={{ lineHeight: 1.6, fontSize: 11, mt: 2}}
+                sx={{ lineHeight: 1.6, fontSize: 12, mt: 2}}
               >
                 {card.description}
               </Typography>
@@ -724,7 +724,7 @@ function MemberOvertime() {
                     <Typography
                       key={heading}
                       color="text.secondary"
-                      sx={{ lineHeight: 1.5, fontSize: 10, fontWeight: 700}}
+                      sx={{ lineHeight: 1.5, fontSize: 11, fontWeight: 700}}
                     >
                       {heading}
                     </Typography>
@@ -754,22 +754,22 @@ function MemberOvertime() {
                         "&:hover": { backgroundColor: "#F8FAFC" },
                       }}
                     >
-                      <Typography sx={{ fontSize: 12 }}>
+                      <Typography sx={{ fontSize: 13 }}>
                         {formatDate(request.startedAt)}
                       </Typography>
 
                       <Typography
-                        sx={{ overflowWrap: "anywhere", fontSize: 12, fontWeight: 600}}
+                        sx={{ overflowWrap: "anywhere", fontSize: 13, fontWeight: 600}}
                       >
                         {request.projectName || "—"}
                       </Typography>
 
-                      <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                      <Typography sx={{ fontSize: 13 }} color="text.secondary">
                         {formatDuration(request.durationMinutes)}
                       </Typography>
 
                       <Typography
-                        sx={{ overflowWrap: "anywhere", fontSize: 12, fontWeight: 600}}
+                        sx={{ overflowWrap: "anywhere", fontSize: 13, fontWeight: 600}}
                       >
                         {formatAmount(request.amount)}
                       </Typography>
@@ -780,7 +780,7 @@ function MemberOvertime() {
                           size="small"
                           sx={{
                             width: "fit-content",
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: 600,
                             backgroundColor: style.background,
                             color: style.color,
@@ -799,7 +799,7 @@ function MemberOvertime() {
                               handleStop(request);
                             }}
                             sx={{
-                              fontSize: 10,
+                              fontSize: 11,
                               py: 0.2,
                               px: 1,
                               minWidth: 0,
@@ -829,7 +829,7 @@ function MemberOvertime() {
 
                   <Typography
                     color="text.secondary"
-                    sx={{ lineHeight: 1.6, fontSize: 11, mt: 0.75}}
+                    sx={{ lineHeight: 1.6, fontSize: 12, mt: 0.75}}
                   >
                     Your submitted requests will appear here.
                   </Typography>
@@ -851,7 +851,7 @@ function MemberOvertime() {
 
             <Typography
               color="text.secondary"
-              sx={{ lineHeight: 1.7, fontSize: 11}}
+              sx={{ lineHeight: 1.7, fontSize: 12}}
             >
               Only approved overtime requests are added to your payroll.
             </Typography>

@@ -413,7 +413,7 @@ function TeamLeaderProjects() {
         sx={{ mb: 4, justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }}}
       >
         <Box>
-          <Typography variant="h4" sx={{ color: "#17365D", mb: 0.5 }}>
+          <Typography variant="h3" sx={{ color: "#17365D", mb: 0.5 }}>
             Projects
           </Typography>
 
@@ -477,7 +477,7 @@ function TeamLeaderProjects() {
             </Typography>
 
             <Typography
-              variant="h4"
+              variant="h3"
               sx={{ mt: 1, color: item.color, fontWeight: 700 }}
             >
               {item.value}
@@ -695,10 +695,10 @@ function TeamLeaderProjects() {
                               value={progress}
                               sx={{
                                 height: 7,
-                                borderRadius: 5,
+                                borderRadius: 999,
                                 backgroundColor: "#E2E8F0",
                                 "& .MuiLinearProgress-bar": {
-                                  borderRadius: 5,
+                                  borderRadius: 999,
                                   backgroundColor:
                                     progress === 100 ? "#16A34A" : "#2563EB",
                                 },

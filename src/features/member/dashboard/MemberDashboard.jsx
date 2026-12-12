@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   Box,
   Typography,
-  Paper,
   Chip,
   LinearProgress,
   Stack,
-  Avatar,
   Divider,
   Alert,
   Button,
@@ -19,8 +18,6 @@ import {
   AssignmentRounded,
   WarningAmberRounded,
   CheckCircleRounded,
-  AccessTimeRounded,
-  EventAvailableRounded,
 } from "@mui/icons-material";
 
 import {
@@ -41,6 +38,11 @@ import {
 } from "../../../services/projectTaskService";
 
 import StatCard from "../../../components/common/StatCard";
+import PageHeader from "../../../components/common/PageHeader";
+import SectionCard from "../../../components/common/SectionCard";
+import { MetricTile, MetricTileRow } from "../../../components/common/MetricTile";
+import StatusPill from "../../../components/common/StatusPill";
+import { brand } from "../../../theme/tokens";
 import { formatDate } from "../../../utils/formatters";
 
 const attendanceStatus = {
@@ -50,21 +52,6 @@ const attendanceStatus = {
   4: "Very Late",
   5: "On Leave",
   6: "Unpaid Absence",
-};
-
-const statusColors = {
-  "In Progress": {
-    bg: "#DBEAFE",
-    color: "#1D4ED8",
-  },
-  Completed: {
-    bg: "#DCFCE7",
-    color: "#15803D",
-  },
-  "To Do": {
-    bg: "#F1F5F9",
-    color: "#475569",
-  },
 };
 
 const getValue = (object, ...keys) => {
@@ -199,33 +186,12 @@ const isActiveProject = (project) => {
 };
 
 function StatusChip({ status }) {
-  const normalizedStatus = normalizeTaskStatus(status);
-  const style = statusColors[normalizedStatus] || statusColors["To Do"];
-
-  return (
-    <Chip
-      label={normalizedStatus}
-      size="small"
-      sx={{
-        width: "fit-content",
-        fontSize: 10,
-        fontWeight: 600,
-        bgcolor: style.bg,
-        color: style.color,
-      }}
-    />
-  );
-}
-
-function SectionHeader({ title }) {
-  return (
-    <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-      {title}
-    </Typography>
-  );
+  return <StatusPill status={normalizeTaskStatus(status)} label={normalizeTaskStatus(status)} />;
 }
 
 function MemberDashboard() {
+  const navigate = useNavigate();
+
   const [profile, setProfile] = useState(null);
   const [attendance, setAttendance] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -453,122 +419,63 @@ function MemberDashboard() {
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", md: "center" },
-          flexWrap: "wrap",
-          gap: 2,
-          mb: 3,
-        }}
+      <PageHeader
+        title={`${greeting}, ${memberName.split(" ")[0]}`}
+        subtitle={`${formattedDate} · ${
+          monthlyAttendance.length > 0
+            ? `${formatHours(attendanceSummary.totalMinutes)} recorded this month`
+            : "No attendance recorded yet this month"
+        }`}
+        action={
+          memberPosition ? (
+            <Chip
+              label={memberPosition}
+              size="small"
+              sx={{
+                backgroundColor: brand.blueTint,
+                color: brand.blue,
+                fontWeight: 600,
+              }}
+            />
+          ) : null
+        }
+      />
+
+      <SectionCard
+        title="Attendance overview"
+        subtitle="Your recorded attendance this month"
+        sx={{ mb: 3 }}
       >
-        <Box>
-          <Typography variant="h3" sx={{ mb: 0.5, fontWeight: 700 }}>
-            {greeting}, {memberName.split(" ")[0]}
-          </Typography>
-
-          <Typography color="text.secondary" sx={{ fontSize: 13 }}>
-            {formattedDate}
-          </Typography>
-        </Box>
-
-        <Chip
-          label={memberPosition}
-          color="primary"
-          variant="outlined"
-          size="small"
-        />
-      </Box>
-
-      <Paper
-        elevation={0}
-        sx={{
-          p: 3,
-          border: "1px solid",
-          borderColor: "divider",
-          borderRadius: "14px",
-          mb: 3,
-        }}
-      >
-        <Stack direction="row" sx={{ alignItems: "center", mb: 1.5 }} spacing={2}>
-          <Avatar
-            variant="rounded"
-            sx={{
-              bgcolor: "#DBEAFE",
-              color: "#2563EB",
-              borderRadius: 1.5,
-            }}
-          >
-            <EventAvailableRounded />
-          </Avatar>
-
-          <Box>
-            <Typography sx={{ fontWeight: 700 }}>
-              Attendance Overview
-            </Typography>
-
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-              Your recorded attendance information
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Divider sx={{ mb: 2 }} />
-
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "repeat(2, minmax(0, 1fr))",
-              md: "repeat(4, minmax(0, 1fr))",
+        <MetricTileRow
+          items={[
+            {
+              label: "Present days",
+              value: attendanceSummary.present,
+              tone: "success",
             },
-            gap: 2,
-          }}
-        >
-          <Box>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-              Present Days
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700 }} color="success.main">
-              {attendanceSummary.present}
-            </Typography>
-          </Box>
-
-          <Box>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-              Late Days
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700 }} color="warning.main">
-              {attendanceSummary.late}
-            </Typography>
-          </Box>
-
-          <Box>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-              Absent Days
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700 }} color="error.main">
-              {attendanceSummary.absent}
-            </Typography>
-          </Box>
-
-          <Box>
-            <Typography sx={{ fontSize: 12 }} color="text.secondary">
-              Total Working Hours
-            </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700 }}>
-              {formatHours(attendanceSummary.totalMinutes)}
-            </Typography>
-          </Box>
-        </Box>
+            {
+              label: "Late days",
+              value: attendanceSummary.late,
+              tone: "warning",
+            },
+            {
+              label: "Absent days",
+              value: attendanceSummary.absent,
+              tone: "error",
+            },
+            {
+              label: "Hours this month",
+              value: formatHours(attendanceSummary.totalMinutes),
+            },
+          ]}
+        />
 
         {monthlyAttendance.length === 0 && (
-          <Typography sx={{ fontSize: 12, mt: 2 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13, mt: 2 }} color="text.secondary">
             No attendance records available for this month.
           </Typography>
         )}
-      </Paper>
+      </SectionCard>
 
       <Box
         sx={{
@@ -638,17 +545,19 @@ function MemberDashboard() {
           alignItems: "stretch",
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{
-            p: 2.5,
-            minWidth: 0,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "14px",
-          }}
+        <SectionCard
+          title="My tasks"
+          action={
+            <Button
+              size="small"
+              variant="text"
+              onClick={() => navigate("/projects")}
+              sx={{ height: 28 }}
+            >
+              View all
+            </Button>
+          }
         >
-          <SectionHeader title="My Tasks" />
 
           <Box sx={{ width: "100%", overflowX: "auto" }}>
             <Box
@@ -668,7 +577,7 @@ function MemberDashboard() {
                     borderColor: "divider",
                   }}
                 >
-                  <Typography sx={{ fontSize: 10, fontWeight: 700 }}
+                  <Typography sx={{ fontSize: 11, fontWeight: 700 }}
                     color="text.secondary"
                   >
                     {heading}
@@ -712,7 +621,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                           {title}
                         </Typography>
                       </Box>
@@ -727,7 +636,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {projectName || "—"}
                         </Typography>
                       </Box>
@@ -741,7 +650,7 @@ function MemberDashboard() {
                           borderColor: "divider",
                         }}
                       >
-                        <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                        <Typography sx={{ fontSize: 12 }} color="text.secondary">
                           {dueDate
                             ? formatDate(dueDate, "No deadline")
                             : "No deadline"}
@@ -767,25 +676,15 @@ function MemberDashboard() {
           </Box>
 
           {tasks.length > 5 && (
-            <Typography sx={{ fontSize: 11, textAlign: "center", mt: 2 }}
+            <Typography sx={{ fontSize: 12, textAlign: "center", mt: 2 }}
               color="text.secondary"
             >
               Showing 5 of {tasks.length} assigned tasks.
             </Typography>
           )}
-        </Paper>
+        </SectionCard>
 
-        <Paper
-          elevation={0}
-          sx={{
-            p: 2.5,
-            minWidth: 0,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "14px",
-          }}
-        >
-          <SectionHeader title="My Projects" />
+        <SectionCard title="My projects" subtitle="Progress on the projects you work on">
 
           {memberProjects.length === 0 ? (
             <Typography sx={{ fontSize: 13 }} color="text.secondary">
@@ -809,14 +708,14 @@ function MemberDashboard() {
                           overflow: "hidden",
                           textOverflow: "ellipsis",
                           whiteSpace: "nowrap",
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: 600
                         }}
                       >
                         {projectName}
                       </Typography>
 
-                      <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }}>
                         {progress}%
                       </Typography>
                     </Stack>
@@ -826,11 +725,11 @@ function MemberDashboard() {
                       value={progress}
                       sx={{
                         height: 7,
-                        borderRadius: 5,
+                        borderRadius: 999,
                         bgcolor: "#E2E8F0",
                         "& .MuiLinearProgress-bar": {
                           bgcolor: "#2563EB",
-                          borderRadius: 5,
+                          borderRadius: 999,
                         },
                       }}
                     />
@@ -842,29 +741,12 @@ function MemberDashboard() {
 
           <Divider sx={{ my: 2.5 }} />
 
-          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
-            <Avatar
-              variant="rounded"
-              sx={{
-                bgcolor: "#FEF3C7",
-                color: "#D97706",
-                borderRadius: 1.5,
-              }}
-            >
-              <AccessTimeRounded />
-            </Avatar>
-
-            <Box>
-              <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
-                Total Working Hours
-              </Typography>
-
-              <Typography sx={{ fontSize: 13 }} color="text.secondary">
-                {formatHours(attendanceSummary.totalMinutes)} recorded
-              </Typography>
-            </Box>
-          </Stack>
-        </Paper>
+          <MetricTile
+            label="Hours this month"
+            value={formatHours(attendanceSummary.totalMinutes)}
+            hint="Recorded from your attendance"
+          />
+        </SectionCard>
       </Box>
     </Box>
   );

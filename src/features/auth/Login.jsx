@@ -4,11 +4,10 @@ import {
   Box,
   Button,
   Checkbox,
-  Container,
   FormControlLabel,
   IconButton,
   InputAdornment,
-  Paper,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
@@ -16,11 +15,12 @@ import {
 import {
   Visibility,
   VisibilityOff,
-  Business,
+  GridViewRounded,
 } from "@mui/icons-material";
 
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { brand, surface, text } from "../../theme/tokens";
 
 const Login = () => {
   const { login } = useAuth();
@@ -54,95 +54,164 @@ const Login = () => {
   };
 
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "#F5F7FB",
-        px: 2,
-        py: 4,
-      }}
-    >
-      <Container maxWidth="sm">
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 3, sm: 5 },
-            borderRadius: 3,
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 12px 40px rgba(23, 54, 93, 0.07)",
-          }}
-        >
+    <Box sx={{ minHeight: "100vh", display: "flex", backgroundColor: surface.canvas }}>
+      {/* Brand panel */}
+      <Box
+        sx={{
+          display: { xs: "none", md: "flex" },
+          flexDirection: "column",
+          justifyContent: "space-between",
+          width: "46%",
+          maxWidth: 620,
+          backgroundColor: brand.navy,
+          color: "#FFFFFF",
+          px: 6,
+          py: 6,
+        }}
+      >
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
           <Box
             sx={{
+              width: 34,
+              height: 34,
+              borderRadius: "10px",
+              backgroundColor: brand.blue,
               display: "flex",
-              justifyContent: "center",
               alignItems: "center",
-              mb: 3,
+              justifyContent: "center",
             }}
+          >
+            <GridViewRounded sx={{ fontSize: 19, color: "#FFFFFF" }} />
+          </Box>
+
+          <Typography sx={{ fontSize: 17, fontWeight: 700 }}>
+            Smart WorkSpace
+          </Typography>
+        </Stack>
+
+        <Box>
+          <Typography
+            component="p"
+            sx={{
+              fontSize: 40,
+              fontWeight: 700,
+              lineHeight: 1.15,
+              letterSpacing: "-0.02em",
+              maxWidth: 420,
+            }}
+          >
+            One workspace for attendance, pay and projects.
+          </Typography>
+
+          <Typography
+            sx={{
+              mt: 2.5,
+              fontSize: 15,
+              lineHeight: 1.6,
+              maxWidth: 420,
+              color: text.onNavyMuted,
+            }}
+          >
+            Every person sees the pages, numbers and actions that belong to
+            their role, with the company rules applied the same way for
+            everyone.
+          </Typography>
+        </Box>
+
+        <Typography sx={{ fontSize: 12, color: "rgba(255,255,255,0.45)" }}>
+          Smart WorkSpace
+        </Typography>
+      </Box>
+
+      {/* Sign-in panel */}
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: { xs: 2, sm: 4 },
+          py: { xs: 6, sm: 8 },
+        }}
+      >
+        <Box sx={{ width: "100%", maxWidth: 420 }}>
+          <Stack
+            direction="row"
+            spacing={1.25}
+            sx={{ alignItems: "center", mb: { xs: 4, md: 6 }, display: { md: "none" } }}
           >
             <Box
               sx={{
-                width: 56,
-                height: 56,
-                borderRadius: 2,
-                backgroundColor: "#17365D",
+                width: 32,
+                height: 32,
+                borderRadius: "10px",
+                backgroundColor: brand.navy,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-             <Business sx={{ color: "#FFFFFF", fontSize: 32 }} />
+              <GridViewRounded sx={{ fontSize: 18, color: "#FFFFFF" }} />
             </Box>
-          </Box>
 
-          <Box sx={{ textAlign: "center", mb: 4 }}>
-            <Typography
-              variant="h4"
-              sx={{
-                color: "#17365D",
-                fontWeight: 700,
-                mb: 1,
-              }}
-            >
+            <Typography sx={{ fontSize: 16, fontWeight: 700, color: brand.navy }}>
               Smart WorkSpace
             </Typography>
+          </Stack>
 
-            <Typography variant="body2" color="text.secondary">
-              Welcome back! Sign in to access your workspace.
-            </Typography>
-          </Box>
+          <Typography
+            component="h1"
+            sx={{
+              fontSize: 32,
+              fontWeight: 700,
+              lineHeight: 1.2,
+              letterSpacing: "-0.01em",
+              color: brand.navy,
+            }}
+          >
+            Welcome back
+          </Typography>
+
+          <Typography sx={{ mt: 1, fontSize: 14, color: text.secondary }}>
+            Sign in with your company account.
+          </Typography>
 
           {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
+            <Alert severity="error" sx={{ mt: 3 }}>
               {error}
             </Alert>
           )}
 
-          <Box component="form" onSubmit={handleSubmit}>
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+              mt: 3,
+              p: { xs: 2.5, sm: 3 },
+              backgroundColor: surface.card,
+              border: `1px solid ${surface.border}`,
+              borderRadius: "14px",
+            }}
+          >
             <Typography
-              variant="body2"
-              sx={{ mb: 1, color: "#172B4D", fontWeight: 600}}
+              sx={{ mb: 0.75, fontSize: 13, fontWeight: 600, color: "#334155" }}
             >
-              Email Address
+              Work email
             </Typography>
 
             <TextField
               fullWidth
               type="email"
-              placeholder="Enter your email"
+              placeholder="name@company.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              sx={{ mb: 3 }}
+              sx={{ mb: 2.5 }}
             />
 
             <Typography
-              variant="body2"
-              sx={{ mb: 1, color: "#172B4D", fontWeight: 600}}
+              sx={{ mb: 0.75, fontSize: 13, fontWeight: 600, color: "#334155" }}
             >
               Password
             </Typography>
@@ -155,20 +224,22 @@ const Login = () => {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              sx={{ mb: 2 }}
-              slotProps={{ input: {
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword(!showPassword)}
-                      edge="end"
-                      aria-label="Toggle password visibility"
-                    >
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              } }}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                        aria-label="Toggle password visibility"
+                        size="small"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
 
             <Box
@@ -176,6 +247,7 @@ const Login = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                mt: 1.5,
                 mb: 3,
               }}
             >
@@ -188,8 +260,8 @@ const Login = () => {
                   />
                 }
                 label={
-                  <Typography variant="body2" color="text.secondary">
-                    Remember me
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
+                    Keep me signed in
                   </Typography>
                 }
               />
@@ -199,31 +271,25 @@ const Login = () => {
               fullWidth
               type="submit"
               variant="contained"
+              size="large"
               disabled={loading || !email.trim() || !password}
-              sx={{
-                py: 1.5,
-                borderRadius: 2,
-                backgroundColor: "#17365D",
-                fontWeight: 600,
-                fontSize: 15,
-                "&:hover": {
-                  backgroundColor: "#102945",
-                },
-              }}
             >
-              {loading ? "Signing in..." : "Sign In"}
+              {loading ? "Signing in..." : "Sign in"}
             </Button>
           </Box>
 
           <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ mt: 4, textAlign: "center", display: "block"}}
+            sx={{
+              mt: 5,
+              fontSize: 12,
+              color: text.muted,
+              textAlign: "center",
+            }}
           >
             Smart WorkSpace Management System
           </Typography>
-        </Paper>
-      </Container>
+        </Box>
+      </Box>
     </Box>
   );
 };

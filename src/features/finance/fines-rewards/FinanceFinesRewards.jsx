@@ -124,9 +124,9 @@ function FineStatusChip({ status }) {
       label={meta.label}
       sx={{
         height: 24,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: 700,
-        borderRadius: 1.5,
+        borderRadius: "8px",
         color: meta.color,
         bgcolor: meta.bgcolor,
         "& .MuiChip-icon": { color: meta.color },
@@ -137,7 +137,7 @@ function FineStatusChip({ status }) {
 
 const panelStyle = {
   border: "1px solid #E2E8F0",
-  borderRadius: 3,
+  borderRadius: "14px",
   boxShadow: "0 2px 8px rgba(15, 23, 42, 0.04)",
 };
 
@@ -573,7 +573,7 @@ export default function FinanceFinesRewards() {
               }}
               disabled={finesLoading || rewardsLoading}
               sx={{
-                borderRadius: 2,
+                borderRadius: "10px",
                 textTransform: "none",
                 px: 2.5,
                 py: 1,
@@ -596,7 +596,7 @@ export default function FinanceFinesRewards() {
         severity="info"
         sx={{
           mb: 3,
-          borderRadius: 2,
+          borderRadius: "10px",
           alignItems: "center",
         }}
       >
@@ -609,7 +609,7 @@ export default function FinanceFinesRewards() {
         <Alert
           severity={rewardsMessage.toLowerCase().includes("fail") ? "error" : "success"}
           onClose={() => setRewardsMessage("")}
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
         >
           {rewardsMessage}
         </Alert>
@@ -619,7 +619,7 @@ export default function FinanceFinesRewards() {
         <Alert
           severity="info"
           onClose={() => setMessage("")}
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
         >
           {message}
         </Alert>
@@ -642,7 +642,7 @@ export default function FinanceFinesRewards() {
               size="small"
               color="success"
               variant="outlined"
-              sx={{ height: 20, fontSize: 10 }}
+              sx={{ height: 20, fontSize: 11 }}
             />
           </Stack>
 
@@ -651,7 +651,7 @@ export default function FinanceFinesRewards() {
             size="small"
             disabled={cardsLoading || myCards.length === 0}
             onClick={() => setSettleOpen(true)}
-            sx={{ borderRadius: 2, textTransform: "none" }}
+            sx={{ borderRadius: "10px", textTransform: "none" }}
           >
             Settle my cards
           </Button>
@@ -661,7 +661,7 @@ export default function FinanceFinesRewards() {
           <Alert
             severity="info"
             onClose={() => setCardsMessage("")}
-            sx={{ mb: 2, borderRadius: 2 }}
+            sx={{ mb: 2, borderRadius: "10px" }}
           >
             {cardsMessage}
           </Alert>
@@ -672,11 +672,11 @@ export default function FinanceFinesRewards() {
             <CircularProgress size={24} />
           </Box>
         ) : cardsError ? (
-          <Alert severity="error" sx={{ borderRadius: 2 }}>
+          <Alert severity="error" sx={{ borderRadius: "10px" }}>
             {cardsError}
           </Alert>
         ) : myCards.length === 0 ? (
-          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+          <Typography sx={{ fontSize: 13 }} color="text.secondary">
             You have no attendance cards on record.
           </Typography>
         ) : (
@@ -693,7 +693,7 @@ export default function FinanceFinesRewards() {
                     p: 1.5,
                     border: "1px solid",
                     borderColor: "divider",
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     alignItems: { xs: "flex-start", sm: "center" },
                     justifyContent: "space-between"
                   }}
@@ -703,23 +703,23 @@ export default function FinanceFinesRewards() {
                     size="small"
                     sx={{
                       height: 23,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: 600,
-                      borderRadius: 1.5,
+                      borderRadius: "8px",
                       color: color.color,
                       bgcolor: color.bg,
                     }}
                   />
 
-                  <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                  <Typography sx={{ fontSize: 13 }} color="text.secondary">
                     {card.source || "Attendance"}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 12 }}>
+                  <Typography sx={{ fontSize: 13 }}>
                     {formatDate(card.issuedAt, "—")}
                   </Typography>
 
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                     {getCardStatusLabel(card.status)}
                   </Typography>
                 </Stack>
@@ -809,7 +809,7 @@ export default function FinanceFinesRewards() {
                     sx={{
                       mt: 0.5,
                       height: 20,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 700,
                       bgcolor: card.live ? "#DCFCE7" : "#F1F5F9",
                       color: card.live ? "#15803D" : "#64748B",
@@ -821,7 +821,7 @@ export default function FinanceFinesRewards() {
                   sx={{
                     width: 42,
                     height: 42,
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -865,7 +865,7 @@ export default function FinanceFinesRewards() {
             onClick={() => handleTabChange("fines")}
             sx={{
               textTransform: "none",
-              borderRadius: 2,
+              borderRadius: "10px",
               bgcolor: activeTab === "fines" ? "#17365D" : "transparent",
               color: activeTab === "fines" ? "#fff" : "text.secondary",
               "&:hover": {
@@ -894,7 +894,7 @@ export default function FinanceFinesRewards() {
             onClick={() => handleTabChange("rewards")}
             sx={{
               textTransform: "none",
-              borderRadius: 2,
+              borderRadius: "10px",
               bgcolor: activeTab === "rewards" ? "#17365D" : "transparent",
               color: activeTab === "rewards" ? "#fff" : "text.secondary",
               "&:hover": {
@@ -949,9 +949,9 @@ export default function FinanceFinesRewards() {
                     label={`${unpaidFines.length} unpaid`}
                     sx={{
                       height: 24,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 700,
-                      borderRadius: 1.5,
+                      borderRadius: "8px",
                       color: "#B45309",
                       bgcolor: "#FEF3C7",
                     }}
@@ -962,9 +962,9 @@ export default function FinanceFinesRewards() {
                     label={`${formatCurrency(unpaidTotal)} outstanding`}
                     sx={{
                       height: 24,
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 600,
-                      borderRadius: 1.5,
+                      borderRadius: "8px",
                       color: "#475569",
                       bgcolor: "#F1F5F9",
                     }}
@@ -1127,7 +1127,7 @@ export default function FinanceFinesRewards() {
                       <TableCell colSpan={6} align="center" sx={{ py: 5 }}>
                         <Alert
                           severity="error"
-                          sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                          sx={{ mb: 2, textAlign: "left", borderRadius: "10px" }}
                         >
                           {finesError}
                         </Alert>
@@ -1155,7 +1155,7 @@ export default function FinanceFinesRewards() {
 
                           {item.status === "Unpaid" && item.blocksCheckIn && (
                             <Typography
-                              sx={{ color: "#B45309", mt: 0.25, fontSize: 11, fontWeight: 600}}
+                              sx={{ color: "#B45309", mt: 0.25, fontSize: 12, fontWeight: 600}}
                             >
                               Blocks check-in
                             </Typography>
@@ -1185,7 +1185,7 @@ export default function FinanceFinesRewards() {
                             {item.date}
                           </Typography>
 
-                          <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                          <Typography sx={{ fontSize: 12 }} color="text.secondary">
                             Due {item.dueDate}
                           </Typography>
                         </TableCell>
@@ -1229,7 +1229,7 @@ export default function FinanceFinesRewards() {
                   mx: 2.5,
                   mt: 2.5,
                   p: 2,
-                  borderRadius: 2,
+                  borderRadius: "10px",
                   border: "1px solid #E2E8F0",
                   bgcolor: "#F8FAFC",
                 }}
@@ -1297,7 +1297,7 @@ export default function FinanceFinesRewards() {
                             sx={{
                               height: 22,
                               fontWeight: 700,
-                              borderRadius: 1.5,
+                              borderRadius: "8px",
                               color: entry.rank === 1 ? "#B45309" : "#334155",
                               bgcolor: entry.rank === 1 ? "#FEF3C7" : "#E2E8F0",
                             }}
@@ -1308,7 +1308,7 @@ export default function FinanceFinesRewards() {
                         </Stack>
 
                         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-                          <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                          <Typography sx={{ fontSize: 13 }} color="text.secondary">
                             {entry.netActiveGreenCards ?? 0} green card(s)
                           </Typography>
                           <Typography sx={{ fontSize: 13, fontWeight: 700 }} color="success.main">
@@ -1343,7 +1343,7 @@ export default function FinanceFinesRewards() {
                     sx={{
                       textTransform: "none",
                       fontWeight: 700,
-                      borderRadius: 2,
+                      borderRadius: "10px",
                       bgcolor: "#17365D",
                       "&:hover": { bgcolor: "#102A49" },
                     }}
@@ -1399,7 +1399,7 @@ export default function FinanceFinesRewards() {
                       <TableCell colSpan={5} align="center" sx={{ py: 5 }}>
                         <Alert
                           severity="error"
-                          sx={{ mb: 2, textAlign: "left", borderRadius: 2 }}
+                          sx={{ mb: 2, textAlign: "left", borderRadius: "10px" }}
                         >
                           {rewardsError}
                         </Alert>

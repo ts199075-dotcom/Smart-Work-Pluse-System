@@ -213,7 +213,7 @@ export default function HROvertime() {
             startIcon={<RestartAlt />}
             onClick={loadRequests}
             disabled={loading}
-            sx={{ textTransform: "none", borderRadius: 2 }}
+            sx={{ textTransform: "none", borderRadius: "10px" }}
           >
             Refresh
           </Button>
@@ -223,7 +223,7 @@ export default function HROvertime() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 3, borderRadius: 2 }}
+          sx={{ mb: 3, borderRadius: "10px" }}
           action={
             <Button
               size="small"
@@ -246,7 +246,7 @@ export default function HROvertime() {
               sx={{
                 border: "1px solid",
                 borderColor: "divider",
-                borderRadius: 3,
+                borderRadius: "14px",
                 height: "100%",
               }}
             >
@@ -273,7 +273,7 @@ export default function HROvertime() {
                       color: card.color,
                       width: 48,
                       height: 48,
-                      borderRadius: 2,
+                      borderRadius: "10px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -290,7 +290,7 @@ export default function HROvertime() {
 
       <Card
         elevation={0}
-        sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3, mb: 3 }}
+        sx={{ border: "1px solid", borderColor: "divider", borderRadius: "14px", mb: 3 }}
       >
         <CardContent>
           <Grid container spacing={2}>
@@ -350,7 +350,7 @@ export default function HROvertime() {
         </CardContent>
       </Card>
 
-      <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3 }}>
+      <Card elevation={0} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "14px" }}>
         <Box
           sx={{
             p: 2.5,

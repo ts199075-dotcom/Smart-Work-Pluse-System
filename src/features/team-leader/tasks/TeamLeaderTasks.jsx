@@ -151,7 +151,7 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
         height: "100%",
         border: "1px solid",
         borderColor: "divider",
-        borderRadius: 3,
+        borderRadius: "14px",
         transition: "all 0.2s ease",
         "&:hover": {
           borderColor: "primary.light",
@@ -222,7 +222,7 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
                 {task.notes}
               </Typography>
             ) : (
-              <Typography sx={{ fontSize: 12 }} color="text.disabled">
+              <Typography sx={{ fontSize: 13 }} color="text.disabled">
                 No additional notes
               </Typography>
             )}
@@ -255,10 +255,10 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
               value={progress}
               sx={{
                 height: 8,
-                borderRadius: 5,
+                borderRadius: 999,
                 backgroundColor: "#E2E8F0",
                 "& .MuiLinearProgress-bar": {
-                  borderRadius: 5,
+                  borderRadius: 999,
                   backgroundColor:
                     status === "Completed" ? "#16A34A" : "#2563EB",
                 },
@@ -280,7 +280,7 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
                 sx={{
                   width: 34,
                   height: 34,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 600,
                   backgroundColor: "#DBEAFE",
                   color: "#17365D",
@@ -290,11 +290,11 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
               </Avatar>
 
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: 12, fontWeight: 600 }} noWrap>
+                <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
                   {task.assignedToName || "Unknown Employee"}
                 </Typography>
 
-                <Typography sx={{ fontSize: 11 }} color="text.secondary">
+                <Typography sx={{ fontSize: 12 }} color="text.secondary">
                   Assigned Employee
                 </Typography>
               </Box>
@@ -309,7 +309,7 @@ function TaskCard({ task, onDelete, canDelete, deleteReason }) {
                 sx={{ fontSize: 14, color: "text.secondary" }}
               />
 
-              <Typography sx={{ fontSize: 11 }} color="text.secondary">
+              <Typography sx={{ fontSize: 12 }} color="text.secondary">
                 {formatDate(task.dueDate)}
               </Typography>
             </Stack>
@@ -654,7 +654,7 @@ function TeamLeaderTasks() {
         spacing={2} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 4 }}
       >
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+          <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
             Tasks Management
           </Typography>
 
@@ -670,7 +670,7 @@ function TeamLeaderTasks() {
           disabled={leaderProjects.length === 0 || loading}
           sx={{
             backgroundColor: "#17365D",
-            borderRadius: 2,
+            borderRadius: "10px",
             px: 2.5,
             py: 1.2,
             "&:hover": {
@@ -713,7 +713,7 @@ function TeamLeaderTasks() {
             sx={{
               border: "1px solid",
               borderColor: "divider",
-              borderRadius: 3,
+              borderRadius: "14px",
             }}
           >
             <CardContent sx={{ p: 2.5 }}>
@@ -725,7 +725,7 @@ function TeamLeaderTasks() {
                     {item.title}
                   </Typography>
 
-                  <Typography variant="h4" sx={{ fontWeight: 700 }}>
+                  <Typography variant="h3" sx={{ fontWeight: 700 }}>
                     {loading ? "—" : item.value}
                   </Typography>
                 </Box>
@@ -734,7 +734,7 @@ function TeamLeaderTasks() {
                   sx={{
                     width: 44,
                     height: 44,
-                    borderRadius: 2,
+                    borderRadius: "10px",
                     backgroundColor: item.background,
                     color: item.color,
                     display: "flex",
@@ -755,7 +755,7 @@ function TeamLeaderTasks() {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: "14px",
           mb: 3,
         }}
       >
@@ -861,7 +861,7 @@ function TeamLeaderTasks() {
           sx={{
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 3,
+            borderRadius: "14px",
             textAlign: "center",
             py: 6,
             px: 2,
@@ -1059,7 +1059,7 @@ function TeamLeaderTasks() {
             {`Delete "${taskToDelete?.title || "this task"}"? It is removed for everyone and cannot be undone.`}
           </Typography>
 
-          <Typography color="text.secondary" sx={{ fontSize: 12, mt: 1 }}>
+          <Typography color="text.secondary" sx={{ fontSize: 13, mt: 1 }}>
             Only the employee the task is assigned to can delete it.
           </Typography>
         </DialogContent>

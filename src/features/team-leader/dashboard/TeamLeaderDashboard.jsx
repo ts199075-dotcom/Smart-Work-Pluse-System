@@ -39,7 +39,7 @@ const cardStyle = {
   p: 2.5,
   border: "1px solid",
   borderColor: "divider",
-  borderRadius: 3,
+  borderRadius: "14px",
   boxShadow: "0 2px 8px rgba(23, 54, 93, 0.025)",
 };
 
@@ -85,7 +85,7 @@ function OverviewCard({ item }) {
             height: 46,
             bgcolor: item.background,
             color: item.color,
-            borderRadius: 2.5,
+            borderRadius: "12px",
           }}
         >
           {item.icon}
@@ -149,10 +149,10 @@ function ProjectCard({ project }) {
         value={project.progress}
         sx={{
           height: 8,
-          borderRadius: 5,
+          borderRadius: 999,
           bgcolor: "#E2E8F0",
           "& .MuiLinearProgress-bar": {
-            borderRadius: 5,
+            borderRadius: 999,
           },
         }}
       />
@@ -229,7 +229,7 @@ function TasksTable({ tasks }) {
               "& th": {
                 color: "text.secondary",
                 fontWeight: 600,
-                fontSize: 12,
+                fontSize: 13,
                 whiteSpace: "nowrap",
                 borderBottom: "1px solid #E2E8F0",
               },
@@ -271,7 +271,7 @@ function TasksTable({ tasks }) {
               </TableCell>
 
               <TableCell>
-                <Typography sx={{ fontSize: 12 }}
+                <Typography sx={{ fontSize: 13 }}
                   color={task.isOverdue ? "error.main" : "text.secondary"}
                 >
                   {task.dueDate

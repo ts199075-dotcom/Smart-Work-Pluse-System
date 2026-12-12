@@ -416,7 +416,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         fullWidth
         sx={{
           py: 2,
-          borderRadius: 2,
+          borderRadius: "10px",
           borderStyle: "dashed",
           borderColor: errors.image ? "#D32F2F" : "#CBD5E1",
           color: "#17365D",
@@ -436,7 +436,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
       </Button>
 
       {errors.image && (
-        <Typography color="error" sx={{ mt: 0.7, fontSize: 12}}>
+        <Typography color="error" sx={{ mt: 0.7, fontSize: 13}}>
           {errors.image}
         </Typography>
       )}
@@ -450,7 +450,7 @@ export default function EmployeeCreateForm({ onSuccess = null }) {
         sx={{
           mt: 4,
           py: 1.5,
-          borderRadius: 2,
+          borderRadius: "10px",
           backgroundColor: "#17365D",
           fontWeight: 600,
           fontSize: 15,

@@ -25,7 +25,7 @@ export default function DetailsDialog({
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      slotProps={{ paper: { sx: { borderRadius: 3 } } }}
+      slotProps={{ paper: { sx: { borderRadius: "14px" } } }}
     >
       <DialogTitle sx={{ color: "#17365D", fontWeight: 700 }}>
         {title}
@@ -44,11 +44,11 @@ export default function DetailsDialog({
           <Box sx={{ display: "grid", rowGap: 1.2, gridTemplateColumns: "1fr 1.4fr" }}>
             {fields.map((field) => (
               <Box key={field.label} sx={{ display: "contents" }}>
-                <Typography sx={{ fontSize: 12 }} color="text.secondary">
+                <Typography sx={{ fontSize: 13 }} color="text.secondary">
                   {field.label}
                 </Typography>
 
-                <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
                   {field.value === null ||
                   field.value === undefined ||
                   field.value === ""

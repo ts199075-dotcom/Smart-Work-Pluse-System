@@ -3,9 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
-  Chip,
   CircularProgress,
-  Paper,
   Snackbar,
   Alert,
   Stack,
@@ -13,6 +11,10 @@ import {
 } from "@mui/material";
 
 import { LoginRounded, LogoutRounded } from "@mui/icons-material";
+
+import SectionCard from "../common/SectionCard";
+import StatusPill from "../common/StatusPill";
+import { brand, text } from "../../theme/tokens";
 
 import {
   checkIn,
@@ -144,44 +146,19 @@ export default function AttendanceCheckInPanel({
     }
   };
 
+  const statusLabel = hasCheckedOut
+    ? "Day completed"
+    : hasCheckedIn
+      ? "Checked in"
+      : "Not checked in";
+
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: { xs: 2, md: 3 },
-        mb: 3,
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: "14px",
-      }}
+    <SectionCard
+      title={title}
+      subtitle={subtitle}
+      sx={{ mb: 3 }}
+      action={<StatusPill status={statusLabel} />}
     >
-      <Stack
-        direction={{ xs: "column", sm: "row" }} sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 3 }}
-        spacing={2}
-      >
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            {title}
-          </Typography>
-
-          <Typography color="text.secondary" sx={{ fontSize: 13, mt: 0.5 }}>
-            {subtitle}
-          </Typography>
-        </Box>
-
-        <Chip
-          label={
-            hasCheckedOut
-              ? "Day Completed"
-              : hasCheckedIn
-                ? "Checked In"
-                : "Not Checked In"
-          }
-          color={hasCheckedOut ? "success" : hasCheckedIn ? "info" : "default"}
-          variant="outlined"
-        />
-      </Stack>
-
       {ownError && (
         <Alert
           severity="error"
@@ -196,98 +173,128 @@ export default function AttendanceCheckInPanel({
         </Alert>
       )}
 
-      <Box
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        spacing={3}
         sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2, minmax(0, 1fr))",
-          },
-          gap: 2,
+          alignItems: { xs: "flex-start", md: "center" },
+          justifyContent: "space-between",
+          gap: 3,
         }}
       >
-        <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "#F0FDF4" }}>
-          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
-            <LoginRounded sx={{ color: "#16A34A", fontSize: 28 }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            sx={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: text.secondary,
+            }}
+          >
+            Check-in time
+          </Typography>
 
-            <Box>
-              <Typography color="text.secondary" sx={{ fontSize: 12 }}>
-                Check In Time
-              </Typography>
+          <Typography
+            component="p"
+            sx={{
+              mt: 0.5,
+              fontSize: 32,
+              fontWeight: 700,
+              lineHeight: 1.15,
+              color: brand.navy,
+            }}
+          >
+            {formatTime(todayRecord?.checkInTime)}
+          </Typography>
 
-              <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                {formatTime(todayRecord?.checkInTime)}
-              </Typography>
-            </Box>
-          </Stack>
+          <Typography sx={{ mt: 0.75, fontSize: 13, color: text.secondary }}>
+            {hasCheckedIn
+              ? `Checked in today · Check-out ${
+                  hasCheckedOut ? "recorded" : "available now"
+                }`
+              : "You have not checked in today."}
+          </Typography>
         </Box>
 
-        <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: "#EFF6FF" }}>
-          <Stack direction="row" sx={{ alignItems: "center" }} spacing={1.5}>
-            <LogoutRounded sx={{ color: "#2563EB", fontSize: 28 }} />
-
-            <Box>
-              <Typography color="text.secondary" sx={{ fontSize: 12 }}>
-                Check Out Time
-              </Typography>
-
-              <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                {formatTime(todayRecord?.checkOutTime)}
-              </Typography>
-            </Box>
-          </Stack>
-        </Box>
-      </Box>
-
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 3 }}>
-        <Button
-          fullWidth
-          variant="contained"
-          color="success"
-          size="large"
-          startIcon={<LoginRounded />}
-          disabled={loading || actionLoading || hasCheckedIn}
-          onClick={() => handleAction("checkIn")}
-          sx={{
-            py: 1.4,
-            borderRadius: 2,
-            fontWeight: 700,
-            textTransform: "none",
-          }}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1.5}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          {actionLoading ? (
-            <CircularProgress size={22} color="inherit" />
-          ) : hasCheckedIn ? (
-            "Already Checked In"
-          ) : (
-            "Check In"
-          )}
-        </Button>
+          <Button
+            variant={hasCheckedIn ? "outlined" : "contained"}
+            size="large"
+            startIcon={<LoginRounded />}
+            disabled={loading || actionLoading || hasCheckedIn}
+            onClick={() => handleAction("checkIn")}
+            sx={{ minWidth: 140 }}
+          >
+            {actionLoading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : hasCheckedIn ? (
+              "Checked in"
+            ) : (
+              "Check in"
+            )}
+          </Button>
 
-        <Button
-          fullWidth
-          variant="contained"
-          color="primary"
-          size="large"
-          startIcon={<LogoutRounded />}
-          disabled={loading || actionLoading || !hasCheckedIn || hasCheckedOut}
-          onClick={() => handleAction("checkOut")}
-          sx={{
-            py: 1.4,
-            borderRadius: 2,
-            fontWeight: 700,
-            textTransform: "none",
-          }}
-        >
-          {actionLoading ? (
-            <CircularProgress size={22} color="inherit" />
-          ) : hasCheckedOut ? (
-            "Already Checked Out"
-          ) : (
-            "Check Out"
-          )}
-        </Button>
+          <Button
+            variant={hasCheckedIn ? "contained" : "outlined"}
+            size="large"
+            startIcon={<LogoutRounded />}
+            disabled={loading || actionLoading || !hasCheckedIn || hasCheckedOut}
+            onClick={() => handleAction("checkOut")}
+            sx={{ minWidth: 140 }}
+          >
+            {actionLoading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : hasCheckedOut ? (
+              "Checked out"
+            ) : (
+              "Check out"
+            )}
+          </Button>
+        </Stack>
       </Stack>
+
+      <Box
+        sx={{
+          mt: 3,
+          pt: 2.5,
+          borderTop: `1px solid ${text.border}`,
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 2.5,
+        }}
+      >
+        {[
+          { label: "Check-in", value: formatTime(todayRecord?.checkInTime) },
+          { label: "Check-out", value: formatTime(todayRecord?.checkOutTime) },
+          {
+            label: "Card rule",
+            value: "Before 8:00 Green · 8:00–9:00 Blue · after 9:00 Black",
+          },
+        ].map((item) => (
+          <Box key={item.label} sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                color: text.secondary,
+              }}
+            >
+              {item.label}
+            </Typography>
+
+            <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.25 }}>
+              {item.value}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
 
       <Snackbar
         open={notification.open}
@@ -307,6 +314,6 @@ export default function AttendanceCheckInPanel({
           {notification.message}
         </Alert>
       </Snackbar>
-    </Paper>
+    </SectionCard>
   );
 }
