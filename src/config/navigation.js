@@ -34,6 +34,7 @@ export const navigationConfig = {
     { label: "Dashboard", path: "/dashboard" },
     { label: "Employees", path: "/employees" },
     { label: "Attendance", path: "/attendance" },
+    { label: "Cards", path: "/cards" },
     { label: "Overtime", path: "/overtime" },
     { label: "My Profile", path: "/profile" },
     { label: "Notifications", path: "/notifications" },

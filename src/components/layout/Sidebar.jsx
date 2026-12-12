@@ -53,6 +53,7 @@ const iconMap = {
   Users: GroupsRounded,
   "Company Settings": SettingsRounded,
   "Company Analytics": AssessmentRounded,
+  Cards: CardMembershipRounded,
   Disciplinary: CardMembershipRounded,
   Salaries: PaymentsRounded,
 };
